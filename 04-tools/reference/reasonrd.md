@@ -89,7 +89,7 @@ Usage of test:
   -notes string
     	--driver manual: write the run's report with the tester's verdicts and comments to this Markdown file, after each test
   -parallel int
-    	tests at once (default 12)
+    	tests at once (default: the processors)
   -place string
     	--driver web: steps go only through this place, for example Admin.AdminOrder:Order.Cancel
   -run string

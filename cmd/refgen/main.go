@@ -172,6 +172,8 @@ func reasonrRef() (string, error) {
 		strings.TrimRight(usage, "\n") + "\n```\n", nil
 }
 
+var cpusRE = regexp.MustCompile(`tests at once \(default \d+\)`)
+
 var commandsRE = regexp.MustCompile(`unknown command "[^"]*" \(([^)]*)\)`)
 
 func reasonrdRef() (string, error) {
@@ -182,8 +184,8 @@ func reasonrdRef() (string, error) {
 	var b strings.Builder
 	b.WriteString("# reasonrd\n\n" + generated +
 		"The engine's commands with their flags, as `reasonrd <command> -h` prints them. [Tools](../README.md) explains them by task.\n")
-	// A default made of this machine (the worker's name: host and process)
-	// would differ on every run.
+	// A default made of this machine (the worker's name: host and process;
+	// the tests at once: its processors) would differ on every run.
 	host, _ := os.Hostname()
 	hostRE := regexp.MustCompile(regexp.QuoteMeta(host) + `-\d+`)
 	for _, c := range strings.Split(m[1], ", ") {
@@ -191,6 +193,7 @@ func reasonrdRef() (string, error) {
 		if host != "" {
 			out = hostRE.ReplaceAllString(out, "<host>-<pid>")
 		}
+		out = cpusRE.ReplaceAllString(out, "tests at once (default: the processors)")
 		fmt.Fprintf(&b, "\n## %s\n\n```text\n%s\n```\n", c, strings.TrimRight(string(bytes.TrimSpace([]byte(out))), "\n"))
 	}
 	return b.String(), nil
