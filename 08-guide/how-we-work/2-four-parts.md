@@ -10,7 +10,7 @@ A product made with ReasonR has four parts, each usually in a repository of its 
 | **The platform** | `<product>-platform` | Platform engineers | The engine's build and configuration, the environments, the release |
 
 ```text
-             orders primitives                  orders integrations
+             tasks: primitives                  tasks: integrations
   ┌──────────┐ ───────────────►  ┌──────────┐    ┌───────────────┐
   │  model   │                   │    UI    │    │ integrations  │
   └──────────┘ ◄─── contract ─── └──────────┘    └───────────────┘

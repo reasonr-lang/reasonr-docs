@@ -48,7 +48,16 @@ Why split one change in two? Think of a bank: a payment order is a request that 
 - **Every change has a name.** You never wonder who changed a field and how: every change is one of the events the model declares, and you can find them all by name.
 - **History comes for free.** The engine keeps the events with their time, so a record's history, the audit and "who changed the phone, and when" need no extra work ([lesson 3.5](../3-time/5-history.md)).
 - **A record can be rebuilt.** Because an event decides nothing, applying the same events again gives the same record. The engine relies on this to recover and to replay.
+- **Any report can be made later.** An event keeps all the data of a change: what happened, to which record, with which values, and the engine adds who and when. The engine keeps every event and can send them to an analytics system, so a question nobody thought of when the system was built ("how many visits were moved more than twice last year?") can still be answered from them.
 - **Others can react to facts.** Billing issues an invoice when the fact "visited" happens ([lesson 7.1](../7-growing/1-bounded-contexts.md)); a fact never changes its mind.
+
+**A command answers only "done" or "refused, because…"**: it returns no data. Why:
+
+- **The result is read by a query**, the same for everybody: the screen of the one who booked, the reception's screen, a report. Nobody depends on what one call happened to return.
+- **The caller already knows what it creates**: it makes the identifier before the call ([lesson 1.6](6-creating.md)).
+- **A repeated request gets the same answer.** A request resent after a lost connection is recognized, and "done" is easy to give twice. And some effects of a command, a message to another system, happen only after it is saved, so at the moment of the answer there is nothing final to return.
+
+What a user must be told at once is a **notification** ([lesson 6.1](../6-outside/1-notifications.md)).
 
 One more rule: **fields, parameters and local names must all differ**. The command's parameter is `newPhone` and the event's is `number`, not `phone`, so that `phone = number` reads without doubt: left is the field, right is the value.
 

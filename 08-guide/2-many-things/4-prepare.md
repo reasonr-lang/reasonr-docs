@@ -2,7 +2,7 @@
 
 ## The task
 
-A booked visit shows the doctor's name and the price of the doctor's specialty, as they were when the visit was booked.
+The reception's list of visits shows the doctor's and the patient's names. A query searches only its own type ([lesson 2.6](6-search-and-lists.md)), so the visit keeps a copy of both names, taken when it is booked.
 
 ## The tool
 
@@ -10,69 +10,120 @@ A command cannot read another record's fields ([lesson 2.2](2-another-record.md)
 
 ```rr
 role receptionist
-role admin
 
-enum Specialty
-  therapist
-  surgeon
-
-value DoctorInfo
+value PersonInfo
   name string
-  fee decimal
 
 value VisitCard
   doctorName string
-  price decimal
+  patientName string
 
 aggregate Doctor
   id uuid
   name string
-  specialty Specialty
 
-  command(admin) Hire(fullName string, field Specialty)
-    hired(fullName: fullName, field: field)
+  query info(doctorId Doctor.Id) PersonInfo
+    return PersonInfo(name: [doctorId]?.name ?? "")
 
-  event hired(fullName string, field Specialty)
+aggregate Patient
+  id uuid
+  name string
+
+  command(receptionist) Register(fullName string)
+    registered(fullName: fullName)
+
+  event registered(fullName string)
     name = fullName
-    specialty = field
 
-  query info(doctorId Doctor.Id) DoctorInfo
-    let d = [doctorId]
-    if d == none
-      return DoctorInfo(name: "", fee: 0)
-    if d.specialty == surgeon
-      return DoctorInfo(name: d.name, fee: 120)
-    return DoctorInfo(name: d.name, fee: 50)
+  query info(patientId Patient.Id) PersonInfo
+    return PersonInfo(name: [patientId]?.name ?? "")
 
 aggregate Appointment
   id uuid
   doctorName string
-  price decimal
+  patientName string
 
-  command(receptionist) Book(withDoctor Doctor.Id)
+  command(receptionist) Book(withDoctor Doctor.Id, forPatient Patient.Id)
     prepare
-      let d DoctorInfo = Doctor.info(doctorId: withDoctor)
-    booked(nameOfDoctor: d.name, fee: d.fee)
+      let d PersonInfo = Doctor.info(doctorId: withDoctor)
+      let p PersonInfo = Patient.info(patientId: forPatient)
+    booked(nameOfDoctor: d.name, nameOfPatient: p.name)
 
-  event booked(nameOfDoctor string, fee decimal)
+  event booked(nameOfDoctor string, nameOfPatient string)
     doctorName = nameOfDoctor
-    price = fee
+    patientName = nameOfPatient
 
   query(receptionist) Card(appointmentId Appointment.Id) VisitCard
     let a = [appointmentId]
-    return VisitCard(doctorName: a?.doctorName ?? "", price: a?.price ?? 0)
+    return VisitCard(doctorName: a?.doctorName ?? "", patientName: a?.patientName ?? "")
 ```
 
 ## Read it
 
-- `query info(...)`: a private query of the doctor (small letter): only the model uses it. It returns what others may know about a doctor.
+- `query info(...)`: a private query (small letter): only the model uses it. It returns what others may know about a doctor or a patient.
 - `prepare`: the first thing in the command. It runs before the command itself.
-- `let d DoctorInfo = Doctor.info(doctorId: withDoctor)`: reads the doctor's info; in `prepare` every `let` says its type.
-- The command's body sees `d` and copies the name and the fee into the visit.
+- `let d PersonInfo = Doctor.info(doctorId: withDoctor)`: reads the doctor's name; in `prepare` every `let` says its type.
+- The command's body sees `d` and `p` and copies the names into the visit.
 
 ## The limit and why
 
-- **What `prepare` read is a snapshot, not a lock.** Between `prepare` and the command, someone may rename the doctor; the visit keeps the name it read. That is right for a copy shown on a card, and wrong for a rule that must always hold: "the doctor is not on leave" must be checked by the doctor itself, in its own command ([lesson 2.2](2-another-record.md)).
+- **What `prepare` read is a snapshot, not a lock.** Between `prepare` and the command, the doctor may be renamed; the visit keeps the name it read. For a copy shown in a list that is right: it is even what a report wants, the name as it was at the visit.
+- **A value a rule depends on is not taken from `prepare`.** The price of the visit, a free slot, "the doctor is not on leave" must be exact at the moment the visit is saved. Such a value is asked of the record that owns it, **with a command**: the doctor's command reads its own fee and passes it to the visit's command, and all of it is one unit of work ([lessons 2.2](2-another-record.md) and [2.3](3-two-records-at-once.md)). If the fee changes at the same moment, one of the two commands is run again on the new state, so the visit never gets an old price:
+
+```rr aside test
+role receptionist
+role admin
+
+value VisitPrice
+  price decimal
+
+aggregate Doctor
+  id uuid
+  fee decimal
+
+  command(admin) SetFee(amount decimal)
+    feeSet(amount: amount)
+
+  event feeSet(amount decimal)
+    fee = amount
+
+  command quote(appointmentId Appointment.Id)
+    [appointmentId].priced(amount: fee)
+
+aggregate Appointment
+  id uuid
+  doctor Doctor.Id?
+  price decimal
+
+  command(receptionist) Book(withDoctor Doctor.Id)
+    booked(doctorId: withDoctor)
+    [withDoctor].quote(appointmentId: id)
+
+  command priced(amount decimal)
+    feeTaken(amount: amount)
+
+  event booked(doctorId Doctor.Id)
+    doctor = doctorId
+
+  event feeTaken(amount decimal)
+    price = amount
+
+  query(receptionist) Price(appointmentId Appointment.Id) VisitPrice
+    return VisitPrice(price: [appointmentId]?.price ?? 0)
+
+# file: price.test.rr
+test "A visit takes the doctor's fee"
+  let d1 = new Doctor.Id
+  let a1 = new Appointment.Id
+  given
+    [d1].SetFee(amount: 80).as(admin)
+  when
+    [a1].Book(withDoctor: d1).as(receptionist)
+  then
+    Appointment.Price(appointmentId: a1).as(receptionist).matches(price: 80)
+```
+
+- **What `prepare` is for**: copies to show, and reads that take long, such as a question to another system ([lesson 6.4](../6-outside/4-external-queries.md)) or to another part of the system ([lesson 7.1](../7-growing/1-bounded-contexts.md)).
 - **`prepare` only reads.** It calls queries, never commands.
 - **A command with `prepare` is called from outside**, by a user, a test or a timer, not by another command: the reading must be over before the unit of work starts.
 
@@ -82,15 +133,15 @@ Why: the command itself stays fast and touches only its own records, while the r
 
 ```rr continue test
 # file: book.test.rr
-test "A visit shows the doctor and the price of the specialty"
-  let d1 = new Doctor.Id
+test "A visit shows the names of the doctor and the patient"
+  let p1 = new Patient.Id
   let a1 = new Appointment.Id
   given
-    [d1].Hire(fullName: "Dr. Grey", field: surgeon).as(admin)
+    [p1].Register(fullName: "Anna Smith").as(receptionist)
   when
-    [a1].Book(withDoctor: d1).as(receptionist)
+    [a1].Book(withDoctor: new Doctor.Id, forPatient: p1).as(receptionist)
   then
-    Appointment.Card(appointmentId: a1).as(receptionist).matches(doctorName: "Dr. Grey", price: 120)
+    Appointment.Card(appointmentId: a1).as(receptionist).matches(patientName: "Anna Smith")
 ```
 
 ## When it goes wrong
@@ -125,6 +176,6 @@ aggregate Appointment
 
 ## Try it
 
-Keep the doctor's specialty on the visit too: add `specialty` to `DoctorInfo` and a field to the appointment. Answer: [appendix E, 2.4](../appendix/e-answers.md#24-reading-before-acting-prepare).
+Keep the doctor's specialty on the visit too: a `DoctorInfo` with the name and the specialty, and a field of the appointment. Answer: [appendix E, 2.4](../appendix/e-answers.md#24-reading-before-acting-prepare).
 
 Next: [where a rule lives](5-where-a-rule-lives.md).

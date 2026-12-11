@@ -71,7 +71,7 @@ Every task of the guide, with its tool and where to read more: the lesson, then 
 | get screens without writing them | `@auto` | [1.9](../1-one-thing/9-the-first-screen.md) | [apps and screens](../../02-language/apps-and-screens.md) |
 | lay out a screen | `screen` with primitives | [5.2](../5-interface/2-screens.md) | [the catalog](../../02-language/catalog.md) |
 | translate the apps | `texts` | [5.3](../5-interface/3-texts.md) | [texts](../../02-language/texts.md) |
-| get a block the catalog lacks | declare a `primitive`; order it | [5.4](../5-interface/4-ordering-a-primitive.md) | [primitives](../../02-language/primitives.md) |
+| get a block the catalog lacks | declare a `primitive`; a task for the UI developers | [5.4](../5-interface/4-ordering-a-primitive.md) | [primitives](../../02-language/primitives.md) |
 
 ## The outside world
 
@@ -82,7 +82,7 @@ Every task of the guide, with its tool and where to read more: the lesson, then 
 | ask another system before acting | an external `query` in `prepare` | [6.4](../6-outside/4-external-queries.md) | [external systems](../../02-language/external-systems.md) |
 | open an API to partners | `reasonr api publish`, `release`, `@was` | [6.5](../6-outside/5-api-for-partners.md) | [the API contract](../../03-engine/api-contract.md) |
 | let AI agents use the system | nothing: MCP | [6.6](../6-outside/6-mcp.md) | [MCP](../../03-engine/mcp.md) |
-| compute what the language cannot | a native module, ordered from the platform | — | [native modules](../../02-language/native-modules.md), [a platform change](../how-we-work/6-platform-change.md) |
+| compute what the language cannot | a native module, a task for the platform engineers | — | [native modules](../../02-language/native-modules.md), [a platform change](../how-we-work/6-platform-change.md) |
 
 ## Growing
 

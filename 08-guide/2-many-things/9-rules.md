@@ -55,7 +55,8 @@ aggregate Appointment
 
 Why:
 
-- **It can be read and tested alone.** The price table is in one place, and a test of a booking checks it.
+- **The same question always gets the same answer.** A rule's result depends only on what it is given, so a price computed today, in a test, or again a year later is the same. There is nothing hidden that could change it: no clock, no database, no other user.
+- **It can be read and tested alone.** The price table is in one place, and a test of a booking checks it. Nothing has to be set up first, and a rule cannot break anything elsewhere, because it changes nothing.
 - **It can be replaced for one client.** A clinic of the chain with its own prices gets an **extension** that overrides the rule ([lesson 7.3](../7-growing/3-extensions.md)): the rule is an agreed place where clients differ.
 - **It cannot be called in an event**: an event must give the same result every time it is applied, and a rule an extension may replace would not.
 

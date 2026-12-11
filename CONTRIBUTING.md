@@ -28,6 +28,7 @@ A fenced block of the language is `rr`, and `make check` builds it with the comp
 | ` ```rr continue ` | The page's previous module with this block's files added: it builds |
 | ` ```rr fails E0503 ` | The module (the previous one with `continue`) fails with the code |
 | ` ```rr test ` | It builds, and `reasonrd test` passes its tests (`rr continue test` with the previous module) |
+| ` ```rr aside ` | A module of its own beside the page's main one (`rr aside test` with its tests): the next `continue` does not see it |
 | ` ```rr fragment ` | A fragment: it parses and is already formatted (as a file, as an entity's members or as a command's body; `...` lines left out), checked with the release's `reasonr fmt` |
 | ` ```rr skip ` | Not checked: an illustration, not code |
 | ` ```rr from=pilot-model:src/…#L12 ` | The lines are lines of that file of the repository's checkout (`compiler` for the RFC's example models, `pilot-model` for the pilot, `docs` for this repository: the clinic and the guide's answers), starting at line 12 when `#L12` is given |

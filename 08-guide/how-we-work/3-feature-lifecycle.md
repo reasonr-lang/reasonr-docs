@@ -8,7 +8,7 @@ Every feature goes the same way. The steps are the same whether people or agents
 | 2 | **The tests first** | Product engineer or agent | Acceptance tests of the requirement, failing | They build; they fail for the right reason |
 | G1 | *Gate: the tests are the contract* | Customer and product engineer | Approved tests | People read them |
 | 3 | **The change** | Product engineer or agent | The model and the screens, behind a feature flag if it is big | `reasonr check`; the tests on every driver; coverage; `reasonr pii`; the API contract |
-| 4 | **The orders** | Product engineer | Declarations of what is missing: primitives, integrations, platform requests | They compile; [4](4-new-ui-element.md), [5](5-integration.md), [6](6-platform-change.md) |
+| 4 | **The tasks for others** | Product engineer | Declarations of what is missing: primitives, integrations, platform requests | They compile; [4](4-new-ui-element.md), [5](5-integration.md), [6](6-platform-change.md) |
 | 5 | **Review** | Reviewer, or a reviewing agent | Findings fixed | Nothing open |
 | 6 | **A preview** | Platform | The change running in its own environment, with demo data | Its tests pass there |
 | G2 | *Gate: acceptance* | Customer or tester | Accepted, with notes | The manual run of the affected tests ([lesson 8.6](../8-quality/6-acceptance.md)) |
@@ -25,6 +25,6 @@ A feature merged unfinished but switched off does not block anyone's release, an
 
 ## Where an agent helps
 
-At every step but the gates: it asks the questions of step 1, drafts the tests, writes the change, reviews another agent's change, writes the orders. The people's time goes to the gates: reading tests, trying the result. See [working with an agent](../0-start/5-working-with-an-agent.md).
+At every step but the gates: it asks the questions of step 1, drafts the tests, writes the change, reviews another agent's change, writes the tasks for others. The people's time goes to the gates: reading tests, trying the result. See [working with an agent](../0-start/5-working-with-an-agent.md).
 
 Next: [a new interface element](4-new-ui-element.md).

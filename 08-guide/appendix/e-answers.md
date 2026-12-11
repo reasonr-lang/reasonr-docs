@@ -507,6 +507,9 @@ value DoctorInfo
   name string
   field Specialty
 
+value PersonInfo
+  name string
+
 aggregate Doctor
   id uuid
   name string
@@ -516,18 +519,28 @@ aggregate Doctor
     let d = [doctorId]
     return DoctorInfo(name: d?.name ?? "", field: d?.specialty ?? therapist)
 
+aggregate Patient
+  id uuid
+  name string
+
+  query info(patientId Patient.Id) PersonInfo
+    return PersonInfo(name: [patientId]?.name ?? "")
+
 aggregate Appointment
   id uuid
   doctorName string
+  patientName string
   specialty Specialty
 
-  command(receptionist) Book(withDoctor Doctor.Id)
+  command(receptionist) Book(withDoctor Doctor.Id, forPatient Patient.Id)
     prepare
       let d DoctorInfo = Doctor.info(doctorId: withDoctor)
-    booked(nameOfDoctor: d.name, field: d.field)
+      let p PersonInfo = Patient.info(patientId: forPatient)
+    booked(nameOfDoctor: d.name, nameOfPatient: p.name, field: d.field)
 
-  event booked(nameOfDoctor string, field Specialty)
+  event booked(nameOfDoctor string, nameOfPatient string, field Specialty)
     doctorName = nameOfDoctor
+    patientName = nameOfPatient
     specialty = field
 ```
 

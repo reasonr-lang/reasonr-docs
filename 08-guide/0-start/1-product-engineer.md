@@ -4,20 +4,20 @@ A **product engineer** is the author of a whole feature: its rules, its screens 
 
 You may have been an analyst or a product manager. You know the domain, you write user stories and acceptance criteria, you draw status models and data diagrams. A product engineer does the same work, and what comes out runs: the rules you write are the system's rules, your acceptance criteria are tests that pass or fail, and your screens are the screens people use.
 
-## What is yours and what is not
+## Your responsibility
 
-| Yours | Not yours |
+| You answer for | Others answer for |
 |---|---|
 | The **model**: what the system keeps, what it allows, what happens when | How data is stored, how servers talk, how a page is drawn |
 | The **screens**: which blocks show what, and what a user can do there | How a block looks: colors, sizes, fonts |
 | The **tests**: what must be true when the feature works | How the tests are run on servers and browsers |
-| The **orders**: a missing screen block, an integration, a platform change | Building them |
+| The **tasks for other teams**: a missing screen block, an integration, a platform change | Doing them |
 
-The "not yours" column belongs to developers, who build what your model orders: the **UI developers** build screen blocks, the **integration developers** connect other systems, the **platform engineers** run the engine and its servers. [How we work](../how-we-work/1-roles.md) describes each role and how the work passes between them.
+The right column belongs to developers, who do the tasks your model sets them: the **UI developers** build screen blocks, the **integration developers** connect other systems, the **platform engineers** run the engine and its servers. [How we work](../how-we-work/1-roles.md) describes each role, who is responsible for what (a RACI matrix) and how the work passes between them.
 
 ## You and the agent
 
-Most of the code you will not type: an AI agent will. Your work is to say what you want, to read what the agent wrote, and to accept it or ask for changes. So this guide teaches **reading first**: every lesson shows code and explains it line by line before it asks you to write anything. [Working with an agent](5-working-with-an-agent.md) shows the routine.
+Most of the code you will not write yourself: an AI agent will. Your work is to say what you want, to read what the agent wrote, and to accept it or ask for changes. So this guide teaches **reading first**: every lesson shows code and explains it line by line before it asks you to write anything. [Working with an agent](5-working-with-an-agent.md) shows the routine.
 
 ## How the guide goes
 

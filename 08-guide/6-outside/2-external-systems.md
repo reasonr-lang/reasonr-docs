@@ -73,7 +73,7 @@ aggregate Appointment
 
 Why: the model says what the clinic needs from the outside world in its own words. Switching from one SMS provider to another changes the integration service, not a line of the model.
 
-How the order to an integration developer is made and accepted: [an integration](../how-we-work/5-integration.md).
+How the task for an integration developer is set and accepted: [an integration](../how-we-work/5-integration.md).
 
 ## Check it
 

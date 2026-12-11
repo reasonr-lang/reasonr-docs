@@ -45,7 +45,7 @@ Read it from the top:
 ## The rules of the text
 
 - **Indentation is structure.** Two spaces deeper means "inside". The lines under `aggregate Patient` belong to the patient; the lines under `if` happen only when the condition holds. There are no braces and no `end`.
-- **The case of the first letter is visibility.** `Register` starts with a capital: users and other systems may call it. A name that starts with a small letter is private: only the model itself uses it.
+- **The case of the first letter is visibility.** `Register` starts with a capital: users and other systems may call it. A name that starts with a small letter is private: only the model itself uses it. Everything is private until you open it, because everything public is a promise: users, apps, partners' programs and AI agents can call it, so who may call it must be thought out, and changing it may break somebody's work. A private method promises nothing to anyone, and you change it freely. Open a name only when people truly need it ([lesson 4.1](../4-people/1-roles-and-actors.md) shows who may call what).
 - **A name and then its type**, with no colon: `name string`, `fullName string`.
 - **Arguments are always named**: `registered(fullName: fullName)`. The name before the colon is the parameter, the value after it is what is passed. Here both are called `fullName`, which looks odd at first and is common.
 - **`##` explains, `#` notes.** A `##` line documents the declaration under it, and the tools show it: in hints, in the API description, in `reasonr explain`. A `#` line is a note for whoever reads the code.

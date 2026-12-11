@@ -61,6 +61,20 @@ func TestLinks(t *testing.T) {
 
 const ride = "```rr\nrole clerk\n\naggregate Ride\n  id uuid\n  rider string\n\n  @create\n  command(clerk) Book(name string)\n    booked(name: name)\n\n  event booked(name string)\n    rider = name\n```\n"
 
+// An aside builds on its own, and the next continue extends the module
+// before it.
+func TestSamplesAside(t *testing.T) {
+	s := load(t, map[string]string{
+		"README.md": "# Samples\n\n" + ride +
+			"\n```rr aside\nvalue Other\n  x int\n```\n" +
+			"\n```rr continue\n# file: ride.test.rr\nlet r = new Ride.Id\n\ntest \"A clerk books\"\n  when\n    [r].Book(name: \"Emma\").as(clerk)\n```\n",
+	})
+	res := s.Samples("")
+	if res.Built != 3 || len(res.Problems) != 0 {
+		t.Fatalf("built %d:\n%s", res.Built, msgs(res.Problems))
+	}
+}
+
 func TestSamples(t *testing.T) {
 	s := load(t, map[string]string{
 		"README.md": "# Samples\n\n" + ride +

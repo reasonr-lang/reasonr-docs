@@ -6,7 +6,7 @@ The patients' app should show a doctor's free slots of a day as a grid of button
 
 ## The tool
 
-You **declare** the primitive you need: what it shows, what it can be configured with, and what the user can do with it. The declaration is your order to the UI developers. Until they build it, the app shows the automatic interface in its place, so nobody waits.
+You **declare** the primitive you need: what it shows, what it can be configured with, and what the user can do with it. The declaration is your task for the UI developers. Until they build it, the app shows the automatic interface in its place, so nobody waits.
 
 ```rr
 actor Patient
@@ -49,9 +49,9 @@ screen ChooseTime(doctorId Doctor.Id, onDay date)
 
 **You decide what the block does; the UI developer decides how it looks.** The declaration has no colors and no layout, and the implementation knows nothing of the clinic: it gets the slots and the number of columns.
 
-Why: the order is precise enough to build from and to check: the compiler gives the UI developer the exact types of what the block receives, and the build refuses an implementation that does not match. And the screen keeps working before the block exists, so the feature can be tested and even released with the automatic interface.
+Why: the task is precise enough to build from and to check: the compiler gives the UI developer the exact types of what the block receives, and the build refuses an implementation that does not match. And the screen keeps working before the block exists, so the feature can be tested and even released with the automatic interface.
 
-How the order travels and is accepted is in [a new interface element](../how-we-work/4-new-ui-element.md).
+How the task travels and is accepted is in [a new interface element](../how-we-work/4-new-ui-element.md).
 
 ## Check it
 

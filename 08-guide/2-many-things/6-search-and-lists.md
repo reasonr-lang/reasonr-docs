@@ -84,8 +84,12 @@ aggregate Patient
 
 - **Every list is bounded**: by pages, or by `limit` up to 100. There is no "give me all": a screen or a partner that asks for a million rows slows the system for everybody.
 - **A search should have an index.** Without one, the database reads every record; the compiler warns (W1240) and names the index to add.
-- **`.where` joins conditions with "and"**, and compares a field with a value. "Or" and comparing two fields are not there: they cannot use an index. For "or", use `.filter` with a list, `filter(status: [booked, visited])`.
-- **A query searches only its own type.** The visits of a day with the patients' names is either a copy of the name in the appointment ([lesson 2.4](4-prepare.md)) or a projection ([lesson 7.2](../7-growing/2-projections.md)).
+- **`.where` joins conditions with "and"**, and compares a field with a value. "Or", "not equal" and comparing two fields are not there: they cannot use an index. For "one of these", use a list, `filter(status: [booked, visited])`.
+- **Why `.where` and `.filter` are two.** `.where` is a condition that always holds. `.filter` is a condition the user may leave empty: a list screen with an optional doctor. In `.where` it would need an "or" (`ofDoctor == none || doctor == ofDoctor`), which cannot use an index; `.filter` drops an empty condition before the search, so the search always runs through an index.
+- **A query searches only its own type: there is no join.** A join reads two kinds of records at once, and its cost grows with both: the screen that was fast with a hundred patients becomes slow with a million, and nobody notices in a review. Each kind of record may also live apart: in another part of the system or another database. Instead:
+  - **copy** what a list shows into the record when it changes: the visit keeps the patient's name ([lesson 2.4](4-prepare.md));
+  - **a projection**: a table made for one report, kept up to date by events ([lesson 7.2](../7-growing/2-projections.md));
+  - **a query of one record asks another type's query** by the identifier it keeps: a visit's card calls `Doctor.info(doctorId: doctor)`, as `prepare` does in [lesson 2.4](4-prepare.md) ([what a query reads](../../02-language/queries.md#what-a-query-reads)).
 
 ## Check it
 

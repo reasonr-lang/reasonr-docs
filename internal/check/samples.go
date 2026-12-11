@@ -22,6 +22,7 @@ import (
 //	```rr continue     the previous module of the page with this block's files
 //	```rr fails E0503  the module (the previous one with continue) fails with the code
 //	```rr test         it builds, and reasonrd test passes it
+//	```rr aside        a module of its own that the next continue does not see
 //	```rr fragment     a fragment: it parses and is formatted (Fragments)
 //	```rr skip         not checked: an illustration, not code
 //	```rr from=pilot-model:src/… an excerpt of a file (Excerpts)
@@ -77,7 +78,9 @@ func (s *Site) Samples(reasonrd string) Samples {
 				res.Problems = append(res.Problems, Problem{p, b.Line, "the sample does not build:\n" + text})
 				continue
 			}
-			prev = files
+			if !b.Has("aside") {
+				prev = files
+			}
 			if b.Has("test") {
 				if reasonrd == "" {
 					res.Untested++
