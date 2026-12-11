@@ -27,7 +27,7 @@ aggregate DayStats
 
 ## How the engine runs it
 
-On a store that applies increments (the memory store, for one), the engine does not load the counter: it runs the events over a zero state and the store adds the result to the stored fields with no version check, so concurrent writes to a hot counter never conflict. On other stores, or when the unit of work does more than change the counter, a blind write runs as any command. The model's behavior is the same either way.
+On a store that applies increments (the memory store, and the engine kinds that keep state in memory), the engine does not load the counter: it runs the events over a zero state and the store adds the result to the stored fields with no version check, so concurrent writes to a hot counter never conflict. On other stores, or when the unit of work does more than change the counter, a blind write runs as any command. The model's behavior is the same either way.
 
 ## Why
 

@@ -68,7 +68,7 @@ The decisions behind aggregates, commands, events, queries and the rest of the m
 
 ## Live queries by rerun
 
-**Chosen:** live updates are reruns of queries matched by the types they read, not messages written by commands; the change feed is the engine's own committed effect stream, with no broker; `api` instances stay stateless and a reconnect gets the current result. **Because** the model needs nothing for live screens. (Plan 0027, decisions 1–3.)
+**Chosen:** live updates are reruns of queries matched by the types they read, not messages written by commands; the change feed is the engine's own committed effect stream, with no broker; gateways stay stateless and a reconnect gets the current result. **Because** the model needs nothing for live screens. (Plan 0027, decisions 1–3.)
 
 ## History from events, zones in the engine, files as values
 

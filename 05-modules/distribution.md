@@ -28,4 +28,4 @@ The official builds (linux amd64 and arm64 with glibc 2.36 or later, macOS arm64
 
 Its tests run every plugin on the example models through the whole engine: the stores (`REASONR_TEST_POSTGRES`, `REASONR_TEST_MONGODB`), the bus (`REASONR_TEST_KAFKA`), the key service (`REASONR_TEST_VAULT`), the web driver in a browser, and a binary plugin loaded into the release build.
 
-A platform that needs another set (its own adapter, a native module, another engine kind) builds its own binary from a manifest ([plugins](../03-engine/plugins.md)).
+A platform that needs another set (its own adapter, a native module, the replicated kind) builds its own binary from a manifest ([plugins](../03-engine/plugins.md)).

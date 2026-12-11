@@ -80,7 +80,7 @@ limits: { retries: 16, consistency_wait: 2s, idempotency_ttl: 24h }
 
 | Key | What | Page |
 |---|---|---|
-| `engine` | the kind: `stateless` by default; another kind reads the section of its name | [engine kinds](kinds.md) |
+| `engine` | the kind: `stateless` by default; another kind reads the section of its name (`replicated:`) | [engine kinds](kinds.md) |
 | `plugins` | binary plugins loaded before the rest | [plugins](plugins.md) |
 | `stores` | the stores by name, each with a `type` and its adapter's settings, and `plans` | [stores](stores.md) |
 | `state` | the store of the state (`main` by default) | [stores](stores.md) |

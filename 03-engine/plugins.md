@@ -69,7 +69,7 @@ reasonrd --config engine.yaml --model src        # engine.yaml: plugins: [plugin
 reasonrd migrate --plugin plugins/oracle.so --model src
 ```
 
-The builder takes the binary's Go, platform, flags and every module's version, and refuses a plugin that needs a newer version of one. At load the binary compares the plugin's build with its own and names each difference. Linux and macOS, with cgo, as the official builds are; elsewhere, link by a manifest.
+The builder takes the binary's Go, platform, flags and every module's version, and refuses a plugin that needs a newer version of one. At load the binary compares the plugin's build with its own and names each difference. Linux and macOS, with cgo, as the official builds are; elsewhere, link by a manifest. The replicated engine kind is delivered this way.
 
 ## The standard reasonrd
 

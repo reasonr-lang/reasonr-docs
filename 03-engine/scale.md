@@ -10,7 +10,7 @@ What makes a model fast is mostly decided by the language: every search goes thr
 | Live screens | a shared rerun per query and arguments (`ingress[].live`), a poll beyond `live.max` |
 | Timers and effects | `timers` and `dispatch` instances, sharing the work by leases |
 | One bounded context's load | a process for that context (`contexts:`), its reactions moved to the effect stream |
-| Writes to hot records | [counters](../02-language/counters.md) without version checks |
+| Writes to hot records | [counters](../02-language/counters.md) without version checks; the replicated kind's single-threaded processor |
 | Searches across entities | asynchronous projections in a store of their own |
 
 ## The model's size

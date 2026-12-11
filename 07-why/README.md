@@ -36,9 +36,11 @@ Every decision behind the language and the engine, with what it beat and why, by
 | 0016 Demo data | engine | no decisions table; [tests](tests.md#demos-through-public-commands) |
 | 0017 Load tests | engine | [tests](tests.md#load-tests-as-tests) |
 | 0018 Test workers | engine | [tests](tests.md#workers) |
+| 0019 The replicated kind | replicated | [engine](engine.md#the-replicated-kind) |
 | 0020 The split | compiler | [engine](engine.md#repositories-versions-documentation), [project](project.md) |
 | 0021 Contracts | compiler | [engine](engine.md#the-model-as-an-object), [identity](identity.md#no-keycloak-in-the-engine) |
 | 0022 Plugins | compiler | [engine](engine.md#a-narrow-contract-for-plugins) |
+| 0023 The private kind | replicated | [engine](engine.md#the-replicated-kind-is-private) |
 | 0024 Binary plugins | compiler | [engine](engine.md#binary-plugins) |
 | 0025 Syntax | compiler | [language](language.md#annotations-and-method-chains-v03) |
 | 0026 Reading | compiler | [model](model.md#no-reads-of-other-entities-in-a-command) |
@@ -49,6 +51,7 @@ Every decision behind the language and the engine, with what it beat and why, by
 | 0031 State machines | compiler | [model](model.md#state-machines-as-declarations) |
 | 0032 Counters | compiler | [model](model.md#counters-inferred-not-declared) |
 | 0033 The platform's interface | web | no decisions table: the theme and the catalogs of [the web](../05-modules/web.md) |
+| 0034 The pilot's features | replicated | no decisions table |
 | 0035 Identity | auth | [identity](identity.md) |
 | 0036 Manual tests | engine | [tests](tests.md#the-manual-driver) |
 

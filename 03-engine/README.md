@@ -1,8 +1,8 @@
 # 3. The engine
 
-The engine runs a model: it stores its state, runs its calls as units of work, serves its API and its apps, talks to its external systems, encrypts its personal data and keeps its tenants apart. The model says nothing about any of it, so the same model runs in memory for tests, on PostgreSQL in one region, or on any other engine kind. This part is for architects, engine developers and operators.
+The engine runs a model: it stores its state, runs its calls as units of work, serves its API and its apps, talks to its external systems, encrypts its personal data and keeps its tenants apart. The model says nothing about any of it, so the same model runs in memory for tests, on PostgreSQL in one region, or on a replicated cluster. This part is for architects, engine developers and operators.
 
-1. [Engine kinds](kinds.md): stateless, the process roles, other kinds.
+1. [Engine kinds](kinds.md): stateless and replicated, the process roles, choosing.
 2. [Configuration](configuration.md): `engine.yaml` key by key, and checking it.
 3. [Stores](stores.md): the main store, projections, the event store, tenancy, the physical plans.
 4. [The HTTP API](http-api.md): commands, queries, notifications, canonical JSON, idempotency, consistency, live queries, acting as an actor.

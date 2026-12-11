@@ -22,7 +22,7 @@ crypto:
 | `max_conns` | the pool's size |
 | `plans` | how indexes are built: an index's path (`Dispatch.Unit.byCell`) or an annotation (`recent`, `text`, `Geo.near`) to `{ using: … }`; an ordinary index is `btree`, or `hash` (one key, not unique) or `brin` (not unique); a text index is `gin` |
 
-A store of this type may be any of the stores: main, projections, events, and the forget journal.
+A store of this type may be any of the stores: main, projections, events, the forget journal, and the entity database of an engine kind that keeps entities in memory.
 
 ## The schema
 

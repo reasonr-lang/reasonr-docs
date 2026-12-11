@@ -64,11 +64,19 @@ The decisions behind the engine's abstraction, its stores, its kinds, its plugin
 
 ## Binary plugins
 
-**Chosen:** Go plugins (`.so`) built for a host binary, loaded by `plugins:`; the loader compares build information and names each difference; official builds with pinned Go and cgo for linux and macOS, and an image; a plugin released per host release and platform. **Instead of** out-of-process plugins or WebAssembly, not done at all. **Because** a closed plugin ships without rebuilding `reasonrd`. (Plan 0024, decisions 1–7; plan 0022, decision 8.)
+**Chosen:** Go plugins (`.so`) built for a host binary, loaded by `plugins:`; the loader compares build information and names each difference; official builds with pinned Go and cgo for linux and macOS, and an image; a plugin released per host release and platform. **Instead of** out-of-process plugins or WebAssembly, not done at all. **Because** a closed plugin (the replicated kind) ships without rebuilding `reasonrd`. (Plan 0024, decisions 1–7; plan 0022, decision 8.)
 
 ## Engine kinds
 
-**Chosen:** a kind is a module registered like any plugin; the stateless kind is its own repository like any other. **Because** kinds that keep state differently run the same model. (Plan 0021, decisions 7–8.)
+**Chosen:** a kind is a module registered like any plugin; the stateless kind is its own repository like any other. **Because** a kind with a command journal and one with database transactions run the same model. (Plan 0021, decisions 7–8.)
+
+## The replicated kind
+
+**Chosen:** the LMAX design: stateless gateways that number commands, a leader's sequencer that sets their time, smart batching without waiting, a business logic processor that is the engine's own kernel over an in-memory store, a working set of entities hydrated on a miss, uniqueness checked over it with the database as a safety net, idempotency keys in a bounded ring, timers in a wheel, optional storage, projections only in databases, queries at the gateway, the shard table in the cluster's metadata, rollouts by a journal message, dragonboat for the journal, the archive in S3 from the start. **Because** linearizable commands with no conflicts, on the same model. (Plan 0019, decisions 1–14.)
+
+## The replicated kind is private
+
+**Chosen:** every framework repository is open source except `reasonr-replicated`; no public repository names it or its design; it links like any plugin and ships as a binary plugin; nothing public requires it. (Plan 0023, decisions 1–5.)
 
 ## Repositories, versions, documentation
 

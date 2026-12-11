@@ -51,7 +51,7 @@ Why split one change in two? Think of a bank: a payment order is a request that 
 - **Any report can be made later.** An event keeps all the data of a change: what happened, to which record, with which values, and the engine adds who and when. The engine keeps every event and can send them to an analytics system, so a question nobody thought of when the system was built ("how many visits were moved more than twice last year?") can still be answered from them.
 - **Others can react to facts.** Billing issues an invoice when the fact "visited" happens ([lesson 7.1](../7-growing/1-bounded-contexts.md)); a fact never changes its mind.
 
-**A command answers only "done" or "refused, because…"**: it returns no data. Why:
+**A command answers only "done" or "refused, because…"**: it returns no data. This is the principle **tell, don't ask**. The caller tells a record what to do and leaves the decision to it; it does not ask for the record's data, decide by itself and write the result back. The reception does not read the card, check the new phone and set the field: it sends `ChangePhone`, and the card applies its own rules (the checks of [lesson 1.5](5-errors.md) go into the command, not into the screen). So the rules of a record live in one place, its commands, and no screen, report or other system repeats them or gets them wrong. Asking is the job of a query: a command changes and answers nothing, a query answers and changes nothing. Hence:
 
 - **The result is read by a query**, the same for everybody: the screen of the one who booked, the reception's screen, a report. Nobody depends on what one call happened to return.
 - **The caller already knows what it creates**: it makes the identifier before the call ([lesson 1.6](6-creating.md)).
