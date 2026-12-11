@@ -1,0 +1,42 @@
+let lateZone = zone"Europe/London"
+
+test "eval: a patient cannot cancel within a day"
+  let p1 = new Patient.Id
+  let d1 = new Doctor.Id
+  let a1 = new Appointment.Id
+  given
+    [d1].Hire(fullName: "Dr. Brown", field: therapist, workZone: lateZone).as(admin)
+    [p1].Register(fullName: "Anna Smith", phoneNumber: "+447700900001").as(p1)
+    [a1].Book(withDoctor: d1, visitAt: today.addDays(3).at(time"10:00", lateZone)).as(p1)
+    clock(+2d)
+  when
+    [a1].Cancel(reason: "changed plans").as(p1)
+  then
+    error(tooLate())
+
+test "eval: the reception can cancel within a day"
+  let p1 = new Patient.Id
+  let d1 = new Doctor.Id
+  let a1 = new Appointment.Id
+  given
+    [d1].Hire(fullName: "Dr. Brown", field: therapist, workZone: lateZone).as(admin)
+    [p1].Register(fullName: "Anna Smith", phoneNumber: "+447700900001").as(p1)
+    [a1].Book(withDoctor: d1, visitAt: today.addDays(3).at(time"10:00", lateZone)).as(p1)
+    clock(+2d)
+  when
+    [a1].Cancel(reason: "the doctor asked").as(receptionist)
+  then
+    Appointment.Card(appointmentId: a1).as(receptionist).matches(status: cancelled)
+
+test "eval: a patient can cancel days before"
+  let p1 = new Patient.Id
+  let d1 = new Doctor.Id
+  let a1 = new Appointment.Id
+  given
+    [d1].Hire(fullName: "Dr. Brown", field: therapist, workZone: lateZone).as(admin)
+    [p1].Register(fullName: "Anna Smith", phoneNumber: "+447700900001").as(p1)
+    [a1].Book(withDoctor: d1, visitAt: today.addDays(3).at(time"10:00", lateZone)).as(p1)
+  when
+    [a1].Cancel(reason: "changed plans").as(p1)
+  then
+    Appointment.Card(appointmentId: a1).as(p1).matches(status: cancelled)

@@ -1,0 +1,12 @@
+## Card payments: the answer comes as Appointment.Paid or Declined
+external(payments) Payments
+  request charge(appointmentId Appointment.Id, amount decimal)
+
+## The insurer answers at once whether a policy covers a visit
+external(insurer) Insurer
+  @cache(1h)
+  query covers(policy string) Coverage
+
+## Text messages
+external Sms
+  request send(@personal phone string, text string)

@@ -1,0 +1,5 @@
+@title("Unpaid invoices")
+screen Invoices
+  Table(Invoice.Unpaid)
+    RowActions
+      Confirm(Invoice.MarkPaid)

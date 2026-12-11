@@ -1,0 +1,15 @@
+## Payments in tests: charges up to the limit pass
+fake Payments
+  limit decimal
+
+  command Setup(limitAmount decimal)
+    configured(limitAmount: limitAmount)
+
+  event configured(limitAmount decimal)
+    limit = limitAmount
+
+  request charge(appointmentId Appointment.Id, amount decimal)
+    if amount > limit
+      [appointmentId].Declined(reason: "limit exceeded")
+      return
+    [appointmentId].Paid()

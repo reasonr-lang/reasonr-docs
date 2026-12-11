@@ -1,0 +1,6 @@
+@title("Clinic administration") @language(en)
+app(admin) Admin
+  Menu
+    Staff
+    Visits
+    Invoices

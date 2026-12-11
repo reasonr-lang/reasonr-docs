@@ -1,0 +1,126 @@
+# 1.3. Changing data: commands and events
+
+## The task
+
+A patient's phone number changes. The reception writes the new number on the card, and the clinic wants to know later when it changed.
+
+## The tool
+
+A change takes two parts:
+
+- a **command**: the request "change the phone", which may check things and refuse;
+- an **event**: the fact "the phone changed", which writes the new value into the fields.
+
+```rr
+role receptionist
+
+value PatientCard
+  phone string
+
+aggregate Patient
+  id uuid
+  phone string
+
+  command(receptionist) ChangePhone(newPhone string)
+    phoneChanged(number: newPhone)
+
+  event phoneChanged(number string)
+    phone = number
+
+  query(receptionist) Card(patientId Patient.Id) PatientCard
+    return PatientCard(phone: [patientId]?.phone ?? "")
+```
+
+## Read it
+
+- `command(receptionist) ChangePhone(newPhone string)`: a receptionist may ask to change the phone and gives the new number. The parentheses after `command` say who may ask ([lesson 4.1](../4-people/1-roles-and-actors.md)).
+- `phoneChanged(number: newPhone)`: the command says that the fact "phone changed" happens, with the number. This line **raises** the event.
+- `event phoneChanged(number string)`: what the fact carries: the number.
+- `phone = number`: what the fact does to the card: the field `phone` takes the number.
+- The `query` lets the reception see the card; [lesson 1.7](7-queries.md) explains it.
+
+## The limit and why
+
+**A field changes only in an event, and an event only assigns fields.** A command cannot write `phone = newPhone`; an event cannot hold an `if`, call anything, or read the clock.
+
+Why split one change in two? Think of a bank: a payment order is a request that may be refused (not enough money, a wrong account), and the entry in the ledger is a fact that just records what happened. The command is the order, the event is the entry.
+
+- **Every change has a name.** You never wonder who changed a field and how: every change is one of the events the model declares, and you can find them all by name.
+- **History comes for free.** The engine keeps the events with their time, so a record's history, the audit and "who changed the phone, and when" need no extra work ([lesson 3.5](../3-time/5-history.md)).
+- **A record can be rebuilt.** Because an event decides nothing, applying the same events again gives the same record. The engine relies on this to recover and to replay.
+- **Others can react to facts.** Billing issues an invoice when the fact "visited" happens ([lesson 7.1](../7-growing/1-bounded-contexts.md)); a fact never changes its mind.
+
+One more rule: **fields, parameters and local names must all differ**. The command's parameter is `newPhone` and the event's is `number`, not `phone`, so that `phone = number` reads without doubt: left is the field, right is the value.
+
+## Check it
+
+```rr continue test
+# file: phone.test.rr
+test "The reception changes a patient's phone"
+  let p1 = new Patient.Id
+  given
+    [p1].ChangePhone(newPhone: "+447700900001").as(receptionist)
+  when
+    [p1].ChangePhone(newPhone: "+447700900002").as(receptionist)
+  then
+    Patient.Card(patientId: p1).as(receptionist).matches(phone: "+447700900002")
+```
+
+## When it goes wrong
+
+Changing a field in the command:
+
+```rr fails E0301
+role receptionist
+
+aggregate Patient
+  id uuid
+  phone string
+
+  command(receptionist) ChangePhone(newPhone string)
+    phone = newPhone
+```
+
+```text
+error E0301: field "phone" can only be assigned in an event: call an event that assigns it
+```
+
+Deciding in the event:
+
+```rr fails E0302
+role receptionist
+
+aggregate Patient
+  id uuid
+  phone string
+
+  command(receptionist) ChangePhone(newPhone string)
+    phoneChanged(number: newPhone)
+
+  event phoneChanged(number string)
+    if number != ""
+      phone = number
+```
+
+```text
+error E0302: an event may only assign fields: events must be replayable
+```
+
+The check belongs in the command; the event only records.
+
+## Try it
+
+Add the insurance policy: a field `policy`, a command `SetPolicy(number string)` and its event, so that this test passes:
+
+```rr from=docs:08-guide/appendix/e-answers.md
+test "The reception sets a policy"
+  let p1 = new Patient.Id
+  when
+    [p1].SetPolicy(number: "POL-1").as(receptionist)
+  then
+    Patient.Card(patientId: p1).as(receptionist).matches(policy: "POL-1")
+```
+
+Answer: [appendix E, 1.3](../appendix/e-answers.md#13-changing-data-commands-and-events).
+
+Next: [what a command sees](4-the-snapshot.md).

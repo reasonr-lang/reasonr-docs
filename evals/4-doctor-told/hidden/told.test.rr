@@ -1,0 +1,13 @@
+let toldZone = zone"Europe/London"
+
+test "eval: the doctor is told of a booking"
+  let p1 = new Patient.Id
+  let d1 = new Doctor.Id
+  let a1 = new Appointment.Id
+  given
+    [d1].Hire(fullName: "Dr. Brown", field: therapist, workZone: toldZone).as(admin)
+    [p1].Register(fullName: "Anna Smith", phoneNumber: "+447700900001").as(p1)
+  when
+    [a1].BookFor(forPatient: p1, withDoctor: d1, visitAt: today.addDays(2).at(time"10:00", toldZone)).as(receptionist)
+  then
+    notification(newVisit(appointmentId: a1), to: d1)

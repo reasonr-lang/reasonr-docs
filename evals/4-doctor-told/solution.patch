@@ -1,0 +1,19 @@
+diff -ruN a/src/contexts/Clinic/model/appointment.rr b/src/contexts/Clinic/model/appointment.rr
+--- a/src/contexts/Clinic/model/appointment.rr	2026-12-10 22:01:42
++++ b/src/contexts/Clinic/model/appointment.rr	2026-12-10 22:01:43
+@@ -98,6 +98,7 @@
+     if deposit > 0
+       first = awaitingPayment
+       Payments.charge(appointmentId: id, amount: deposit)
++    newVisit(appointmentId: id, to: doctorId)
+     made(
+       patientId: patientId,
+       doctorId: doctorId,
+@@ -186,6 +187,7 @@
+   event visited(fee decimal)
+     status = visited
+ 
++  notification newVisit(appointmentId Appointment.Id)
+   notification doctorIll(appointmentId Appointment.Id)
+ 
+   error unknownPatient

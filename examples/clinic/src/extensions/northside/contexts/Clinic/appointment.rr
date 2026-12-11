@@ -1,0 +1,9 @@
+# The Northside clinic takes a deposit of 30 % for visits from 100.
+
+extend Appointment
+  rule prepayment(fee decimal) decimal
+    if fee < 100
+      return 0
+    return round(fee * 0.3, 2)
+
+exclude(test: "A surgeon's visit costs 120", reason: "Northside waits for a deposit first")

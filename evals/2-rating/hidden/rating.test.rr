@@ -1,0 +1,77 @@
+let rateZone = zone"Europe/London"
+
+test "eval: a patient rates a visit"
+  let p1 = new Patient.Id
+  let d1 = new Doctor.Id
+  let a1 = new Appointment.Id
+  given
+    [d1].Hire(fullName: "Dr. Brown", field: therapist, workZone: rateZone).as(admin)
+    [p1].Register(fullName: "Anna Smith", phoneNumber: "+447700900001").as(p1)
+    [a1].Book(withDoctor: d1, visitAt: today.addDays(2).at(time"10:00", rateZone)).as(p1)
+    [a1].Visit().as(d1)
+  when
+    [a1].Rate(stars: 5).as(p1)
+  then
+    Appointment.Card(appointmentId: a1).as(p1).matches(rating: 5)
+
+test "eval: a rating is 1 to 5, once, by the patient, after the visit"
+  let p1 = new Patient.Id
+  let p2 = new Patient.Id
+  let d1 = new Doctor.Id
+  let a1 = new Appointment.Id
+  let a2 = new Appointment.Id
+  given
+    [d1].Hire(fullName: "Dr. Brown", field: therapist, workZone: rateZone).as(admin)
+    [p1].Register(fullName: "Anna Smith", phoneNumber: "+447700900001").as(p1)
+    [p2].Register(fullName: "Ben Jones", phoneNumber: "+447700900002").as(p2)
+    [a1].Book(withDoctor: d1, visitAt: today.addDays(2).at(time"10:00", rateZone)).as(p1)
+    [a2].Book(withDoctor: d1, visitAt: today.addDays(2).at(time"11:00", rateZone)).as(p1)
+    [a1].Visit().as(d1)
+    [a1].Rate(stars: 4).as(p1)
+  when
+    [a1].Rate(stars: 3).as(p1)
+  then
+    error(alreadyRated())
+
+test "eval: a bad rating is refused"
+  let p1 = new Patient.Id
+  let d1 = new Doctor.Id
+  let a1 = new Appointment.Id
+  given
+    [d1].Hire(fullName: "Dr. Brown", field: therapist, workZone: rateZone).as(admin)
+    [p1].Register(fullName: "Anna Smith", phoneNumber: "+447700900001").as(p1)
+    [a1].Book(withDoctor: d1, visitAt: today.addDays(2).at(time"10:00", rateZone)).as(p1)
+    [a1].Visit().as(d1)
+  when
+    [a1].Rate(stars: 6).as(p1)
+  then
+    error(badRating())
+
+test "eval: another patient cannot rate"
+  let p1 = new Patient.Id
+  let p2 = new Patient.Id
+  let d1 = new Doctor.Id
+  let a1 = new Appointment.Id
+  given
+    [d1].Hire(fullName: "Dr. Brown", field: therapist, workZone: rateZone).as(admin)
+    [p1].Register(fullName: "Anna Smith", phoneNumber: "+447700900001").as(p1)
+    [p2].Register(fullName: "Ben Jones", phoneNumber: "+447700900002").as(p2)
+    [a1].Book(withDoctor: d1, visitAt: today.addDays(2).at(time"10:00", rateZone)).as(p1)
+    [a1].Visit().as(d1)
+  when
+    [a1].Rate(stars: 5).as(p2)
+  then
+    error(forbidden())
+
+test "eval: a visit not yet seen cannot be rated"
+  let p1 = new Patient.Id
+  let d1 = new Doctor.Id
+  let a1 = new Appointment.Id
+  given
+    [d1].Hire(fullName: "Dr. Brown", field: therapist, workZone: rateZone).as(admin)
+    [p1].Register(fullName: "Anna Smith", phoneNumber: "+447700900001").as(p1)
+    [a1].Book(withDoctor: d1, visitAt: today.addDays(2).at(time"10:00", rateZone)).as(p1)
+  when
+    [a1].Rate(stars: 5).as(p1)
+  then
+    error(wrongState(machine: "status", current: "booked"))

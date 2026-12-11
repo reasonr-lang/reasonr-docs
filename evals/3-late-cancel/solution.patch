@@ -1,0 +1,22 @@
+diff -ruN a/src/contexts/Clinic/model/appointment.rr b/src/contexts/Clinic/model/appointment.rr
+--- a/src/contexts/Clinic/model/appointment.rr	2026-12-10 22:01:42
++++ b/src/contexts/Clinic/model/appointment.rr	2026-12-10 22:01:43
+@@ -121,6 +121,9 @@
+   @when(awaitingPayment, booked)
+   @title("Cancel the visit: {reason}")
+   command(patient, receptionist) Cancel(reason string)
++    if !caller.roles.contains("receptionist") && startsAt - now < 24h
++      tooLate()
++      return
+     cancelled(reason: reason)
+ 
+   @when(booked)
+@@ -195,6 +198,8 @@
+   @title("The clinic works from 9:00 to 18:00")
+   error outsideHours
+   error notFound
++  @title("A visit is cancelled at least a day before: call the reception")
++  error tooLate
+ 
+   ## The price of a visit by the doctor's specialty
+   rule price(field Specialty) decimal

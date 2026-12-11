@@ -1,0 +1,60 @@
+# The engine's commands
+
+`reasonrd` runs a model: in tests, on a developer's machine, in production. Its first argument is a command; every command and flag is in the [reference](reference/reasonrd.md).
+
+## On a developer's machine
+
+```sh
+reasonrd dev src                                    # test mode, in memory, reloads on change; the apps at /ui/
+reasonrd dev --config engine.dev.yaml src           # the same on the platform's real database
+reasonrd dev --integrations Payments=http://localhost:8090 src   # one system on its service, the rest on fakes
+reasonrd dev --ui http://localhost:5173 src         # the apps from a UI build's dev server
+reasonrd mcp --stdio --as actor=Customer:<id> src   # the model's MCP server for an agent
+reasonrd openapi src                                # the API's OpenAPI
+reasonrd openapi --integrations src                 # the integration service's OpenAPI
+```
+
+`reasonrd dev` has a tenant per extension, the fakes of external systems, the sign-in portal and the `Test` scheme; a change of a `*.rr` file rebuilds the program without restarting (an error keeps the previous program and goes to the log).
+
+## Tests, demos, load
+
+```sh
+reasonrd test [--driver memory,api,web,mcp,manual] [--coverage ui,transitions,model] [--affected] src
+reasonrd test --serve --listen :7070 src            # a coordinator for workers
+reasonrd test-worker --coordinator http://ci:7070   # a worker
+reasonrd demo list src
+reasonrd demo load "A week of rides" --tenant demo --config engine.yaml src
+reasonrd perf smoke|load|capacity src
+reasonrd web install --with-deps                    # Chromium for --driver web
+```
+
+See [tests](../02-language/tests.md), [demos and load tests](../02-language/demos-and-load-tests.md) and [testing in CI](testing.md).
+
+## In production
+
+```sh
+reasonrd check --config engine.yaml src             # the configuration against the model
+reasonrd check --config engine.yaml --plans src     # the indexes' physical plans
+reasonrd migrate --config engine.yaml --model src [--run migration]
+reasonrd --config engine.yaml --model src [--roles api,timers,dispatch]
+```
+
+`reasonrd` without a command is `serve`: the server. `--roles` chooses the process's roles ([engine kinds](../03-engine/kinds.md#stateless)), `--listen` overrides the ingress's address, `--ui` serves an own build.
+
+## Operations
+
+| Command | Does |
+|---|---|
+| `reasonrd timers retry` | brings back the dead timers |
+| `reasonrd dispatch retry` | delivers the dead letters again |
+| `reasonrd feature list\|on\|off\|log` | the feature flags' rollout |
+| `reasonrd pii replay --since <time>` | repeats the forgets after a restore |
+| `reasonrd pii rotate [--from old.yaml]` | rewraps the tenant keys with a new master key |
+| `reasonrd topics [--format json]` | the bus's topics, for Terraform or GitOps |
+| `reasonrd api usage --url …` | who calls which API version |
+
+They take the production configuration (`--config engine.yaml --model src`). See [operations](../03-engine/operations.md).
+
+## Building an engine
+
+`reasonr-build` (from `reasonr-engine`) builds a binary or a binary plugin from a manifest of plugins ([plugins](../03-engine/plugins.md)).

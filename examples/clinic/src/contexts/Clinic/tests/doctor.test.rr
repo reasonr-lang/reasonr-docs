@@ -1,0 +1,77 @@
+let clinicZone = zone"Europe/London"
+let visitDay = today.addDays(2)
+let tenAm = visitDay.at(time"10:00", clinicZone)
+
+test "The doctor sees the patient and the visit is counted and billed"
+  let p1 = new Patient.Id
+  let d1 = new Doctor.Id
+  let a1 = new Appointment.Id
+  given
+    [d1].Hire(fullName: "Dr. Brown", field: therapist, workZone: clinicZone).as(admin)
+    [p1].Register(fullName: "Anna Smith", phoneNumber: "+447700900001").as(p1)
+    [a1].Book(withDoctor: d1, visitAt: tenAm).as(p1)
+  when
+    [a1].Visit().as(d1)
+  then
+    Appointment.Card(appointmentId: a1).as(d1).matches(status: visited)
+    ClinicDay.Recent().as(admin).contains(day: string(visitDay), visits: 1)
+    Appointment.Day(onDay: visitDay).as(d1).contains(appointmentId: a1, status: visited)
+    VisitLog.Report(onDay: visitDay).as(admin).contains(doctorName: "Dr. Brown", price: 50)
+    Invoice.Unpaid().as(admin).contains(amount: 50)
+
+test "A doctor sees only their own visits"
+  let p1 = new Patient.Id
+  let d1 = new Doctor.Id
+  let d2 = new Doctor.Id
+  let a1 = new Appointment.Id
+  given
+    [d1].Hire(fullName: "Dr. Brown", field: therapist, workZone: clinicZone).as(admin)
+    [d2].Hire(fullName: "Dr. White", field: dentist, workZone: clinicZone).as(admin)
+    [p1].Register(fullName: "Anna Smith", phoneNumber: "+447700900001").as(p1)
+    [a1].Book(withDoctor: d1, visitAt: tenAm).as(p1)
+  when
+    Appointment.Card(appointmentId: a1).as(d2)
+  then
+    error(notFound())
+
+test "Only the doctor of the visit sees the patient"
+  let p1 = new Patient.Id
+  let d1 = new Doctor.Id
+  let d2 = new Doctor.Id
+  let a1 = new Appointment.Id
+  given
+    [d1].Hire(fullName: "Dr. Brown", field: therapist, workZone: clinicZone).as(admin)
+    [d2].Hire(fullName: "Dr. White", field: dentist, workZone: clinicZone).as(admin)
+    [p1].Register(fullName: "Anna Smith", phoneNumber: "+447700900001").as(p1)
+    [a1].Book(withDoctor: d1, visitAt: tenAm).as(p1)
+  when
+    [a1].Visit().as(d2)
+  then
+    error(forbidden())
+
+test "A sick doctor's visits are cancelled and the patients told"
+  let p1 = new Patient.Id
+  let d1 = new Doctor.Id
+  let a1 = new Appointment.Id
+  given
+    [d1].Hire(fullName: "Dr. Brown", field: therapist, workZone: clinicZone).as(admin)
+    [p1].Register(fullName: "Anna Smith", phoneNumber: "+447700900001").as(p1)
+    [a1].Book(withDoctor: d1, visitAt: tenAm).as(p1)
+    [d1].ReportSick(day: visitDay).as(d1)
+  when
+    clock(+1s)
+  then
+    notification(doctorIll(appointmentId: a1), to: p1)
+    Appointment.Card(appointmentId: a1).as(receptionist).matches(status: cancelled)
+
+test "A doctor is hired once and listed"
+  let d1 = new Doctor.Id
+  given
+    [d1].Hire(fullName: "Dr. Brown", field: therapist, workZone: clinicZone).as(admin)
+  when
+    [d1].Hire(fullName: "Dr. Brown", field: dentist, workZone: clinicZone).as(admin)
+  then
+    error(alreadyHired())
+    Doctor.List(field: therapist).as(receptionist).contains(doctorId: d1, name: "Dr. Brown")
+    Doctor.Find(text: "brown").as(receptionist).contains(doctorId: d1)
+    Doctor.List().as(admin).contains(doctorId: d1)

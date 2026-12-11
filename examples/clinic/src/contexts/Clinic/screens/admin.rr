@@ -1,0 +1,13 @@
+# The administrator's screens (apps/Admin)
+
+@title("Staff")
+screen Staff
+  Form([new Doctor.Id].Hire, label: "Hire a doctor")
+  Table(Doctor.List)
+
+@title("Visits")
+screen Visits
+  List(ClinicDay.Recent)
+    day
+    visits
+  Table(VisitLog.Report)

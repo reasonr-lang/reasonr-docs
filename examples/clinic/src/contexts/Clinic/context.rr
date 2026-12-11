@@ -1,0 +1,15 @@
+# The clinic: patients, doctors, their schedules and appointments.
+
+role receptionist
+role admin
+role payments
+role insurer
+
+## What a doctor treats
+enum Specialty
+  therapist
+  dentist
+  surgeon
+
+## Reminders by SMS, tried in one clinic first
+feature smsReminders(since: date"2026-12-10")

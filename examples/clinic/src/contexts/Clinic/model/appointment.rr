@@ -1,0 +1,258 @@
+enum AppointmentStatus
+  awaitingPayment
+  booked
+  visited
+  noShow
+  cancelled
+
+value AppointmentRow
+  appointmentId Appointment.Id
+  patientName string
+  doctorName string
+  startsAt timestamp
+  status AppointmentStatus
+
+value AppointmentCard
+  patientName string
+  doctorName string
+  startsAt timestamp
+  price decimal
+  status AppointmentStatus
+
+value AppointmentRef
+  appointmentId Appointment.Id
+
+value Coverage
+  covered bool
+
+value HistoryRow
+  text string
+  at timestamp
+
+## A patient's visit to a doctor at a time
+aggregate Appointment
+  id uuid
+  patient Patient.Id?
+  doctor Doctor.Id?
+  patientName string
+  doctorName string
+  startsAt timestamp
+  day date
+  slot time
+  price decimal
+  status AppointmentStatus
+  remindAt timestamp
+  lateAt timestamp
+
+  machine(status, [
+    awaitingPayment: [booked, cancelled],
+    booked: [visited, noShow, cancelled],
+  ], start: [awaitingPayment, booked])
+  timeout(awaitingPayment, after: 15m, go: cancelled)
+  timeout(booked, at: remindAt, run: remind())
+  timeout(booked, at: lateAt, go: noShow)
+
+  index byDay(day, startsAt)
+  index byDoctorDay(doctor, day)
+  index byPatient(patient, desc(startsAt))
+
+  ## A patient books a visit
+  @create
+  @title("Book a visit to {withDoctor} at {visitAt}")
+  command(Patient) Book(withDoctor Doctor.Id, visitAt timestamp)
+    prepare
+      let d DoctorInfo = Doctor.info(doctorId: withDoctor)
+      let p PatientInfo = Patient.info(patientId: me)
+      let c Coverage = Insurer.covers(policy: p.policy ?? "")
+    book(patientId: me, doctorId: withDoctor, at: visitAt, d: d, p: p, insured: c.covered)
+
+  ## The reception books a visit for a patient
+  @create
+  @title("Book a visit for {forPatient} to {withDoctor} at {visitAt}")
+  command(receptionist) BookFor(forPatient Patient.Id, withDoctor Doctor.Id, visitAt timestamp)
+    prepare
+      let d DoctorInfo = Doctor.info(doctorId: withDoctor)
+      let p PatientInfo = Patient.info(patientId: forPatient)
+      let c Coverage = Insurer.covers(policy: p.policy ?? "")
+    book(patientId: forPatient, doctorId: withDoctor, at: visitAt, d: d, p: p, insured: c.covered)
+
+  command book(patientId Patient.Id, doctorId Doctor.Id, at timestamp, d DoctorInfo, p PatientInfo, insured bool)
+    if ![patientId]
+      unknownPatient()
+    if ![doctorId]
+      unknownDoctor()
+    if at <= now
+      inThePast()
+    let local = at.timeIn(d.workZone)
+    if local < time"09:00" || local >= time"18:00"
+      outsideHours()
+    if hasErrors
+      return
+    let fee = price(field: d.specialty)
+    if insured
+      fee = 0
+    let deposit = prepayment(fee: fee)
+    let onDay = at.dateIn(d.workZone)
+    [Schedule.Id(ScheduleKey(doctor: doctorId, day: onDay))].take(slot: local)
+    let first AppointmentStatus = booked
+    if deposit > 0
+      first = awaitingPayment
+      Payments.charge(appointmentId: id, amount: deposit)
+    made(
+      patientId: patientId,
+      doctorId: doctorId,
+      patientCalled: p.name,
+      doctorCalled: d.name,
+      at: at,
+      onDay: onDay,
+      atSlot: local,
+      fee: fee,
+      first: first,
+    )
+
+  @when(awaitingPayment)
+  command(payments) Paid()
+    paid()
+
+  @when(awaitingPayment)
+  command(payments) Declined(reason string)
+    declined(reason: reason)
+
+  @when(awaitingPayment, booked)
+  @title("Cancel the visit: {reason}")
+  command(patient, receptionist) Cancel(reason string)
+    cancelled(reason: reason)
+
+  @when(booked)
+  @title("See the patient")
+  command(doctor) Visit()
+    visited(fee: price)
+    [ClinicDay.Id(string(day))].count()
+    VisitLog(id: VisitLog.Id(id), doctorName: doctorName, day: day, price: price)
+
+  ## The doctor is ill: the visit is cancelled and the patient told
+  command cancelForIllness()
+    if status == booked || status == awaitingPayment
+      cancelled(reason: "the doctor is ill")
+      doctorIll(appointmentId: id, to: patient)
+
+  command remind()
+    [patient]?.remindAbout(appointmentId: id, startsAt: startsAt)
+
+  ## A cancelled visit frees its slot
+  on enter(cancelled)
+    let d = doctor
+    if d == none
+      return
+    [Schedule.Id(ScheduleKey(doctor: d, day: day))].free(slot: slot)
+
+  @title("Booked for {at}")
+  event made(
+    patientId Patient.Id,
+    doctorId Doctor.Id,
+    patientCalled string,
+    doctorCalled string,
+    at timestamp,
+    onDay date,
+    atSlot time,
+    fee decimal,
+    first AppointmentStatus,
+  )
+    patient = patientId
+    doctor = doctorId
+    patientName = patientCalled
+    doctorName = doctorCalled
+    startsAt = at
+    day = onDay
+    slot = atSlot
+    price = fee
+    status = first
+    remindAt = at - 1d
+    lateAt = at + 30m
+
+  @title("Paid")
+  event paid()
+    status = booked
+
+  @title("Payment declined: {reason}")
+  event declined(reason string)
+    status = cancelled
+
+  @title("Cancelled: {reason}")
+  event cancelled(reason string)
+    status = cancelled
+
+  @title("Visited")
+  event visited(fee decimal)
+    status = visited
+
+  notification doctorIll(appointmentId Appointment.Id)
+
+  error unknownPatient
+  error unknownDoctor
+  @title("The time has passed: choose a later one")
+  error inThePast
+  @title("The clinic works from 9:00 to 18:00")
+  error outsideHours
+  error notFound
+
+  ## The price of a visit by the doctor's specialty
+  rule price(field Specialty) decimal
+    if field == surgeon
+      return 120
+    if field == dentist
+      return 80
+    return 50
+
+  ## The share of the price paid when booking; none in the base clinic
+  rule prepayment(fee decimal) decimal
+    return 0
+
+  ## The reception's day, by time
+  query(receptionist, Doctor) Day(onDay date?, pageReq PageRequest) page<AppointmentRow>
+    return [Appointment]
+      .where(day == (onDay ?? today))
+      .sort(startsAt)
+      .page(pageReq)
+      .select(AppointmentRow(
+        appointmentId: id,
+        patientName: patientName,
+        doctorName: doctorName,
+        startsAt: startsAt,
+        status: status,
+      ))
+
+  query(Patient) Mine(pageReq PageRequest) page<AppointmentRow>
+    return [Appointment]
+      .where(patient == me)
+      .sort(desc(startsAt))
+      .page(pageReq)
+      .select(AppointmentRow(
+        appointmentId: id,
+        patientName: patientName,
+        doctorName: doctorName,
+        startsAt: startsAt,
+        status: status,
+      ))
+
+  query(receptionist, Patient, Doctor) Card(appointmentId Appointment.Id) AppointmentCard
+    let a = [appointmentId]
+    if a == none
+      notFound()
+      return
+    return AppointmentCard(
+      patientName: a.patientName,
+      doctorName: a.doctorName,
+      startsAt: a.startsAt,
+      price: a.price,
+      status: a.status,
+    )
+
+  query(receptionist) History(appointmentId Appointment.Id, pageReq PageRequest) page<HistoryRow>
+    return history(appointmentId, pageReq)
+
+  query ofDoctorDay(doctorId Doctor.Id, onDay date, pageReq PageRequest) page<AppointmentRef>
+    return [Appointment]
+      .where(doctor == doctorId && day == onDay)
+      .page(pageReq)
+      .select(AppointmentRef(appointmentId: id))

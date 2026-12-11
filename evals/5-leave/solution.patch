@@ -1,0 +1,61 @@
+diff -ruN a/src/contexts/Clinic/model/appointment.rr b/src/contexts/Clinic/model/appointment.rr
+--- a/src/contexts/Clinic/model/appointment.rr	2026-12-10 22:01:43
++++ b/src/contexts/Clinic/model/appointment.rr	2026-12-10 22:01:43
+@@ -93,6 +93,7 @@
+       fee = 0
+     let deposit = prepayment(fee: fee)
+     let onDay = at.dateIn(d.workZone)
++    [doctorId].acceptVisit(onDay: onDay)
+     [Schedule.Id(ScheduleKey(doctor: doctorId, day: onDay))].take(slot: local)
+     let first AppointmentStatus = booked
+     if deposit > 0
+diff -ruN a/src/contexts/Clinic/model/doctor.rr b/src/contexts/Clinic/model/doctor.rr
+--- a/src/contexts/Clinic/model/doctor.rr	2026-12-10 22:01:43
++++ b/src/contexts/Clinic/model/doctor.rr	2026-12-10 22:01:43
+@@ -14,6 +14,8 @@
+   name string
+   specialty Specialty
+   zone zone
++  leaveFrom date?
++  leaveTo date?
+ 
+   index bySpecialty(specialty, name)
+   @text
+@@ -25,6 +27,22 @@
+       return
+     hired(fullName: fullName, field: field, workZone: workZone)
+ 
++  ## Plans a leave, both days included
++  command(admin) PlanLeave(from date, to date)
++    if from > to
++      badPeriod()
++      return
++    leavePlanned(first: from, last: to)
++
++  ## A doctor on leave takes no visits that day
++  command acceptVisit(onDay date)
++    let first = leaveFrom
++    let last = leaveTo
++    if first == none || last == none
++      return
++    if onDay >= first && onDay <= last
++      doctorOnLeave()
++
+   ## Cancels every appointment of the doctor's day
+   command(admin, self) ReportSick(day date)
+     fanout(over: Appointment.ofDoctorDay(doctorId: id, onDay: day), run: cancelForIllness())
+@@ -34,7 +52,14 @@
+     specialty = field
+     zone = workZone
+ 
++  event leavePlanned(first date, last date)
++    leaveFrom = first
++    leaveTo = last
++
+   error alreadyHired
++  error badPeriod
++  @title("The doctor is on leave that day")
++  error doctorOnLeave
+ 
+   query(receptionist, admin, Patient) List(field Specialty?, pageReq PageRequest) page<DoctorRow>
+     return [Doctor]

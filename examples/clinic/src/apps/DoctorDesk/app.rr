@@ -1,0 +1,4 @@
+@title("Doctor's desk") @language(en)
+app(Doctor) DoctorDesk
+  Menu
+    DoctorDay

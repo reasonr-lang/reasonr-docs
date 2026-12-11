@@ -1,0 +1,30 @@
+let billingZone = zone"Europe/London"
+
+test "The administrator marks an invoice paid"
+  let p1 = new Clinic.Patient.Id
+  let d1 = new Clinic.Doctor.Id
+  let a1 = new Clinic.Appointment.Id
+  given
+    [d1].Hire(fullName: "Dr. Brown", field: therapist, workZone: billingZone).as(admin)
+    [p1].Register(fullName: "Anna Smith", phoneNumber: "+447700900001").as(p1)
+    [a1].Book(withDoctor: d1, visitAt: today.addDays(2).at(time"10:00", billingZone)).as(p1)
+    [a1].Visit().as(d1)
+  when
+    [Invoice.Id(a1)].MarkPaid().as(admin)
+  then
+    Invoice.Unpaid().as(admin).excludes(invoiceId: Invoice.Id(a1))
+
+test "An invoice is paid once"
+  let p1 = new Clinic.Patient.Id
+  let d1 = new Clinic.Doctor.Id
+  let a1 = new Clinic.Appointment.Id
+  given
+    [d1].Hire(fullName: "Dr. Brown", field: therapist, workZone: billingZone).as(admin)
+    [p1].Register(fullName: "Anna Smith", phoneNumber: "+447700900001").as(p1)
+    [a1].Book(withDoctor: d1, visitAt: today.addDays(2).at(time"10:00", billingZone)).as(p1)
+    [a1].Visit().as(d1)
+    [Invoice.Id(a1)].MarkPaid().as(admin)
+  when
+    [Invoice.Id(a1)].MarkPaid().as(admin)
+  then
+    error(alreadyPaid())

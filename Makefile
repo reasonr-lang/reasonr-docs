@@ -1,0 +1,57 @@
+# The documentation is checked with the released framework tools of the
+# version it describes: reasonr (the compiler) and reasonrd (the standard
+# engine), installed by make tools into .deps/bin. The samples build with
+# the compiler at the version of go.mod, kept the same as COMPILER.
+COMPILER ?= v0.7.3
+REASONR ?= v0.7.3
+BIN := $(CURDIR)/.deps/bin
+export PATH := $(BIN):$(PATH)
+
+.PHONY: check go docs examples examples-web evals refs tools deps
+
+check: go docs examples evals
+
+# The checker's own code.
+go:
+	gofmt -l . | (! grep .)
+	go vet ./...
+	go test ./...
+
+# The pages: links, the pages nothing links to, the samples (the ones marked
+# test on reasonrd), the generated references against the tools.
+docs:
+	go run ./cmd/doccheck -from compiler=.deps/reasonr-compiler -from docs=. .
+	go run ./cmd/refgen -check .
+
+# The guide's clinic (08-guide): it builds, and its tests pass on the
+# memory and API drivers with every transition and member covered but the
+# deposit, which only the Northside extension takes. examples-web runs them
+# through the apps too (reasonrd web install first).
+examples:
+	$(BIN)/reasonr check examples/clinic
+	$(BIN)/reasonrd test --driver memory,api --coverage transitions,model examples/clinic
+
+# The evaluations for agents: each task's reference solution passes its
+# hidden tests, and the clinic alone fails them (evals/README.md).
+evals:
+	PATH=$(BIN):$$PATH evals/run.sh check
+
+examples-web:
+	$(BIN)/reasonrd test --driver memory,web --coverage ui,transitions,model examples/clinic
+
+# Rewrites the generated references from the tools and the compiler's
+# checkout (make deps).
+refs:
+	go run ./cmd/refgen .
+
+# The compiler at COMPILER: the specification, the cheat sheet and the
+# catalog come from it. The engine at REASONR: the pages must name every
+# configuration key it accepts.
+deps:
+	rm -rf .deps/reasonr-compiler .deps/reasonr-engine
+	git -c advice.detachedHead=false clone -q --depth 1 --branch $(COMPILER) https://github.com/tycheg/reasonr-compiler .deps/reasonr-compiler
+	git -c advice.detachedHead=false clone -q --depth 1 --branch $(REASONR) https://github.com/tycheg/reasonr-engine .deps/reasonr-engine
+
+tools:
+	GOBIN=$(BIN) go install github.com/tycheg/reasonr-compiler/cmd/reasonr@$(COMPILER)
+	GOBIN=$(BIN) go install github.com/tycheg/reasonr-dist/cmd/reasonrd@$(REASONR)

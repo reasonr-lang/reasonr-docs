@@ -1,0 +1,80 @@
+diff -ruN a/src/contexts/Clinic/model/appointment.rr b/src/contexts/Clinic/model/appointment.rr
+--- a/src/contexts/Clinic/model/appointment.rr	2026-12-10 22:01:42
++++ b/src/contexts/Clinic/model/appointment.rr	2026-12-10 22:01:43
+@@ -48,6 +48,7 @@
+     awaitingPayment: [booked, cancelled],
+     booked: [visited, noShow, cancelled],
+   ], start: [awaitingPayment, booked])
++  group(closed, [visited, noShow, cancelled])
+   timeout(awaitingPayment, after: 15m, go: cancelled)
+   timeout(booked, at: remindAt, run: remind())
+   timeout(booked, at: lateAt, go: noShow)
+@@ -94,6 +95,7 @@
+     let deposit = prepayment(fee: fee)
+     let onDay = at.dateIn(d.workZone)
+     [Schedule.Id(ScheduleKey(doctor: doctorId, day: onDay))].take(slot: local)
++    [patientId].openVisit()
+     let first AppointmentStatus = booked
+     if deposit > 0
+       first = awaitingPayment
+@@ -138,6 +140,10 @@
+ 
+   command remind()
+     [patient]?.remindAbout(appointmentId: id, startsAt: startsAt)
++
++  ## A closed visit frees the patient's place
++  on enter(closed)
++    [patient]?.closeVisit()
+ 
+   ## A cancelled visit frees its slot
+   on enter(cancelled)
+diff -ruN a/src/contexts/Clinic/model/patient.rr b/src/contexts/Clinic/model/patient.rr
+--- a/src/contexts/Clinic/model/patient.rr	2026-12-10 22:01:42
++++ b/src/contexts/Clinic/model/patient.rr	2026-12-10 22:01:43
+@@ -17,6 +17,7 @@
+   name string
+   @personal phone string?
+   policy string?
++  openVisits int
+ 
+   @unique(phoneTaken)
+   index byPhone(phone)
+@@ -49,6 +50,16 @@
+   command(self, admin) Forget()
+     forget(id)
+ 
++  ## A booked visit takes one of the patient's three places
++  command openVisit()
++    if openVisits >= 3
++      tooManyVisits()
++      return
++    visitOpened()
++
++  command closeVisit()
++    visitClosed()
++
+   ## Reminds the patient of an appointment
+   command remindAbout(appointmentId Appointment.Id, startsAt timestamp)
+     reminder(appointmentId: appointmentId, startsAt: startsAt, to: id)
+@@ -65,6 +76,12 @@
+   event policySet(number string)
+     policy = number
+ 
++  event visitOpened()
++    openVisits = openVisits + 1
++
++  event visitClosed()
++    openVisits = openVisits - 1
++
+   notification reminder(appointmentId Appointment.Id, startsAt timestamp)
+ 
+   error alreadyRegistered
+@@ -72,6 +89,8 @@
+   @title("Write the phone in the international format: +15551234567")
+   error badPhone
+   error phoneTaken
++  @title("A patient holds at most three booked visits")
++  error tooManyVisits
+   error notFound
+ 
+   query(receptionist) Card(patientId Patient.Id) PatientCard

@@ -1,0 +1,55 @@
+value DoctorRow
+  doctorId Doctor.Id
+  name string
+  specialty Specialty
+
+value DoctorInfo
+  name string
+  specialty Specialty
+  workZone zone
+
+## A doctor of the clinic
+actor Doctor
+  id uuid
+  name string
+  specialty Specialty
+  zone zone
+
+  index bySpecialty(specialty, name)
+  @text
+  index byName(name)
+
+  command(admin) Hire(fullName string, field Specialty, workZone zone)
+    if [id]
+      alreadyHired()
+      return
+    hired(fullName: fullName, field: field, workZone: workZone)
+
+  ## Cancels every appointment of the doctor's day
+  command(admin, self) ReportSick(day date)
+    fanout(over: Appointment.ofDoctorDay(doctorId: id, onDay: day), run: cancelForIllness())
+
+  event hired(fullName string, field Specialty, workZone zone)
+    name = fullName
+    specialty = field
+    zone = workZone
+
+  error alreadyHired
+
+  query(receptionist, admin, Patient) List(field Specialty?, pageReq PageRequest) page<DoctorRow>
+    return [Doctor]
+      .filter(specialty: field)
+      .sort(name)
+      .page(pageReq)
+      .select(DoctorRow(doctorId: id, name: name, specialty: specialty))
+
+  query(receptionist, admin, Patient) Find(text string?) list<DoctorRow>
+    return [Doctor]
+      .where(byName.matches(text))
+      .sort(name)
+      .limit(20)
+      .select(DoctorRow(doctorId: id, name: name, specialty: specialty))
+
+  query info(doctorId Doctor.Id) DoctorInfo
+    let d = [doctorId]
+    return DoctorInfo(name: d?.name ?? "", specialty: d?.specialty ?? therapist, workZone: d?.zone ?? zone"UTC")

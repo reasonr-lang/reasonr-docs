@@ -1,0 +1,12 @@
+## The insurer in tests: the policies the test lists are covered
+fake Insurer
+  policies set<string>
+
+  command Setup(covered set<string>)
+    configured(covered: covered)
+
+  event configured(covered set<string>)
+    policies = covered
+
+  query covers(policy string) Coverage
+    return Coverage(covered: policy in policies)

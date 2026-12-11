@@ -1,0 +1,23 @@
+# 4. Tools
+
+Two command-line tools do everything: **`reasonr`**, the compiler, which needs no engine, and **`reasonrd`**, the engine, which runs a model. The pages here go by task; the generated references list every flag.
+
+1. [The compiler](compiler.md): checking, formatting, explaining and drawing a model; its API contract; its flags; its modules.
+2. [The engine's commands](engine-commands.md): running a model locally and in production; tests, demos, load; operations.
+3. [The editor](editor.md): the VS Code extension and the language server.
+4. [Testing in CI](testing.md): drivers, coverage, affected tests, workers, the manual driver, the report's format.
+5. [Agents](agents.md): the skills, the work loop, the JSON of diagnostics, MCP.
+
+**References,** generated from the release:
+
+- [reasonr](reference/reasonr.md): every command and flag of the compiler;
+- [reasonrd](reference/reasonrd.md): every command and flag of the engine;
+- [diagnostics](../06-specification/diagnostics.md): every code, with its example and fix.
+
+## Exit codes
+
+| Code | `reasonr check` | `reasonrd test` |
+|---|---|---|
+| 0 | no errors (warnings allowed) | every test passed |
+| 1 | the model has errors | failures, or the model has errors |
+| 2 | a fault: wrong flags, no files, an input error | a fault |

@@ -1,0 +1,32 @@
+let evalZone = zone"Europe/London"
+
+test "eval: the fourth booked visit is refused"
+  let p1 = new Patient.Id
+  let d1 = new Doctor.Id
+  given
+    [d1].Hire(fullName: "Dr. Brown", field: therapist, workZone: evalZone).as(admin)
+    [p1].Register(fullName: "Anna Smith", phoneNumber: "+447700900001").as(p1)
+    [new Appointment.Id].Book(withDoctor: d1, visitAt: today.addDays(2).at(time"10:00", evalZone)).as(p1)
+    [new Appointment.Id].Book(withDoctor: d1, visitAt: today.addDays(2).at(time"11:00", evalZone)).as(p1)
+    [new Appointment.Id].BookFor(forPatient: p1, withDoctor: d1, visitAt: today.addDays(2).at(time"12:00", evalZone)).as(receptionist)
+  when
+    [new Appointment.Id].Book(withDoctor: d1, visitAt: today.addDays(2).at(time"13:00", evalZone)).as(p1)
+  then
+    error(tooManyVisits())
+
+test "eval: a cancelled visit frees a place"
+  let p1 = new Patient.Id
+  let d1 = new Doctor.Id
+  let a1 = new Appointment.Id
+  let a4 = new Appointment.Id
+  given
+    [d1].Hire(fullName: "Dr. Brown", field: therapist, workZone: evalZone).as(admin)
+    [p1].Register(fullName: "Anna Smith", phoneNumber: "+447700900001").as(p1)
+    [a1].Book(withDoctor: d1, visitAt: today.addDays(2).at(time"10:00", evalZone)).as(p1)
+    [new Appointment.Id].Book(withDoctor: d1, visitAt: today.addDays(2).at(time"11:00", evalZone)).as(p1)
+    [new Appointment.Id].Book(withDoctor: d1, visitAt: today.addDays(2).at(time"12:00", evalZone)).as(p1)
+    [a1].Cancel(reason: "changed plans").as(p1)
+  when
+    [a4].Book(withDoctor: d1, visitAt: today.addDays(2).at(time"13:00", evalZone)).as(p1)
+  then
+    Appointment.Card(appointmentId: a4).as(p1).matches(status: booked)

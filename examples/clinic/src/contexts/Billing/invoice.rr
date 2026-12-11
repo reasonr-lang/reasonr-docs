@@ -1,0 +1,37 @@
+# Billing: invoices for the visits. Its own model, linked to the clinic only by its ACL.
+
+value InvoiceRow
+  invoiceId Invoice.Id
+  amount decimal
+  paid bool
+
+## An invoice for one visit
+aggregate Invoice
+  id uuid
+  amount decimal
+  paid bool
+
+  index byPaid(paid)
+
+  command issue(sum decimal)
+    issued(sum: sum)
+
+  command(admin) MarkPaid()
+    if paid
+      alreadyPaid()
+      return
+    markedPaid()
+
+  event issued(sum decimal)
+    amount = sum
+
+  event markedPaid()
+    paid = true
+
+  error alreadyPaid
+
+  query(admin) Unpaid(pageReq PageRequest) page<InvoiceRow>
+    return [Invoice]
+      .where(paid == false)
+      .page(pageReq)
+      .select(InvoiceRow(invoiceId: id, amount: amount, paid: paid))

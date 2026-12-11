@@ -1,0 +1,15 @@
+# The doctor's screens (apps/DoctorDesk)
+
+@title("My day")
+screen DoctorDay
+  Table(Appointment.Day, onOpen: DoctorVisit)
+    Columns
+      startsAt
+      patientName
+      status(StateBadge)
+
+@title("Visit")
+screen DoctorVisit(appointmentId Appointment.Id)
+  Card(Appointment.Card)
+    Actions
+      Confirm(Appointment.Visit)

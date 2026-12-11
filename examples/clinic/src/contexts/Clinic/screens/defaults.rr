@@ -1,0 +1,4 @@
+# How the clinic's identifiers are chosen in a form
+
+default(Doctor.Id, EntityPicker(search: Doctor.Find(text: text), label: name))
+default(Patient.Id, EntityPicker(search: Patient.Find(text: text), label: name))

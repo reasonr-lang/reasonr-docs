@@ -1,0 +1,65 @@
+diff -ruN a/src/contexts/Clinic/model/appointment.rr b/src/contexts/Clinic/model/appointment.rr
+--- a/src/contexts/Clinic/model/appointment.rr	2026-12-10 22:01:42
++++ b/src/contexts/Clinic/model/appointment.rr	2026-12-10 22:01:43
+@@ -18,6 +18,7 @@
+   startsAt timestamp
+   price decimal
+   status AppointmentStatus
++  rating int?
+ 
+ value AppointmentRef
+   appointmentId Appointment.Id
+@@ -43,6 +44,7 @@
+   status AppointmentStatus
+   remindAt timestamp
+   lateAt timestamp
++  rating int?
+ 
+   machine(status, [
+     awaitingPayment: [booked, cancelled],
+@@ -130,6 +132,17 @@
+     [ClinicDay.Id(string(day))].count()
+     VisitLog(id: VisitLog.Id(id), doctorName: doctorName, day: day, price: price)
+ 
++  ## The patient rates a visit that happened, from 1 to 5, once
++  @when(visited)
++  command(patient) Rate(stars int)
++    if rating != none
++      alreadyRated()
++    if stars < 1 || stars > 5
++      badRating()
++    if hasErrors
++      return
++    rated(stars: stars)
++
+   ## The doctor is ill: the visit is cancelled and the patient told
+   command cancelForIllness()
+     if status == booked || status == awaitingPayment
+@@ -186,6 +199,9 @@
+   event visited(fee decimal)
+     status = visited
+ 
++  event rated(stars int)
++    rating = stars
++
+   notification doctorIll(appointmentId Appointment.Id)
+ 
+   error unknownPatient
+@@ -195,6 +211,9 @@
+   @title("The clinic works from 9:00 to 18:00")
+   error outsideHours
+   error notFound
++  error alreadyRated
++  @title("Rate from 1 to 5 stars")
++  error badRating
+ 
+   ## The price of a visit by the doctor's specialty
+   rule price(field Specialty) decimal
+@@ -246,6 +265,7 @@
+       startsAt: a.startsAt,
+       price: a.price,
+       status: a.status,
++      rating: a.rating,
+     )
+ 
+   query(receptionist) History(appointmentId Appointment.Id, pageReq PageRequest) page<HistoryRow>

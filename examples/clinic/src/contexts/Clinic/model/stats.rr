@@ -1,0 +1,43 @@
+value DayVisits
+  day string
+  visits int
+
+## The clinic's visits of a day: a counter; its identifier is the day, 2026-12-12
+aggregate ClinicDay
+  id string
+  visits int
+
+  index byDay(desc(id))
+
+  command count()
+    counted()
+
+  event counted()
+    visits = visits + 1
+
+  ## The visits of the last two weeks
+  query(admin) Recent() list<DayVisits>
+    return [ClinicDay]
+      .sort(desc(id))
+      .limit(14)
+      .select(DayVisits(day: string(id), visits: visits))
+
+value VisitRow
+  doctorName string
+  day date
+  price decimal
+
+## A row per visit, for the administrator's report
+projection VisitLog
+  id Appointment.Id
+  doctorName string
+  day date
+  price decimal
+
+  index byDay(day)
+
+  query(admin) Report(onDay date?, pageReq PageRequest) page<VisitRow>
+    return [VisitLog]
+      .where(day == (onDay ?? today))
+      .page(pageReq)
+      .select(VisitRow(doctorName: doctorName, day: day, price: price))

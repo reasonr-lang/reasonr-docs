@@ -1,0 +1,4 @@
+## A doctor sees only their own appointments
+@default
+scope OwnAppointments(me Doctor) Appointment
+  return doctor == me

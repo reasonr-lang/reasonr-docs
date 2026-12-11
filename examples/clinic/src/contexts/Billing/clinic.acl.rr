@@ -1,0 +1,4 @@
+acl Clinic
+  ## A visit is billed: the invoice has the appointment's identifier
+  on Clinic.Appointment.visited
+    [Invoice.Id(id)].issue(sum: fee)

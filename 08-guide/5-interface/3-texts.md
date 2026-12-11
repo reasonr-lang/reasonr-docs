@@ -1,0 +1,102 @@
+# 5.3. Words on the screen
+
+## The task
+
+The reception works in English, and some patients want the app in Russian. The status `noShow` should read "Did not come", not "No show".
+
+## The tool
+
+Texts come from three places, in this order:
+
+1. a **`texts` block** of the user's language;
+2. the **base language**: `@title` and `label:` in the model, or a `texts` block of the app's language;
+3. the **name in words**: `patientName` reads "Patient name".
+
+```rr
+role receptionist
+
+enum VisitStatus
+  booked
+  noShow
+
+value VisitRow
+  appointmentId Appointment.Id
+  status VisitStatus
+
+aggregate Appointment
+  id uuid
+  status VisitStatus
+
+  index byStatus(status)
+
+  @title("Cancel the visit")
+  command(receptionist) Cancel()
+    cancelled()
+
+  event cancelled()
+
+  query(receptionist) All(pageReq PageRequest) page<VisitRow>
+    return [Appointment]
+      .sort(status)
+      .page(pageReq)
+      .select(VisitRow(appointmentId: id, status: status))
+
+@title("Visits")
+screen Visits
+  Table(Appointment.All)
+
+@title("Reception") @language(en)
+app(receptionist) Reception
+  Menu
+    Visits
+
+texts en
+  VisitStatus.noShow "Did not come"
+
+texts ru
+  Reception "Регистратура"
+  Visits "Приёмы"
+  Appointment.Cancel "Отменить приём"
+  VisitStatus.booked "Записан"
+  VisitStatus.noShow "Не пришёл"
+  VisitRow.appointmentId "Приём"
+  VisitRow.status "Статус"
+```
+
+## Read it
+
+- `@language(en)`: the app's base language is English.
+- `@title("Cancel the visit")`: the command's text in the base language.
+- `texts en` / `VisitStatus.noShow "Did not come"`: a better English text than the name in words.
+- `texts ru`: the Russian texts. A key is the name in the model (`Appointment.Cancel`, `VisitStatus.booked`) or a screen (`Visits`).
+- A Russian-speaking user sees Russian where a text exists, and the base language elsewhere.
+
+## The limit and why
+
+**A missing text is never an empty space**: it falls back to the base language, then to the name in words. And the compiler warns about every base text that has no translation.
+
+Why: an app works from the first day, before anyone writes a text, and a forgotten translation is a warning in the build, not a blank button in production. The texts live in the model, so a renamed command that loses its text is a compile error.
+
+## Check it
+
+`reasonr check .` warns about each missing Russian text (W1303). In `reasonrd dev .`, the browser's language chooses the texts.
+
+## When it goes wrong
+
+A text for something the model does not have:
+
+```rr fails E0713
+enum VisitStatus
+  booked
+
+texts en
+  VisitStatus.noshow "Did not come"
+```
+
+Keys are checked: a typo is an error, not a text that never shows.
+
+## Try it
+
+Translate the error `slotTaken` of [lesson 2.5](../2-many-things/5-where-a-rule-lives.md) into Russian, "Это время занято". Answer: [appendix E, 5.3](../appendix/e-answers.md#53-words-on-the-screen).
+
+Next: [when the block you need does not exist](4-ordering-a-primitive.md).

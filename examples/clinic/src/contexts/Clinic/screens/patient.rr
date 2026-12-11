@@ -1,0 +1,29 @@
+# The patient's screens (apps/MyClinic)
+
+@title("My visits")
+screen MyVisits
+  List(Appointment.Mine, onOpen: MyVisit)
+    startsAt
+    doctorName
+    status(StateBadge)
+
+@title("Visit")
+screen MyVisit(appointmentId Appointment.Id)
+  Card(Appointment.Card)
+    Actions
+      Confirm(Appointment.Cancel)
+
+@title("Book a visit")
+screen BookVisit
+  Form(Appointment.Book, onDone: MyVisits)
+
+@title("Join the clinic")
+screen Join
+  Form(Patient.Register, onDone: Profile)
+
+@title("Profile")
+screen Profile
+  Card(Patient.Me)
+    Actions
+      Edit(Patient.ChangePhone)
+      Confirm(Patient.Forget)

@@ -1,0 +1,34 @@
+# The reception's screens (apps/Reception)
+
+@title("Today")
+screen Today
+  Table(Appointment.Day, onOpen: Visit)
+    Columns
+      startsAt
+      patientName
+      doctorName
+      status(StateBadge)
+
+@title("Visit")
+screen Visit(appointmentId Appointment.Id)
+  Card(Appointment.Card)
+    Actions
+      Edit(Appointment.Cancel)
+  Timeline(Appointment.History)
+    text
+    at
+
+@title("Patients")
+screen Patients
+  Form([new Patient.Id].Register, label: "New patient")
+  Form(Appointment.BookFor, label: "Book a visit")
+  List(Patient.Find, onOpen: PatientPage)
+    name
+
+@title("Patient")
+screen PatientPage(patientId Patient.Id)
+  Card(Patient.Card)
+
+@title("Doctors")
+screen Doctors
+  Table(Doctor.List)

@@ -1,0 +1,54 @@
+let northZone = zone"Europe/London"
+let surgery = today.addDays(2).at(time"11:00", northZone)
+
+test "A surgeon's visit waits for a deposit"
+  let p1 = new Patient.Id
+  let d1 = new Doctor.Id
+  let a1 = new Appointment.Id
+  given
+    [d1].Hire(fullName: "Dr. Grey", field: surgeon, workZone: northZone).as(admin)
+    [p1].Register(fullName: "Anna Smith", phoneNumber: "+447700900001").as(p1)
+  when
+    [a1].Book(withDoctor: d1, visitAt: surgery).as(p1)
+  then
+    request(Payments.charge(appointmentId: a1, amount: 36))
+    Appointment.Card(appointmentId: a1).as(p1).matches(status: awaitingPayment)
+
+test "A paid deposit books the visit"
+  let p1 = new Patient.Id
+  let d1 = new Doctor.Id
+  let a1 = new Appointment.Id
+  given
+    Payments.Setup(limitAmount: 1000)
+    [d1].Hire(fullName: "Dr. Grey", field: surgeon, workZone: northZone).as(admin)
+    [p1].Register(fullName: "Anna Smith", phoneNumber: "+447700900001").as(p1)
+  when
+    [a1].Book(withDoctor: d1, visitAt: surgery).as(p1)
+  then
+    Appointment.Card(appointmentId: a1).as(p1).matches(status: booked)
+
+test "A declined deposit cancels the visit"
+  let p1 = new Patient.Id
+  let d1 = new Doctor.Id
+  let a1 = new Appointment.Id
+  given
+    Payments.Setup(limitAmount: 10)
+    [d1].Hire(fullName: "Dr. Grey", field: surgeon, workZone: northZone).as(admin)
+    [p1].Register(fullName: "Anna Smith", phoneNumber: "+447700900001").as(p1)
+  when
+    [a1].Book(withDoctor: d1, visitAt: surgery).as(p1)
+  then
+    Appointment.Card(appointmentId: a1).as(p1).matches(status: cancelled)
+
+test "A deposit not paid in 15 minutes cancels the visit"
+  let p1 = new Patient.Id
+  let d1 = new Doctor.Id
+  let a1 = new Appointment.Id
+  given
+    [d1].Hire(fullName: "Dr. Grey", field: surgeon, workZone: northZone).as(admin)
+    [p1].Register(fullName: "Anna Smith", phoneNumber: "+447700900001").as(p1)
+    [a1].Book(withDoctor: d1, visitAt: surgery).as(p1)
+  when
+    clock(+15m)
+  then
+    Appointment.Card(appointmentId: a1).as(p1).matches(status: cancelled)

@@ -1,0 +1,38 @@
+let deskZone = zone"Europe/London"
+let deskDay = today.addDays(2)
+
+test "The reception sees the day and the patient sees their visits"
+  let p1 = new Patient.Id
+  let d1 = new Doctor.Id
+  let a1 = new Appointment.Id
+  given
+    [d1].Hire(fullName: "Dr. Brown", field: therapist, workZone: deskZone).as(admin)
+    [p1].Register(fullName: "Anna Smith", phoneNumber: "+447700900001").as(p1)
+  when
+    [a1].BookFor(forPatient: p1, withDoctor: d1, visitAt: deskDay.at(time"12:00", deskZone)).as(receptionist)
+  then
+    Appointment.Day(onDay: deskDay).as(receptionist).contains(appointmentId: a1, patientName: "Anna Smith")
+    Appointment.Mine().as(p1).contains(appointmentId: a1, doctorName: "Dr. Brown")
+
+test "A visit needs a known patient and a known doctor"
+  let p1 = new Patient.Id
+  let d1 = new Doctor.Id
+  let a1 = new Appointment.Id
+  when
+    [a1].BookFor(forPatient: p1, withDoctor: d1, visitAt: deskDay.at(time"12:00", deskZone)).as(receptionist)
+  then
+    error(unknownPatient())
+    error(unknownDoctor())
+
+test "A payment answer for a visit that waits for none is refused"
+  let p1 = new Patient.Id
+  let d1 = new Doctor.Id
+  let a1 = new Appointment.Id
+  given
+    [d1].Hire(fullName: "Dr. Brown", field: therapist, workZone: deskZone).as(admin)
+    [p1].Register(fullName: "Anna Smith", phoneNumber: "+447700900001").as(p1)
+    [a1].Book(withDoctor: d1, visitAt: deskDay.at(time"12:00", deskZone)).as(p1)
+  when
+    [a1].Paid().as(payments)
+  then
+    error(wrongState(machine: "status", current: "booked"))

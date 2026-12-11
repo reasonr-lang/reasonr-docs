@@ -1,0 +1,101 @@
+value PatientCard
+  name string
+  phone string?
+  policy string?
+
+value PatientRow
+  patientId Patient.Id
+  name string
+
+value PatientInfo
+  name string
+  policy string?
+
+## A person who books appointments
+actor Patient
+  id uuid
+  name string
+  @personal phone string?
+  policy string?
+
+  @unique(phoneTaken)
+  index byPhone(phone)
+  @text
+  index byName(name)
+
+  ## Registers a patient: they register themselves, or the reception does
+  @title("Register {fullName}")
+  command(self, receptionist) Register(fullName string, @personal phoneNumber string)
+    if [id]
+      alreadyRegistered()
+    if fullName.trim() == ""
+      nameRequired()
+    if !phoneNumber.matches("[+][0-9]{{10,14}}")
+      badPhone()
+    if hasErrors
+      return
+    registered(fullName: fullName.trim(), phoneNumber: phoneNumber)
+
+  command(self, receptionist) ChangePhone(@personal newPhone string)
+    if !newPhone.matches("[+][0-9]{{10,14}}")
+      badPhone()
+      return
+    phoneChanged(newPhone: newPhone)
+
+  command(self, receptionist) SetPolicy(number string)
+    policySet(number: number)
+
+  ## Erases the patient's personal data everywhere
+  command(self, admin) Forget()
+    forget(id)
+
+  ## Reminds the patient of an appointment
+  command remindAbout(appointmentId Appointment.Id, startsAt timestamp)
+    reminder(appointmentId: appointmentId, startsAt: startsAt, to: id)
+    if smsReminders && phone != none
+      Sms.send(phone: phone, text: "See you at the clinic on {startsAt}")
+
+  event registered(fullName string, @personal phoneNumber string?)
+    name = fullName
+    phone = phoneNumber
+
+  event phoneChanged(@personal newPhone string?)
+    phone = newPhone
+
+  event policySet(number string)
+    policy = number
+
+  notification reminder(appointmentId Appointment.Id, startsAt timestamp)
+
+  error alreadyRegistered
+  error nameRequired
+  @title("Write the phone in the international format: +15551234567")
+  error badPhone
+  error phoneTaken
+  error notFound
+
+  query(receptionist) Card(patientId Patient.Id) PatientCard
+    let p = [patientId]
+    if p == none
+      notFound()
+      return
+    return PatientCard(name: p.name, phone: p.phone, policy: p.policy)
+
+  ## The calling patient's own card
+  query(Patient) Me() PatientCard
+    let p = [me]
+    if p == none
+      notFound()
+      return
+    return PatientCard(name: p.name, phone: p.phone, policy: p.policy)
+
+  query(receptionist) Find(text string?) list<PatientRow>
+    return [Patient]
+      .where(byName.matches(text))
+      .sort(name)
+      .limit(20)
+      .select(PatientRow(patientId: id, name: name))
+
+  query info(patientId Patient.Id) PatientInfo
+    let p = [patientId]
+    return PatientInfo(name: p?.name ?? "", policy: p?.policy)

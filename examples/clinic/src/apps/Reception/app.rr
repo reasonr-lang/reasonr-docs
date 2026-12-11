@@ -1,0 +1,6 @@
+@title("Reception") @language(en)
+app(receptionist) Reception
+  Menu
+    Today
+    Patients
+    Doctors

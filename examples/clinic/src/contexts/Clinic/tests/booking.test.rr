@@ -1,0 +1,158 @@
+let london = zone"Europe/London"
+let visit = today.addDays(2).at(time"10:00", london)
+
+test "A patient books a visit"
+  let p1 = new Patient.Id
+  let d1 = new Doctor.Id
+  let a1 = new Appointment.Id
+  given
+    [d1].Hire(fullName: "Dr. Brown", field: therapist, workZone: london).as(admin)
+    [p1].Register(fullName: "Anna Smith", phoneNumber: "+447700900001").as(p1)
+  when
+    [a1].Book(withDoctor: d1, visitAt: visit).as(p1)
+  then
+    Appointment.Card(appointmentId: a1).as(receptionist).matches(
+      patientName: "Anna Smith",
+      doctorName: "Dr. Brown",
+      price: 50,
+      status: booked,
+    )
+
+test "Two patients cannot take one slot"
+  let p1 = new Patient.Id
+  let p2 = new Patient.Id
+  let d1 = new Doctor.Id
+  let a1 = new Appointment.Id
+  let a2 = new Appointment.Id
+  given
+    [d1].Hire(fullName: "Dr. Brown", field: therapist, workZone: london).as(admin)
+    [p1].Register(fullName: "Anna Smith", phoneNumber: "+447700900001").as(p1)
+    [p2].Register(fullName: "Ben Jones", phoneNumber: "+447700900002").as(p2)
+    [a1].Book(withDoctor: d1, visitAt: visit).as(p1)
+  when
+    [a2].BookFor(forPatient: p2, withDoctor: d1, visitAt: visit).as(receptionist)
+  then
+    error(slotTaken())
+
+test "A cancelled visit frees its slot"
+  let p1 = new Patient.Id
+  let p2 = new Patient.Id
+  let d1 = new Doctor.Id
+  let a1 = new Appointment.Id
+  let a2 = new Appointment.Id
+  given
+    [d1].Hire(fullName: "Dr. Brown", field: therapist, workZone: london).as(admin)
+    [p1].Register(fullName: "Anna Smith", phoneNumber: "+447700900001").as(p1)
+    [p2].Register(fullName: "Ben Jones", phoneNumber: "+447700900002").as(p2)
+    [a1].Book(withDoctor: d1, visitAt: visit).as(p1)
+    [a1].Cancel(reason: "changed plans").as(p1)
+  when
+    [a2].BookFor(forPatient: p2, withDoctor: d1, visitAt: visit).as(receptionist)
+  then
+    Appointment.History(appointmentId: a1).as(receptionist).contains(text: "Cancelled: changed plans")
+    Appointment.Card(appointmentId: a2).as(receptionist).matches(status: booked)
+
+test "A visit is booked in the clinic's hours and in the future"
+  let p1 = new Patient.Id
+  let d1 = new Doctor.Id
+  let a1 = new Appointment.Id
+  given
+    [d1].Hire(fullName: "Dr. Brown", field: therapist, workZone: london).as(admin)
+    [p1].Register(fullName: "Anna Smith", phoneNumber: "+447700900001").as(p1)
+  when
+    [a1].Book(withDoctor: d1, visitAt: today.addDays(-1).at(time"20:00", london)).as(p1)
+  then
+    error(inThePast())
+    error(outsideHours())
+
+test "An insured visit costs nothing"
+  let p1 = new Patient.Id
+  let d1 = new Doctor.Id
+  let a1 = new Appointment.Id
+  given
+    Insurer.Setup(covered: ["POL-1"])
+    [d1].Hire(fullName: "Dr. Grey", field: surgeon, workZone: london).as(admin)
+    [p1].Register(fullName: "Anna Smith", phoneNumber: "+447700900001").as(p1)
+    [p1].SetPolicy(number: "POL-1").as(p1)
+  when
+    [a1].Book(withDoctor: d1, visitAt: visit).as(p1)
+  then
+    Appointment.Card(appointmentId: a1).as(p1).matches(price: 0)
+
+test "A patient is reminded a day before"
+  let p1 = new Patient.Id
+  let d1 = new Doctor.Id
+  let a1 = new Appointment.Id
+  given
+    [d1].Hire(fullName: "Dr. Brown", field: therapist, workZone: london).as(admin)
+    [p1].Register(fullName: "Anna Smith", phoneNumber: "+447700900001").as(p1)
+    [a1].Book(withDoctor: d1, visitAt: visit).as(p1)
+  when
+    clock(+2d)
+  then
+    notification(reminder(appointmentId: a1, startsAt: visit), to: p1)
+
+@feature(smsReminders)
+test "With SMS reminders on, the reminder is also a text"
+  let p1 = new Patient.Id
+  let d1 = new Doctor.Id
+  let a1 = new Appointment.Id
+  given
+    [d1].Hire(fullName: "Dr. Brown", field: therapist, workZone: london).as(admin)
+    [p1].Register(fullName: "Anna Smith", phoneNumber: "+447700900001").as(p1)
+    [a1].Book(withDoctor: d1, visitAt: visit).as(p1)
+  when
+    clock(+2d)
+  then
+    request(Sms.send(phone: "+447700900001"))
+
+test "A patient who does not come is marked"
+  let p1 = new Patient.Id
+  let d1 = new Doctor.Id
+  let a1 = new Appointment.Id
+  given
+    [d1].Hire(fullName: "Dr. Brown", field: therapist, workZone: london).as(admin)
+    [p1].Register(fullName: "Anna Smith", phoneNumber: "+447700900001").as(p1)
+    [a1].Book(withDoctor: d1, visitAt: visit).as(p1)
+  when
+    clock(+3d)
+  then
+    Appointment.Card(appointmentId: a1).as(receptionist).matches(status: noShow)
+
+test "A surgeon's visit costs 120"
+  let p1 = new Patient.Id
+  let d1 = new Doctor.Id
+  let a1 = new Appointment.Id
+  given
+    [d1].Hire(fullName: "Dr. Grey", field: surgeon, workZone: london).as(admin)
+    [p1].Register(fullName: "Anna Smith", phoneNumber: "+447700900001").as(p1)
+  when
+    [a1].Book(withDoctor: d1, visitAt: visit).as(p1)
+  then
+    Appointment.Card(appointmentId: a1).as(p1).matches(price: 120, status: booked)
+
+test "A patient cancels a visit"
+  let p1 = new Patient.Id
+  let d1 = new Doctor.Id
+  let a1 = new Appointment.Id
+  given
+    [d1].Hire(fullName: "Dr. Brown", field: therapist, workZone: london).as(admin)
+    [p1].Register(fullName: "Anna Smith", phoneNumber: "+447700900001").as(p1)
+    [a1].Book(withDoctor: d1, visitAt: visit).as(p1)
+  when
+    [a1].Cancel(reason: "changed plans").as(p1)
+  then
+    Appointment.Card(appointmentId: a1).as(p1).matches(status: cancelled)
+
+test "The reception cancels a visit"
+  let p1 = new Patient.Id
+  let d1 = new Doctor.Id
+  let a1 = new Appointment.Id
+  given
+    [d1].Hire(fullName: "Dr. Brown", field: therapist, workZone: london).as(admin)
+    [p1].Register(fullName: "Anna Smith", phoneNumber: "+447700900001").as(p1)
+    [a1].Book(withDoctor: d1, visitAt: visit).as(p1)
+  when
+    [a1].Cancel(reason: "the patient called").as(receptionist)
+  then
+    Appointment.Card(appointmentId: a1).as(receptionist).matches(status: cancelled)

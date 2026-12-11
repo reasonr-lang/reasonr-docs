@@ -1,0 +1,27 @@
+let leaveZone = zone"Europe/London"
+
+test "eval: no visits on a doctor's leave"
+  let p1 = new Patient.Id
+  let d1 = new Doctor.Id
+  let a1 = new Appointment.Id
+  given
+    [d1].Hire(fullName: "Dr. Brown", field: therapist, workZone: leaveZone).as(admin)
+    [p1].Register(fullName: "Anna Smith", phoneNumber: "+447700900001").as(p1)
+    [d1].PlanLeave(from: today.addDays(1), to: today.addDays(7)).as(admin)
+  when
+    [a1].Book(withDoctor: d1, visitAt: today.addDays(3).at(time"10:00", leaveZone)).as(p1)
+  then
+    error(doctorOnLeave())
+
+test "eval: visits after the leave are fine"
+  let p1 = new Patient.Id
+  let d1 = new Doctor.Id
+  let a1 = new Appointment.Id
+  given
+    [d1].Hire(fullName: "Dr. Brown", field: therapist, workZone: leaveZone).as(admin)
+    [p1].Register(fullName: "Anna Smith", phoneNumber: "+447700900001").as(p1)
+    [d1].PlanLeave(from: today.addDays(1), to: today.addDays(7)).as(admin)
+  when
+    [a1].Book(withDoctor: d1, visitAt: today.addDays(8).at(time"10:00", leaveZone)).as(p1)
+  then
+    Appointment.Card(appointmentId: a1).as(p1).matches(status: booked)

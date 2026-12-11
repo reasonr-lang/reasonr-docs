@@ -1,0 +1,27 @@
+value ScheduleKey
+  doctor Doctor.Id
+  day date
+
+## A doctor's day: which slots are taken
+aggregate Schedule
+  id ScheduleKey
+  taken set<time>
+
+  command take(slot time)
+    if taken.contains(slot)
+      slotTaken()
+      return
+    took(slot: slot)
+
+  command free(slot time)
+    if taken.contains(slot)
+      freed(slot: slot)
+
+  event took(slot time)
+    taken = taken.with(slot)
+
+  event freed(slot time)
+    taken = taken.without(slot)
+
+  @title("The slot is taken: choose another time")
+  error slotTaken

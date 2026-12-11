@@ -1,0 +1,5 @@
+texts en
+  AppointmentStatus.awaitingPayment "Awaiting payment"
+  AppointmentStatus.noShow "Did not come"
+  Patient.reminder "Your visit is on {startsAt}"
+  Appointment.doctorIll "The doctor is ill: your visit is cancelled"

@@ -1,0 +1,67 @@
+test "A patient registers"
+  let p1 = new Patient.Id
+  when
+    [p1].Register(fullName: "Anna Smith", phoneNumber: "+447700900001").as(p1)
+  then
+    Patient.Card(patientId: p1).as(receptionist).matches(name: "Anna Smith", phone: "+447700900001")
+
+test "A registration needs a name and an international phone"
+  let p1 = new Patient.Id
+  when
+    [p1].Register(fullName: " ", phoneNumber: "07700900001").as(receptionist)
+  then
+    error(nameRequired())
+    error(badPhone())
+
+test "One phone belongs to one patient"
+  let p1 = new Patient.Id
+  let p2 = new Patient.Id
+  given
+    [p1].Register(fullName: "Anna Smith", phoneNumber: "+447700900001").as(p1)
+  when
+    [p2].Register(fullName: "Ann Smith", phoneNumber: "+447700900001").as(p2)
+  then
+    error(phoneTaken())
+
+test "A forgotten patient has no phone"
+  let p1 = new Patient.Id
+  given
+    [p1].Register(fullName: "Anna Smith", phoneNumber: "+447700900001").as(p1)
+  when
+    [p1].Forget().as(p1)
+  then
+    Patient.Card(patientId: p1).as(receptionist).matches(phone: none)
+
+test "A patient registers once"
+  let p1 = new Patient.Id
+  given
+    [p1].Register(fullName: "Anna Smith", phoneNumber: "+447700900001").as(p1)
+  when
+    [p1].Register(fullName: "Anna Smith", phoneNumber: "+447700900009").as(p1)
+  then
+    error(alreadyRegistered())
+
+test "A patient changes the phone and sees the profile"
+  let p1 = new Patient.Id
+  given
+    [p1].Register(fullName: "Anna Smith", phoneNumber: "+447700900001").as(p1)
+  when
+    [p1].ChangePhone(newPhone: "+447700900005").as(p1)
+  then
+    Patient.Me().as(p1).matches(name: "Anna Smith", phone: "+447700900005")
+
+test "The reception finds a patient by a part of the name"
+  let p1 = new Patient.Id
+  given
+    [p1].Register(fullName: "Anna Smith", phoneNumber: "+447700900001").as(p1)
+  when
+    Patient.Find(text: "smi").as(receptionist)
+  then
+    contains(patientId: p1, name: "Anna Smith")
+
+test "An unknown patient has no card"
+  let p1 = new Patient.Id
+  when
+    Patient.Card(patientId: p1).as(receptionist)
+  then
+    error(notFound())
