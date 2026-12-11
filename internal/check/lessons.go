@@ -14,7 +14,7 @@ type Marks struct {
 // English and Russian are the marks of the two documentations.
 var (
 	English = Marks{Check: "Check it", Wrong: "When it goes wrong", Ask: "**Ask the agent:**", Terminal: "**In the terminal:**"}
-	Russian = Marks{Check: "Проверьте", Wrong: "Когда что-то не так", Ask: "**Попросите агента:**", Terminal: "**В терминале:**"}
+	Russian = Marks{Check: "Проверяем", Wrong: "Когда что-то не так", Ask: "**Попросите агента:**", Terminal: "**В терминале:**"}
 )
 
 // lesson is a lesson of the guide's parts 1–8.
