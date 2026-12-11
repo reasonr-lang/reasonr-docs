@@ -40,7 +40,7 @@ Every task of the guide, with its tool and where to read more: the lesson, then 
 | I want to | Use | Lesson | In depth |
 |---|---|---|---|
 | show a record | a `query` returning a `value` | [1.7](../1-one-thing/7-queries.md) | [queries](../../02-language/queries.md) |
-| list and search | `.where`, `.filter`, `.sort`, `.page`, `.limit`, `.select` | [2.6](../2-many-things/6-search-and-lists.md) | [queries](../../02-language/queries.md) |
+| list and search | `.where` (with `value?` for an optional filter), `.sort`, `.page`, `.limit`, `.select` | [2.6](../2-many-things/6-search-and-lists.md) | [queries](../../02-language/queries.md) |
 | search by words | `@text index`, `.matches` | [2.6](../2-many-things/6-search-and-lists.md) | [queries](../../02-language/queries.md) |
 | report across several records | `projection` | [7.2](../7-growing/2-projections.md) | [projections](../../02-language/projections.md) |
 | show who changed what | `history(...)`, `@title` on events | [3.5](../3-time/5-history.md) | [history, time, files](../../02-language/history-time-files.md) |

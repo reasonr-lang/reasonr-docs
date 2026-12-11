@@ -41,7 +41,7 @@ actor Doctor
   @mcp("The doctors, of a specialty if one is given, a page at a time.")
   query(receptionist, admin, Patient) List(field Specialty?, pageReq PageRequest) page<DoctorRow>
     return [Doctor]
-      .filter(specialty: field)
+      .where(specialty == field?)
       .sort(name)
       .page(pageReq)
       .select(DoctorRow(doctorId: id, name: name, specialty: specialty))

@@ -46,6 +46,10 @@ The decisions behind aggregates, commands, events, queries and the rest of the m
 
 **Chosen:** a search runs on a declared index, ends in `.page` or `.limit ≤ 100`, and has no `||` or `!=`; the database's planner picks the index, and the compiler warns (W1240) when none covers the search. **Instead of** arbitrary queries. **Because** a scan or a million rows never reaches production, whoever wrote the model. Indexes are a schema, the plan is the database's, the model's annotations carry meaning only. (Plan 0026, decisions 4–5; RFC [§34](../06-specification/rfc/34-safety-guarantees-for-vibe-coding.md#34-safety-guarantees-for-vibe-coding).)
 
+## Optional conditions written value?
+
+**Chosen:** an optional condition is a comparison in `.where` whose value is written `value?`: dropped before the search when the value is `none`, with any operator; a value that may be `none` without `?` is an error with no automatic fix; `.filter(field: value)` is gone. **Instead of** "or none" (`x == none || field == x`), which no index serves; of `.filter`, which had equalities only and a syntax of its own; and of dropping every empty condition silently. **Because** one method reads simpler, a range may be optional too, and a condition is dropped only where its author wrote so: a missing value that must be there never widens a search to every record. (Plan 0041.)
+
 ## Projections written whole by one entity
 
 **Chosen:** a row is written whole by the entity that has its data, versioned by the unit of work's position; a write applies only over an older version, a delete leaves a versioned mark. **Instead of** partial updates. **Because** rows converge whatever the order of writes, so a projection may be asynchronous. No bulk updates. (Plan 0005 revision, decisions 21–22; RFC [§16](../06-specification/rfc/16-projections.md#16-projections).)

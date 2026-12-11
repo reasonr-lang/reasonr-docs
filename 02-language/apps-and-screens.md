@@ -48,7 +48,7 @@ aggregate Ride
 
   query(dispatcher) Board(withStatus RideStatus?, pageReq PageRequest) page<RideRow>
     return [Ride]
-      .filter(status: withStatus)
+      .where(status == withStatus?)
       .sort(desc(bookedAt))
       .page(pageReq)
       .select(RideRow(rideId: id, rider: rider, status: status, bookedAt: bookedAt))

@@ -10,7 +10,7 @@
 | Searching in a command | A query on the screen; `prepare` | A command touches a known, small set of records ([2.2](../2-many-things/2-another-record.md)) |
 | Waiting for another system | A request, then an answer command, and a timeout | Nothing hangs on someone else's slowness ([3.3](../3-time/3-waiting-for-others.md)) |
 | "Select all" | Pages, or `limit` up to 100 | Nobody can pull a million rows by accident ([2.6](../2-many-things/6-search-and-lists.md)) |
-| "Or" in a search, comparing two fields | `.filter` with a list; a projection | A search must be able to use an index ([2.6](../2-many-things/6-search-and-lists.md)) |
+| "Or" in a search, comparing two fields | `in` with a list; `value?` for an optional condition; a projection | A search must be able to use an index ([2.6](../2-many-things/6-search-and-lists.md)) |
 | Bulk updates | `fanout`, a record at a time | One failure does not stop the rest ([3.6](../3-time/6-fanout.md)) |
 | Deleting a record | A status; `forget` for sensitive data | A record is its history ([1.6](../1-one-thing/6-creating.md)) |
 | Background jobs | Timers on records | Saved with the record, run once ([3.1](../3-time/1-timers.md)) |

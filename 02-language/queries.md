@@ -31,7 +31,7 @@ aggregate Ride
   ## The rides of a status, newest first
   query(dispatcher) Board(withStatus RideStatus?, pageReq PageRequest) page<RideRow>
     return [Ride]
-      .filter(status: withStatus)
+      .where(status == withStatus?)
       .sort(desc(bookedAt))
       .page(pageReq)
       .totals(status)
@@ -68,16 +68,26 @@ A search is a chain on its source, one method a line:
 | Method | |
 |---|---|
 | `.where(field op expr)` | conditions on the record's fields against parameters, joined by `&&`; repeated `.where` join too |
-| `.filter(field: value, …)` | optional equalities: each applies only when its value is not `none`; a list or a set is `in` |
 | `.where(byWords.matches(term))` | a search by words over a `@text` index |
 | `.sort(keys)`, `.sort(order)` | the order: fields, `desc(field)`, or a caller's choice |
 | `.page(pageReq)` or `.limit(n)` | a page, or a list of at most 100 (E0505, E0506): every search is bounded |
 | `.totals(field)` | after `.page`: counts by each value of an enumeration field |
 | `.select(Value(…))` | last: the value each record becomes; bare names are the record's fields |
 
-In `.where`, `.filter`, `.sort` and `.select`, a bare name is a field, so a query's parameters are not named like fields (`withStatus`, not `status`). A condition compares a field with an expression of parameters: no `||` and no field-to-field comparison (E0501), no `!=` (E0503: list the values you want with `in`).
+In `.where`, `.sort` and `.select`, a bare name is a field, so a query's parameters are not named like fields (`withStatus`, not `status`). A condition compares a field with an expression of parameters: no `||` and no field-to-field comparison (E0501), no `!=` (E0503: list the values you want with `in`).
 
-**Indexes.** A search runs only through an index ([aggregates](aggregates.md#indexes)). The database's planner picks one; the compiler warns (W1240) when no declared index covers the search's equalities and sort, because the database would scan. One index serves both directions of a sort.
+**Optional conditions: `value?`.** A list screen has filters a user may leave empty. `field op value?` holds when the value is given and is dropped before the search when it is `none`, with any operator, the value on either side:
+
+```rr skip
+.where(day == onDay && doctor == ofDoctor? && status in withStatuses? && startsAt >= since?)
+```
+
+- A value that may be `none` without `?` is E0504: write `?` for a filter the user may leave empty; when the value must be there, check it is not `none` before the search, since a dropped condition widens the search to every record; to find the records without a value, compare the field with `none`.
+- `?` stands only on a value that may be `none`, on the value's side, in `.where` (E0514).
+- `value == none || field == value` is E0501, and its fix is `field == value?`: an "or" cannot use an index, while a dropped condition leaves a search that can.
+- `.filter(field: value)`, the form before v0.7.4, is E0513; its fix rewrites it into `.where`.
+
+**Indexes.** A search runs only through an index ([aggregates](aggregates.md#indexes)), chosen for the conditions that remain after the empty ones are dropped. The database's planner picks one; the compiler warns (W1240) when no declared index covers the search's equalities and sort, because the database would scan. One index serves both directions of a sort.
 
 ### Pages
 

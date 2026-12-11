@@ -14,7 +14,7 @@ Every error (E) and warning (W) of the compiler, by code. `reasonr check` prints
 
 **E04xx:** [E0401](#e0401--command-recursion) · [E0402](#e0402--timer-run-is-not-a-command-of-this-entity)
 
-**E05xx:** [E0501](#e0501--search-condition-cannot-use-an-index) · [E0502](#e0502--condition-value-depends-on-the-record) · [E0503](#e0503---is-not-supported-by-indexes) · [E0505](#e0505--search-without-page-or-limit) · [E0506](#e0506--limit-over-100) · [E0507](#e0507--query-does-not-return-a-value) · [E0508](#e0508--missing-result) · [E0509](#e0509--invalid-query-result-type) · [E0510](#e0510--record-of-another-type) · [E0511](#e0511--unique-error-not-declared) · [E0512](#e0512--unique-error-parameters)
+**E05xx:** [E0501](#e0501--search-condition-cannot-use-an-index) · [E0502](#e0502--condition-value-depends-on-the-record) · [E0503](#e0503---is-not-supported-by-indexes) · [E0504](#e0504--optional-value-in-a-search-condition) · [E0505](#e0505--search-without-page-or-limit) · [E0506](#e0506--limit-over-100) · [E0507](#e0507--query-does-not-return-a-value) · [E0508](#e0508--missing-result) · [E0509](#e0509--invalid-query-result-type) · [E0510](#e0510--record-of-another-type) · [E0511](#e0511--unique-error-not-declared) · [E0512](#e0512--unique-error-parameters) · [E0513](#e0513--filter-is-where-with-) · [E0514](#e0514--misplaced-)
 
 **E06xx:** [E0601](#e0601--self-outside-an-actor) · [E0602](#e0602--access-field-is-not-an-actor-id) · [E0603](#e0603--role-coincides-with-a-field) · [E0604](#e0604--unknown-name-in-access-list) · [E0605](#e0605--access-on-a-private-method) · [E0606](#e0606--field-in-query-or-view-access)
 
@@ -1963,6 +1963,52 @@ aggregate Item
       .select(Row(title: title))
 ```
 
+## E0504 — optional value in a search condition
+
+*Error.* A search condition compares a field with a value that may be none, without saying what none means. Write value? when the user may leave it empty and the search may then return every record: an optional filter of a list screen, where no doctor chosen means every doctor. When the value must be there, the members of the asker's account, check it before the search (if account == none, raise an error and return): with ?, a missing account would show the members of every account. To find the records that have none, compare the field with none. There is no automatic fix: the choice is the author's.
+
+With the error:
+
+```rr skip
+value Row
+  title string
+
+aggregate Item
+  id uuid
+  owner string?
+  title string
+
+  index byOwner(owner, title)
+
+  query Find(ofOwner string?) list<Row>
+    return [Item]
+      .where(owner == ofOwner)
+      .sort(title)
+      .limit(10)
+      .select(Row(title: title))
+```
+
+Fixed:
+
+```rr skip
+value Row
+  title string
+
+aggregate Item
+  id uuid
+  owner string?
+  title string
+
+  index byOwner(owner, title)
+
+  query Find(ofOwner string?) list<Row>
+    return [Item]
+      .where(owner == ofOwner?)
+      .sort(title)
+      .limit(10)
+      .select(Row(title: title))
+```
+
 ## E0505 — search without page or limit
 
 *Error.* A search returns a page (page) or a bounded list (limit ≤ 100). An unbounded result is small today and the whole table tomorrow.
@@ -2259,6 +2305,98 @@ actor Customer
   index byPhone(phone)
 
   error phoneTaken(phone string)
+```
+
+## E0513 — .filter is .where with ?
+
+*Error.* .filter(field: value) is gone: its conditions are written in .where like any other, with ? after a value that may be none, and they may now be ranges too (startsAt >= since?). The fix rewrites the .filter into a .where; a .where already there joins it with &&.
+
+With the error:
+
+```rr skip
+value Row
+  title string
+
+aggregate Item
+  id uuid
+  owner string?
+  title string
+
+  index byOwner(owner, title)
+
+  query Find(ofOwner string?) list<Row>
+    return [Item]
+      .filter(owner: ofOwner)
+      .sort(title)
+      .limit(10)
+      .select(Row(title: title))
+```
+
+Fixed:
+
+```rr skip
+value Row
+  title string
+
+aggregate Item
+  id uuid
+  owner string?
+  title string
+
+  index byOwner(owner, title)
+
+  query Find(ofOwner string?) list<Row>
+    return [Item]
+      .where(owner == ofOwner?)
+      .sort(title)
+      .limit(10)
+      .select(Row(title: title))
+```
+
+## E0514 — misplaced ?
+
+*Error.* value? drops a search condition when the value is none, so it stands only after a value that may be none, in the .where of a search, and on the value's side, not the field's. Elsewhere it means nothing: remove it, or make the parameter optional if the user may leave it empty.
+
+With the error:
+
+```rr skip
+value Row
+  title string
+
+aggregate Item
+  id uuid
+  owner string
+  title string
+
+  index byOwner(owner, title)
+
+  query Find(ofOwner string) list<Row>
+    return [Item]
+      .where(owner == ofOwner?)
+      .sort(title)
+      .limit(10)
+      .select(Row(title: title))
+```
+
+Fixed:
+
+```rr skip
+value Row
+  title string
+
+aggregate Item
+  id uuid
+  owner string
+  title string
+
+  index byOwner(owner, title)
+
+  query Find(ofOwner string) list<Row>
+    return [Item]
+      .where(owner == ofOwner)
+      .sort(title)
+      .limit(10)
+      .select(Row(title: title))
 ```
 
 ## E0601 — self outside an actor

@@ -629,14 +629,13 @@ aggregate Appointment
 
   query(receptionist) Day(onDay date, statuses set<VisitStatus>?, pageReq PageRequest) page<VisitRow>
     return [Appointment]
-      .where(day == onDay)
-      .filter(status: statuses)
+      .where(day == onDay && status in statuses?)
       .sort(startsAt)
       .page(pageReq)
       .select(VisitRow(appointmentId: id, startsAt: startsAt, status: status))
 ```
 
-A set in `.filter` means "one of these"; `none` means no condition.
+`status in statuses?` means "one of these statuses", and with `none`, the receptionist chose none, the condition is dropped: every status.
 
 ## 2.7. One phone, one patient
 

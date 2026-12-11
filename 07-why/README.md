@@ -55,5 +55,6 @@ Every decision behind the language and the engine, with what it beat and why, by
 | 0035 Identity | auth | [identity](identity.md) |
 | 0036 Manual tests | engine | [tests](tests.md#the-manual-driver) |
 | 0040 Tools over MCP, descriptions for agents, sensitive data | compiler | [integrations](integrations.md#the-tools-over-mcp), [integrations](integrations.md#descriptions-for-agents-as-annotations), [sensitive data](sensitive-data.md#sensitive-not-personal) |
+| 0041 Optional search conditions | compiler | [model](model.md#optional-conditions-written-value) |
 
 The RFC's own decided and open questions ([§37](../06-specification/rfc/37-decisions-and-open-questions.md#37-decisions-and-open-questions)) are spread over the same pages.
