@@ -49,7 +49,7 @@ actor Patient
 - **Forgetting destroys a key.** Each subject's data is encrypted with the subject's own key. `forget` destroys the key, so the data becomes unreadable wherever it went: the records, the events, the queues, the backups. The non-sensitive part, the visits and the amounts, stays for the accounts.
 - **What it does not protect from:** someone who has the keys (the servers themselves), conditions such as `if phone == "..."` that the compiler does not follow, and copies other systems already received.
 
-Why: the law (GDPR, and its equivalents in other countries) requires both: protect sensitive data, and erase it on request. Erasing from every backup by hand is impossible; destroying one key is easy, and the compiler's check means nobody copies the phone somewhere the key does not reach.
+Why: the law (GDPR, and its equivalents in other countries) requires both: protect personal data, and erase it on request. Erasing from every backup by hand is impossible; destroying one key is easy, and the compiler's check means nobody copies the phone somewhere the key does not reach.
 
 ## Check it
 
