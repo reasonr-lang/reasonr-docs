@@ -16,6 +16,7 @@ aggregate ClinicDay
     visits = visits + 1
 
   ## The visits of the last two weeks
+  @mcp("The number of visits on each day of the last two weeks.")
   query(admin) Recent() list<DayVisits>
     return [ClinicDay]
       .sort(desc(id))
@@ -36,6 +37,7 @@ projection VisitLog
 
   index byDay(day)
 
+  @mcp("The visits of a day, for a report; without a day, today's.")
   query(admin) Report(onDay date?, pageReq PageRequest) page<VisitRow>
     return [VisitLog]
       .where(day == (onDay ?? today))

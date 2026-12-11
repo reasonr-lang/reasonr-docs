@@ -93,6 +93,8 @@ aggregate Patient
 
 ## Check it
 
+**Ask the agent:** "add this test and run the tests" (the [`test`](../../04-tools/mcp-tools.md#the-tools) tool). **In the terminal:** `reasonrd test .` ([the loop](../0-start/3-install-and-loop.md#in-the-terminal)).
+
 ```rr continue test
 # file: search.test.rr
 let morning = today.addDays(1).at(time"09:00", zone"UTC")
@@ -139,6 +141,8 @@ aggregate Patient
   query(receptionist) All() list<PatientRow>
     return [Patient].select(PatientRow(name: name))
 ```
+
+**Ask the agent:** "check the model and fix it"; for a code it does not know, it reads the explanation (the [`check`](../../04-tools/mcp-tools.md#the-tools), [`explain_code`](../../04-tools/mcp-tools.md#the-tools) tools). **In the terminal:** `reasonr check .`, `reasonr diag explain E0505`.
 
 ## Try it
 

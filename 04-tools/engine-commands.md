@@ -48,8 +48,8 @@ reasonrd --config engine.yaml --model src [--roles api,timers,dispatch]
 | `reasonrd timers retry` | brings back the dead timers |
 | `reasonrd dispatch retry` | delivers the dead letters again |
 | `reasonrd feature list\|on\|off\|log` | the feature flags' rollout |
-| `reasonrd pii replay --since <time>` | repeats the forgets after a restore |
-| `reasonrd pii rotate [--from old.yaml]` | rewraps the tenant keys with a new master key |
+| `reasonrd sensitive replay --since <time>` | repeats the forgets after a restore |
+| `reasonrd sensitive rotate [--from old.yaml]` | rewraps the tenant keys with a new master key |
 | `reasonrd topics [--format json]` | the bus's topics, for Terraform or GitOps |
 | `reasonrd api usage --url …` | who calls which API version |
 

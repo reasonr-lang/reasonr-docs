@@ -60,6 +60,8 @@ Scopes can also be **granted**: "the doctors of the North branch see the branch'
 
 ## Check it
 
+**Ask the agent:** "add this test and run the tests" (the [`test`](../../04-tools/mcp-tools.md#the-tools) tool). **In the terminal:** `reasonrd test .` ([the loop](../0-start/3-install-and-loop.md#in-the-terminal)).
+
 ```rr continue test
 # file: scope.test.rr
 test "A doctor sees only their own visits of the day"
@@ -100,6 +102,8 @@ scope OwnVisits(me Doctor) Appointment
 ```
 
 A scope reads only by identifier, so that it is fast enough to run on every request.
+
+**Ask the agent:** "check the model and fix it"; for a code it does not know, it reads the explanation (the [`check`](../../04-tools/mcp-tools.md#the-tools), [`explain_code`](../../04-tools/mcp-tools.md#the-tools) tools). **In the terminal:** `reasonr check .`, `reasonr diag explain E1250`.
 
 ## Try it
 

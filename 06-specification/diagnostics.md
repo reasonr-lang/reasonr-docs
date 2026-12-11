@@ -22,19 +22,19 @@ Every error (E) and warning (W) of the compiler, by code. `reasonr check` prints
 
 **E08xx:** [E0801](#e0801--invalid-given-step) · [E0802](#e0802--when-must-have-one-action) · [E0803](#e0803--as-is-not-an-actor-or-a-role) · [E0804](#e0804--invalid-then-check) · [E0805](#e0805--invalid-demo-scenario) · [E0806](#e0806--invalid-meanwhile)
 
-**E09xx:** [E0901](#e0901--personal-data-leak) · [E0902](#e0902--different-personal-data-subject) · [E0903](#e0903--personal-data-into-a-non-personal-command-parameter) · [E0904](#e0904--personal-value-is-not-optional) · [E0905](#e0905--personal-field-in-an-index) · [E0906](#e0906--personal-projection-field-without-its-subject)
+**E09xx:** [E0901](#e0901--sensitive-data-leak) · [E0902](#e0902--different-sensitive-data-subject) · [E0903](#e0903--sensitive-data-into-a-non-sensitive-command-parameter) · [E0904](#e0904--sensitive-value-is-not-optional) · [E0905](#e0905--sensitive-field-in-an-index) · [E0906](#e0906--sensitive-projection-field-without-its-subject) · [E0907](#e0907--personal-is-sensitive)
 
 **E10xx:** [E1002](#e1002--nothing-to-extend) · [E1003](#e1003--name-conflict-in-extension) · [E1004](#e1004--rule-signature-changed) · [E1005](#e1005--rule-without-a-base-declaration) · [E1006](#e1006--reaction-to-an-unknown-event) · [E1007](#e1007--excluding-an-unknown-test) · [E1009](#e1009--extension-in-a-base-file) · [E1010](#e1010--projection-extension) · [E1011](#e1011--screen-part-is-ambiguous)
 
 **E11xx:** [E1101](#e1101--manual-migration-required) · [E1102](#e1102--incompatible-event-change) · [E1103](#e1103--field-became-required) · [E1104](#e1104--api-of-a-version-removed) · [E1105](#e1105--new-required-api-parameter) · [E1106](#e1106--type-in-an-api-version-changed) · [E1107](#e1107--api-contract-names-an-unknown-method) · [E1108](#e1108--permission-of-an-api-version-removed)
 
-**E12xx:** [E1201](#e1201--external-system-role) · [E1202](#e1202--timeout-parameter-is-not-a-timer) · [E1203](#e1203--request-deadline-is-a-timer) · [E1204](#e1204--fake-outside-a-fakerr-file) · [E1205](#e1205--non-fake-declaration-in-a-fakerr-file) · [E1206](#e1206--fake-without-an-external-system-with-a-role) · [E1207](#e1207--request-implementation-does-not-match-its-declaration) · [E1208](#e1208--command-not-available-to-the-system-role) · [E1209](#e1209--a-fake-sees-the-model-only-through-the-api) · [E1210](#e1210--fake-command-with-as) · [E1230](#e1230--external-query-outside-a-query) · [E1231](#e1231--invalid-prepare) · [E1232](#e1232--invalid-sorts) · [E1241](#e1241--personal-field-in-a-text-index) · [E1250](#e1250--search-in-a-scope) · [E1251](#e1251--invalid-scope-filter) · [E1252](#e1252--invalid-scope-header) · [E1253](#e1253--configurable-actor-without-grants) · [E1254](#e1254--unknown-permission) · [E1255](#e1255--unknown-scope) · [E1260](#e1260--native-function-in-an-event) · [E1261](#e1261--invalid-trait) · [E1270](#e1270--not-a-state-machine-field) · [E1271](#e1271--unknown-state) · [E1272](#e1272--non-exhaustive-match) · [E1273](#e1273--invalid-timeout) · [E1274](#e1274--invalid-guard) · [E1275](#e1275--history-outside-a-query-of-its-type) · [E1276](#e1276--invalid-history-row) · [E1280](#e1280--invalid-fanout) · [E1290](#e1290--arguments-of-a-standard-annotation) · [E1291](#e1291--arguments-of-a-declared-annotation)
+**E12xx:** [E1201](#e1201--external-system-role) · [E1202](#e1202--timeout-parameter-is-not-a-timer) · [E1203](#e1203--request-deadline-is-a-timer) · [E1204](#e1204--fake-outside-a-fakerr-file) · [E1205](#e1205--non-fake-declaration-in-a-fakerr-file) · [E1206](#e1206--fake-without-an-external-system-with-a-role) · [E1207](#e1207--request-implementation-does-not-match-its-declaration) · [E1208](#e1208--command-not-available-to-the-system-role) · [E1209](#e1209--a-fake-sees-the-model-only-through-the-api) · [E1210](#e1210--fake-command-with-as) · [E1230](#e1230--external-query-outside-a-query) · [E1231](#e1231--invalid-prepare) · [E1232](#e1232--invalid-sorts) · [E1241](#e1241--sensitive-field-in-a-text-index) · [E1250](#e1250--search-in-a-scope) · [E1251](#e1251--invalid-scope-filter) · [E1252](#e1252--invalid-scope-header) · [E1253](#e1253--configurable-actor-without-grants) · [E1254](#e1254--unknown-permission) · [E1255](#e1255--unknown-scope) · [E1260](#e1260--native-function-in-an-event) · [E1261](#e1261--invalid-trait) · [E1270](#e1270--not-a-state-machine-field) · [E1271](#e1271--unknown-state) · [E1272](#e1272--non-exhaustive-match) · [E1273](#e1273--invalid-timeout) · [E1274](#e1274--invalid-guard) · [E1275](#e1275--history-outside-a-query-of-its-type) · [E1276](#e1276--invalid-history-row) · [E1280](#e1280--invalid-fanout) · [E1290](#e1290--arguments-of-a-standard-annotation) · [E1291](#e1291--arguments-of-a-declared-annotation)
 
 **E14xx:** [E1401](#e1401--file-outside-project-parts) · [E1402](#e1402--context-directory-name) · [E1403](#e1403--app-of-an-apps-directory) · [E1404](#e1404--declaration-outside-its-project-part) · [E1406](#e1406--type-named-like-a-context) · [E1407](#e1407--not-accessible-from-another-context) · [E1412](#e1412--acl-outside-an-aclrr-file) · [E1413](#e1413--not-an-acl-in-an-aclrr-file) · [E1414](#e1414--acl-source-is-not-another-context) · [E1415](#e1415--reaction-to-another-contexts-event-outside-an-acl) · [E1416](#e1416--acl-event-is-not-a-source-event) · [E1417](#e1417--invalid-actor-translation) · [E1418](#e1418--enum-cannot-be-translated) · [E1419](#e1419--top-level-entity) · [E1420](#e1420--no-aggregate-for-the-inner-entity) · [E1421](#e1421--inner-entity-member) · [E1422](#e1422--inner-entity-outside-its-aggregate) · [E1423](#e1423--inner-entity-id-outside-its-aggregate) · [E1424](#e1424--invalid-create-command) · [E1425](#e1425--shared-primitive-with-a-contexts-type)
 
 **E15xx:** [E1501](#e1501--invalid-feature-flag-date) · [E1502](#e1502--nested-feature-flag) · [E1503](#e1503--two-feature-flags-in-one-condition) · [E1504](#e1504--feature-flag-not-available) · [E1505](#e1505--unknown-feature-flag) · [E1506](#e1506--too-many-feature-flags)
 
-**W10xx:** [W1001](#w1001--unused-declaration) · [W1002](#w1002--unreachable-code) · [W1003](#w1003--while-without-an-exit) · [W1004](#w1004--commands-in-a-loop-over-a-collection) · [W1005](#w1005--float-for-money) · [W1006](#w1006--notification-without-recipient-from-a-timer) · [W1010](#w1010--public-command-without-access) · [W1020](#w1020--forget-without-personal-data) · [W1021](#w1021--non-personal-parameter-with-personal-data) · [W1030](#w1030--external-system-cannot-answer)
+**W10xx:** [W1001](#w1001--unused-declaration) · [W1002](#w1002--unreachable-code) · [W1003](#w1003--while-without-an-exit) · [W1004](#w1004--commands-in-a-loop-over-a-collection) · [W1005](#w1005--float-for-money) · [W1006](#w1006--notification-without-recipient-from-a-timer) · [W1010](#w1010--public-command-without-access) · [W1011](#w1011--public-methods-without-a-description-for-agents) · [W1020](#w1020--forget-without-sensitive-data) · [W1021](#w1021--non-sensitive-parameter-with-sensitive-data) · [W1030](#w1030--external-system-cannot-answer)
 
 **W11xx:** [W1101](#w1101--command-removed) · [W1102](#w1102--data-will-be-lost) · [W1103](#w1103--new-unique-index)
 
@@ -607,7 +607,7 @@ aggregate Item
 
 ## E0022 — old syntax
 
-*Error.* A construct of the syntax of v0.2. Since plan 0025 marks are annotations (@personal, @unique(error), @create, @title), searches are chains of methods (.where, .sort, .page, .select), logical operators are &&, || and !, built-in operations are calls (cancel, delete, forget), and layout nodes and test steps are calls with properties. reasonr fmt --migrate rewrites a whole module.
+*Error.* A construct of the syntax of v0.2. Since plan 0025 marks are annotations (@sensitive, @unique(error), @create, @title), searches are chains of methods (.where, .sort, .page, .select), logical operators are &&, || and !, built-in operations are calls (cancel, delete, forget), and layout nodes and test steps are calls with properties. reasonr fmt --migrate rewrites a whole module.
 
 With the error:
 
@@ -622,12 +622,12 @@ Fixed:
 ```rr skip
 aggregate Customer
   id uuid
-  @personal phone string?
+  @sensitive phone string?
 ```
 
 ## E0023 — misplaced annotation
 
-*Error.* An annotation stands where the declaration does not take it, or it is unknown. Each annotation of the language belongs to certain declarations: @personal and @was to fields and parameters, @unique to indexes, @create to commands, @title to apps and screens.
+*Error.* An annotation stands where the declaration does not take it, or it is unknown. Each annotation of the language belongs to certain declarations: @sensitive and @was to fields and parameters, @unique to indexes, @create to commands, @title to apps and screens.
 
 With the error:
 
@@ -3495,18 +3495,18 @@ test "Two opens"
     [c].Open(codeLimit: 1).as(clerk)
 ```
 
-## E0901 — personal data leak
+## E0901 — sensitive data leak
 
-*Error.* Personal data flows into a place not marked personal: a field, an event argument, an external request parameter or a projection field. Such a value is not encrypted and not erased by forget. Mark the place personal.
+*Error.* Sensitive data flows into a place not marked @sensitive: a field, an event argument, an external request parameter or a projection field. Such a value is not encrypted and not erased by forget. Mark the place @sensitive.
 
 With the error:
 
 ```rr skip
 actor Customer
   id uuid
-  @personal phone string?
+  @sensitive phone string?
 
-  command(self) SignUp(@personal phoneNumber string)
+  command(self) SignUp(@sensitive phoneNumber string)
     signedUp(phoneNumber: phoneNumber)
 
   event signedUp(phoneNumber string?)
@@ -3518,18 +3518,18 @@ Fixed:
 ```rr skip
 actor Customer
   id uuid
-  @personal phone string?
+  @sensitive phone string?
 
-  command(self) SignUp(@personal phoneNumber string)
+  command(self) SignUp(@sensitive phoneNumber string)
     signedUp(phoneNumber: phoneNumber)
 
-  event signedUp(@personal phoneNumber string?)
+  event signedUp(@sensitive phoneNumber string?)
     phone = phoneNumber
 ```
 
-## E0902 — different personal data subject
+## E0902 — different sensitive data subject
 
-*Error.* The place holds personal data of one subject, but data of another subject flows in. Subjects have different encryption keys: forgetting one must not erase another's data. Name the right subject with personal(field).
+*Error.* The place holds sensitive data of one subject, but data of another subject flows in. Subjects have different encryption keys: forgetting one must not erase another's data. Name the right subject with @sensitive(field).
 
 With the error:
 
@@ -3542,12 +3542,12 @@ actor Customer
 aggregate Order
   id uuid
   customer Customer.Id?
-  @personal(customer) phone string?
+  @sensitive(customer) phone string?
 
-  command(admin) Fill(@personal p string)
+  command(admin) Fill(@sensitive p string)
     filled(p: p)
 
-  event filled(@personal p string?)
+  event filled(@sensitive p string?)
     phone = p
 ```
 
@@ -3562,27 +3562,27 @@ actor Customer
 aggregate Order
   id uuid
   customer Customer.Id?
-  @personal(customer) phone string?
+  @sensitive(customer) phone string?
 
-  command(admin) Fill(@personal(customer) p string)
+  command(admin) Fill(@sensitive(customer) p string)
     filled(p: p)
 
-  event filled(@personal(customer) p string?)
+  event filled(@sensitive(customer) p string?)
     phone = p
 ```
 
-## E0903 — personal data into a non-personal command parameter
+## E0903 — sensitive data into a non-sensitive command parameter
 
-*Error.* A command parameter receives personal data but is not marked personal. Command arguments end up in engine logs and traces; marking them personal tells the engine to hide them.
+*Error.* A command parameter receives sensitive data but is not marked @sensitive. Command arguments end up in engine logs and traces; marking them @sensitive tells the engine to hide them.
 
 With the error:
 
 ```rr skip
 actor Customer
   id uuid
-  @personal phone string?
+  @sensitive phone string?
 
-  command(self) SignUp(@personal phoneNumber string)
+  command(self) SignUp(@sensitive phoneNumber string)
     [id].remember(note: phoneNumber)
 
   command remember(note string)
@@ -3594,25 +3594,25 @@ Fixed:
 ```rr skip
 actor Customer
   id uuid
-  @personal phone string?
+  @sensitive phone string?
 
-  command(self) SignUp(@personal phoneNumber string)
+  command(self) SignUp(@sensitive phoneNumber string)
     [id].remember(note: phoneNumber)
 
-  command remember(@personal note string)
+  command remember(@sensitive note string)
     return
 ```
 
-## E0904 — personal value is not optional
+## E0904 — sensitive value is not optional
 
-*Error.* After forget, a subject's personal data reads as none, so a personal entity field and a personal event argument must be optional (T?).
+*Error.* After forget, a subject's sensitive data reads as none, so a sensitive entity field and a sensitive event argument must be optional (T?).
 
 With the error:
 
 ```rr skip
 actor Customer
   id uuid
-  @personal phone string
+  @sensitive phone string
 ```
 
 Fixed:
@@ -3620,19 +3620,19 @@ Fixed:
 ```rr skip
 actor Customer
   id uuid
-  @personal phone string?
+  @sensitive phone string?
 ```
 
-## E0905 — personal field in an index
+## E0905 — sensitive field in an index
 
-*Error.* Personal values are stored encrypted: an index on them supports equality only (== and in). Sorting, ranges and desc on a personal field are not possible.
+*Error.* Sensitive values are stored encrypted: an index on them supports equality only (== and in). Sorting, ranges and desc on a sensitive field are not possible.
 
 With the error:
 
 ```rr skip
 actor Customer
   id uuid
-  @personal phone string?
+  @sensitive phone string?
 
   index byPhone(desc(phone))
 ```
@@ -3642,29 +3642,29 @@ Fixed:
 ```rr skip
 actor Customer
   id uuid
-  @personal phone string?
+  @sensitive phone string?
 
   index byPhone(phone)
 ```
 
-## E0906 — personal projection field without its subject
+## E0906 — sensitive projection field without its subject
 
-*Error.* The engine encrypts a personal projection field with its subject's key, and the subject is stored in another projection field (personal(driverId)). A projection operation that sets the personal field must set the subject field too: an asynchronous projection is written after commit, and the subject cannot be read from the stored row while encrypting.
+*Error.* The engine encrypts a sensitive projection field with its subject's key, and the subject is stored in another projection field (@sensitive(driverId)). A projection operation that sets the sensitive field must set the subject field too: an asynchronous projection is written after commit, and the subject cannot be read from the stored row while encrypting.
 
 With the error:
 
 ```rr skip
 actor Driver
   id uuid
-  @personal name string?
+  @sensitive name string?
 
-  command(self) Rename(@personal newName string)
+  command(self) Rename(@sensitive newName string)
     DriverCard(id: DriverCard.Id(id), driverName: newName)
 
 projection DriverCard
   id Driver.Id
   driver Driver.Id?
-  @personal(driver) driverName string?
+  @sensitive(driver) driverName string?
 ```
 
 Fixed:
@@ -3672,15 +3672,35 @@ Fixed:
 ```rr skip
 actor Driver
   id uuid
-  @personal name string?
+  @sensitive name string?
 
-  command(self) Rename(@personal newName string)
+  command(self) Rename(@sensitive newName string)
     DriverCard(id: DriverCard.Id(id), driver: id, driverName: newName)
 
 projection DriverCard
   id Driver.Id
   driver Driver.Id?
-  @personal(driver) driverName string?
+  @sensitive(driver) driverName string?
+```
+
+## E0907 — @personal is @sensitive
+
+*Error.* @personal is the name of @sensitive before v0.7.4. A sensitive field or parameter is encrypted with its subject's key, masked in logs and exports, and unreadable once the subject is forgotten: personal data, and also tokens and secrets, which are not personal. The meaning is the same; only the name changed. The fix renames it, and reasonr fmt -w renames every one in a module.
+
+With the error:
+
+```rr skip
+actor Patient
+  id uuid
+  @personal phone string?
+```
+
+Fixed:
+
+```rr skip
+actor Patient
+  id uuid
+  @sensitive phone string?
 ```
 
 ## E1002 — nothing to extend
@@ -4852,7 +4872,7 @@ fake Matching
 
 ## E1209 — a fake sees the model only through the API
 
-*Error.* A fake behaves like an external system: it sees only the request arguments and its own fields, and talks to the model by calling its public commands. Reading entities and projections, ?., model queries, external requests, projection updates, forget, id and personal are not available in a fake: a fake that knows more than the real system would hide model bugs.
+*Error.* A fake behaves like an external system: it sees only the request arguments and its own fields, and talks to the model by calling its public commands. Reading entities and projections, ?., model queries, external requests, projection updates, forget, id and @sensitive are not available in a fake: a fake that knows more than the real system would hide model bugs.
 
 With the error:
 
@@ -5196,9 +5216,9 @@ aggregate Ride
     return Head(first: rides.first?.rider ?? "")
 ```
 
-## E1241 — personal field in a text index
+## E1241 — sensitive field in a text index
 
-*Error.* A personal field is stored encrypted and found only by blind equality, so a text index, which searches by words, cannot hold it. Search it by equality, or index a field that is not personal.
+*Error.* A sensitive field is stored encrypted and found only by blind equality, so a text index, which searches by words, cannot hold it. Search it by equality, or index a field that is not sensitive.
 
 With the error:
 
@@ -5207,7 +5227,7 @@ role admin
 
 aggregate Patient
   id uuid
-  @personal name string?
+  @sensitive name string?
 
   @text
   index byName(name)
@@ -5220,7 +5240,7 @@ role admin
 
 aggregate Patient
   id uuid
-  @personal name string?
+  @sensitive name string?
 
   index byName(name)
 ```
@@ -7188,9 +7208,44 @@ aggregate Order
     return
 ```
 
-## W1020 — forget without personal data
+## W1011 — public methods without a description for agents
 
-*Warning.* forget destroys a subject's personal data keys, but this entity has no personal data — forget erases nothing. Check that this is the right subject and that its fields are marked personal.
+*Warning.* An agent connected over MCP calls the public commands and queries as tools, and it reads a tool's description to know when to call it and what to pass (RFC §31.3.2). @mcp("…") writes that description, and @mcp("…") in front of a parameter describes the parameter; ## stays the documentation for people. Without @mcp the agent sees only the names. A method an agent should not call, such as an admin's bulk action, is kept from it with @mcp(hidden). The warning comes once per type, and its fix copies the ## text of each method into @mcp as a start. Methods only external systems may call are not counted.
+
+With the error:
+
+```rr skip
+role receptionist
+
+aggregate Appointment
+  id uuid
+
+  ## A visit is moved
+  command(receptionist) Move(visitAt timestamp)
+    moved(at: visitAt)
+
+  event moved(at timestamp)
+```
+
+Fixed:
+
+```rr skip
+role receptionist
+
+aggregate Appointment
+  id uuid
+
+  ## A visit is moved
+  @mcp("Moves a visit to another time. Ask the patient which time suits them.")
+  command(receptionist) Move(@mcp("The new time, the clinic's local time") visitAt timestamp)
+    moved(at: visitAt)
+
+  event moved(at timestamp)
+```
+
+## W1020 — forget without sensitive data
+
+*Warning.* forget destroys a subject's sensitive data keys, but this entity has no sensitive data — forget erases nothing. Check that this is the right subject and that its fields are marked @sensitive.
 
 With the error:
 
@@ -7208,27 +7263,27 @@ Fixed:
 ```rr skip
 actor Customer
   id uuid
-  @personal phone string?
+  @sensitive phone string?
 
   command(self) Forget()
     forget(id)
 ```
 
-## W1021 — non-personal parameter with personal data
+## W1021 — non-sensitive parameter with sensitive data
 
-*Warning.* A non-personal command parameter flows into a personal place. The value is encrypted in storage, but as a command argument it stays in engine logs. Mark the parameter personal.
+*Warning.* A command parameter that is not sensitive flows into a sensitive place. The value is encrypted in storage, but as a command argument it stays in engine logs. Mark the parameter @sensitive.
 
 With the error:
 
 ```rr skip
 actor Customer
   id uuid
-  @personal phone string?
+  @sensitive phone string?
 
   command(self) SignUp(phoneNumber string)
     signedUp(phoneNumber: phoneNumber)
 
-  event signedUp(@personal phoneNumber string?)
+  event signedUp(@sensitive phoneNumber string?)
     phone = phoneNumber
 ```
 
@@ -7237,12 +7292,12 @@ Fixed:
 ```rr skip
 actor Customer
   id uuid
-  @personal phone string?
+  @sensitive phone string?
 
-  command(self) SignUp(@personal phoneNumber string)
+  command(self) SignUp(@sensitive phoneNumber string)
     signedUp(phoneNumber: phoneNumber)
 
-  event signedUp(@personal phoneNumber string?)
+  event signedUp(@sensitive phoneNumber string?)
     phone = phoneNumber
 ```
 

@@ -55,7 +55,9 @@ How the task travels and is accepted is in [a new interface element](../how-we-w
 
 ## Check it
 
-`reasonr check .` builds the screen; `reasonrd dev .` shows it with the automatic interface until the implementation exists. `reasonr build --ui-types` writes the types the UI developer implements.
+**Ask the agent:** "check the model, then start it so I can look" (the [`check`](../../04-tools/mcp-tools.md#the-tools), [`dev_start`](../../04-tools/mcp-tools.md#the-tools) tools). **In the terminal:** `reasonr check .`, `reasonrd dev .` ([the loop](../0-start/3-install-and-loop.md#in-the-terminal)).
+
+The check builds the screen; the running model shows it with the automatic interface until the implementation exists. `reasonr build --ui-types` writes the types the UI developer implements.
 
 ## When it goes wrong
 
@@ -83,6 +85,8 @@ aggregate Doctor
 screen Day(doctorId Doctor.Id)
   SlotGrid(Doctor.Day)
 ```
+
+**Ask the agent:** "check the model and fix it"; for a code it does not know, it reads the explanation (the [`check`](../../04-tools/mcp-tools.md#the-tools), [`explain_code`](../../04-tools/mcp-tools.md#the-tools) tools). **In the terminal:** `reasonr check .`, `reasonr diag explain E0702`.
 
 ## Try it
 

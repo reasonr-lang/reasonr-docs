@@ -53,12 +53,14 @@ aggregate Invoice
 
 ## The limit and why
 
-- **No "insert", and no "delete".** A record is its history: it begins with its first event and is never erased. A visit that did not happen is "cancelled", a doctor who left is "dismissed", a status the model keeps ([lesson 3.2](../3-time/2-state-machines.md)). The only real erasure is of personal data ([lesson 4.4](../4-people/4-personal-data.md)).
+- **No "insert", and no "delete".** A record is its history: it begins with its first event and is never erased. A visit that did not happen is "cancelled", a doctor who left is "dismissed", a status the model keeps ([lesson 3.2](../3-time/2-state-machines.md)). The only real erasure is of sensitive data ([lesson 4.4](../4-people/4-sensitive-data.md)).
 - **Who chooses the identifier.** Usually the caller does: a screen makes a new `uuid` before it sends the request, so if the network fails it can send the same request again, and the second one finds the patient already registered instead of making a twin. The engine issues identifiers only where they must be consecutive or short, as invoice numbers.
 
 Why: "exists" meaning "has a history" leaves no records half-made, and the check `if [id]` is the whole of "already registered".
 
 ## Check it
+
+**Ask the agent:** "add this test and run the tests" (the [`test`](../../04-tools/mcp-tools.md#the-tools) tool). **In the terminal:** `reasonrd test .` ([the loop](../0-start/3-install-and-loop.md#in-the-terminal)).
 
 ```rr continue test
 # file: register.test.rr
@@ -98,6 +100,8 @@ error E1424: create Register: the engine issues the id: id uuid or id sequence
 ```
 
 The engine can number records (`sequence`) or make random identifiers (`uuid`), but a `string` identifier means something, a code or a passport number, which only the caller knows.
+
+**Ask the agent:** "check the model and fix it"; for a code it does not know, it reads the explanation (the [`check`](../../04-tools/mcp-tools.md#the-tools), [`explain_code`](../../04-tools/mcp-tools.md#the-tools) tools). **In the terminal:** `reasonr check .`, `reasonr diag explain E1424`.
 
 ## Try it
 

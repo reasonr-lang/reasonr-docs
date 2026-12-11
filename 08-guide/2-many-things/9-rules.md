@@ -62,6 +62,8 @@ Why:
 
 ## Check it
 
+**Ask the agent:** "add this test and run the tests" (the [`test`](../../04-tools/mcp-tools.md#the-tools) tool). **In the terminal:** `reasonrd test .` ([the loop](../0-start/3-install-and-loop.md#in-the-terminal)).
+
 ```rr continue test
 # file: price.test.rr
 test "A surgeon's visit costs 120"
@@ -93,6 +95,8 @@ aggregate Appointment
     booked(fee: 1)
     return 50
 ```
+
+**Ask the agent:** "check the model and fix it"; for a code it does not know, it reads the explanation (the [`check`](../../04-tools/mcp-tools.md#the-tools), [`explain_code`](../../04-tools/mcp-tools.md#the-tools) tools). **In the terminal:** `reasonr check .`, `reasonr diag explain E0303`.
 
 ## Try it
 

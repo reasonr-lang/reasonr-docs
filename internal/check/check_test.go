@@ -149,3 +149,25 @@ func TestFresh(t *testing.T) {
 		t.Errorf("terms: %s", msgs(terms))
 	}
 }
+
+// A lesson says what to ask the agent before the command, in "Check it" and
+// in "When it goes wrong".
+func TestAgentFirst(t *testing.T) {
+	good := "# 1.1. A lesson\n\n## Check it\n\n**Ask the agent:** \"run the tests\". **In the terminal:** `reasonrd test .`\n\n## When it goes wrong\n\n**Ask the agent:** \"check\". **In the terminal:** `reasonr check .`\n\n## Try it\n"
+	s := load(t, map[string]string{
+		"README.md":                     "# Guide\n\n[a](08-guide/1-part/1-good.md) [b](08-guide/1-part/2-terminal.md) [c](08-guide/1-part/3-none.md) [d](08-guide/appendix/a.md)\n",
+		"08-guide/1-part/1-good.md":     good,
+		"08-guide/1-part/2-terminal.md": "# 1.2\n\n## Check it\n\n**In the terminal:** `reasonrd test .` **Ask the agent:** \"run\"\n\n## When it goes wrong\n\nNothing.\n",
+		"08-guide/1-part/3-none.md":     "# 1.3\n\n## Try it\n",
+		"08-guide/appendix/a.md":        "# A\n",
+	})
+	got := msgs(s.AgentFirst(English))
+	for _, want := range []string{"2-terminal.md:3: \"Check it\" says first", "2-terminal.md:7: \"When it goes wrong\" says first", "3-none.md:1: the lesson has no \"Check it\" section"} {
+		if !strings.Contains(got, want) {
+			t.Errorf("no %q in:\n%s", want, got)
+		}
+	}
+	if strings.Contains(got, "1-good.md") || strings.Contains(got, "appendix") {
+		t.Errorf("a good lesson or an appendix reported:\n%s", got)
+	}
+}

@@ -51,6 +51,8 @@ aggregate Patient
 
 ## Check it
 
+**Ask the agent:** "add this test and run the tests" (the [`test`](../../04-tools/mcp-tools.md#the-tools) tool). **In the terminal:** `reasonrd test .` ([the loop](../0-start/3-install-and-loop.md#in-the-terminal)).
+
 ```rr continue test
 # file: register.test.rr
 test "A registration reports every problem"
@@ -84,6 +86,8 @@ error E0201: unknown name "nameMissing"
 ```
 
 Every error a model may give is declared with `error`, so the list of refusals is part of the model, and the screens and the API can show them.
+
+**Ask the agent:** "check the model and fix it"; for a code it does not know, it reads the explanation (the [`check`](../../04-tools/mcp-tools.md#the-tools), [`explain_code`](../../04-tools/mcp-tools.md#the-tools) tools). **In the terminal:** `reasonr check .`, `reasonr diag explain E0201`.
 
 ## Try it
 

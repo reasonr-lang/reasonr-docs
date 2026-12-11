@@ -21,7 +21,7 @@
 | Enumeration | `enum` | A finite set of variants | — |
 | External system | `external` | A request to someone else's system | Port |
 | Role | `role` | The right to call public methods | — |
-| Personal data | `personal` | Data of a subject that can be crypto-shredded | — |
+| Sensitive data | `@sensitive` | Data of a subject that can be crypto-shredded: personal data, tokens, secrets | — |
 | Rule | `rule` | A pure function an extension may override | Strategy |
 | Extension | `extend`, `on`, `rule` | Customization for a customer: own fields and behavior | — |
 | App | `app` | A frontend: who signs in, the menu, screens | — |

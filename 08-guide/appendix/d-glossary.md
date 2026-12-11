@@ -28,7 +28,7 @@
 | **Model** | A program in ReasonR: the business logic of a system | [0.2](../0-start/2-what-reasonr-is.md) |
 | **Module** | A ready piece of a model from another repository | [7.6](../7-growing/6-reuse.md) |
 | **Notification** | A message to people now; not stored | [6.1](../6-outside/1-notifications.md) |
-| **Personal data** | A person's data, encrypted with their own key and forgettable | [4.4](../4-people/4-personal-data.md) |
+| **Sensitive data** | A person's data, encrypted with their own key and forgettable | [4.4](../4-people/4-sensitive-data.md) |
 | **Place** | A spot on a screen bound to a command or query; UI tests go through places | [5.5](../5-interface/5-testing-screens.md) |
 | **prepare** | The part of a command that reads, before it acts | [2.4](../2-many-things/4-prepare.md) |
 | **Primitive** | A ready block of a screen: a table, a form, a map | [5.2](../5-interface/2-screens.md), [5.4](../5-interface/4-ordering-a-primitive.md) |

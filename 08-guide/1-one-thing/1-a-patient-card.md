@@ -47,7 +47,9 @@ Why: in ordinary programs the most common failure is using something that is not
 
 ## Check it
 
-`reasonr check .` prints nothing: the card is a valid model. There is nothing to test yet, since nothing can change a card; that comes in [lesson 1.3](3-commands-and-events.md).
+**Ask the agent:** "check the model" (the [`check`](../../04-tools/mcp-tools.md#the-tools) tool). **In the terminal:** `reasonr check .` ([the loop](../0-start/3-install-and-loop.md#in-the-terminal)).
+
+The check finds nothing: the card is a valid model. There is nothing to test yet, since nothing can change a card; that comes in [lesson 1.3](3-commands-and-events.md).
 
 ## When it goes wrong
 
@@ -72,6 +74,8 @@ error E0219: 'phone' may be none: check is not none first or use ?.
 ```
 
 The fix is to say what happens when the phone is missing, `if phone != none && phone.length > 5`, or to give a fallback, `(phone ?? "").length`. Lesson [1.4](4-the-snapshot.md) has more on `?`.
+
+**Ask the agent:** "check the model and fix it"; for a code it does not know, it reads the explanation (the [`check`](../../04-tools/mcp-tools.md#the-tools), [`explain_code`](../../04-tools/mcp-tools.md#the-tools) tools). **In the terminal:** `reasonr check .`, `reasonr diag explain E0219`.
 
 ## Try it
 

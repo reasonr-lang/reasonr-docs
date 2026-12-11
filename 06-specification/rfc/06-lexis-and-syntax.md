@@ -5,7 +5,7 @@
 - Blocks are set by indentation. A new block opens with an indent of **exactly 2 spaces** more than its parent; it may close at any of the open levels. Tabs are forbidden.
 - **Declarations have no colons.** A declaration starts with a keyword (`entity`, `command`, `event`, `query`…) or a field name, and the body follows below, indented.
 - **A colon is used only to pass arguments:** `driverAssigned(driverId: driverId)`. The only exception is a map literal `["a": 1]`.
-- A field or parameter is declared as `name Type`, with its marks as annotations in front of it: `driver Driver.Id?`, `(@personal phoneNumber string)` (§6.5).
+- A field or parameter is declared as `name Type`, with its marks as annotations in front of it: `driver Driver.Id?`, `(@sensitive phoneNumber string)` (§6.5).
 - One statement per line. A long expression may wrap inside parentheses.
 - `#` starts a comment to the end of the line. `##` is a doc comment for the next declaration; it goes to the documentation, `explain` and LSP hints. Interface texts — §22.11.
 
@@ -66,11 +66,12 @@ A mark of a declaration is an **annotation**: `@name` or `@name(arguments)`. It 
 
 | Annotation | On | Meaning |
 |---|---|---|
-| `@personal`, `@personal(subject)` | fields, parameters | Personal data (§20) |
+| `@sensitive`, `@sensitive(subject)` | fields, parameters | Sensitive data: personal data, tokens, secrets (§20) |
 | `@was(oldName)` | fields, parameters, enum values, commands, queries | The old name for clients of earlier API versions (§31.3.1) |
 | `@unique(error)` | indexes | A unique index and the error on a violation (§10.2) |
 | `@create` | commands | A create command (§10.3) |
 | `@title("…")` | apps, screens, commands, events, errors, notifications | The title (§22); of a command, an event, an error or a notification — its text for people with its parameters in braces (§14) |
+| `@mcp("…")`, `@mcp(hidden)` | public commands and queries, their parameters | The description for an agent, or a method kept from agents (§31.3.2) |
 | `@language(code)`, `@platforms(…)`, `@auto` | apps | The base language, the platforms, the automatic UI (§22.2) |
 | `@feature(name, …)` | tests | Feature flags turned on in the test (§23.4) |
 
@@ -79,13 +80,13 @@ An annotation the declaration does not allow is error E0023. Modules and the eng
 ```rr fragment
 actor Customer
   id uuid
-  @personal phone string?
+  @sensitive phone string?
 
   @unique(phoneTaken)
   index byPhone(phone)
 
   @create
-  command(admin) Register(@personal phoneNumber string)
+  command(admin) Register(@sensitive phoneNumber string)
     registered(phoneNumber: phoneNumber)
 ```
 

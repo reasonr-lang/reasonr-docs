@@ -10,7 +10,7 @@ Mistakes a product engineer or an agent **cannot** make at the model level:
 | `NullPointerException`, accessing an object that does not exist | No `null`; `[x]?.cmd()` is safe; the compiler checks optional values |
 | A mixed-up argument or identifier | Arguments are named only, id types are nominal |
 | Duplicates (two accounts for one phone) | Uniqueness is declared in the model and enforced by the engine |
-| Personal data in the clear or in logs | `personal` + leak control at compile time + encryption in the engine |
+| Sensitive data in the clear or in logs | `@sensitive` + leak control at compile time + encryption in the engine |
 | Being unable to "forget" a user | `forget` is crypto-shredding everywhere, events and backups included |
 | A full table scan | W1240 when no declared index covers a search |
 | Dumping a million rows | Only by pages or `limit` ≤ 100 |

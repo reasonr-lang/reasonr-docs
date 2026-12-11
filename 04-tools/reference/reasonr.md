@@ -15,7 +15,7 @@ Usage:
   reasonr explain [--extension name] Type[.method] [path]
   reasonr graph [--extension name] [--entity Type | --app App | --contexts] [--format mermaid|dot] [path]
   reasonr states [Type] [path]   the state machines as Mermaid diagrams
-  reasonr pii [--extension name] [--format text|json] [path]
+  reasonr sensitive [--extension name] [--format text|json] [path]
   reasonr extract Context [path]
   reasonr api publish|unpublish Method... [path]
   reasonr api release [--date YYYY-MM-DD] [path]
@@ -28,6 +28,7 @@ Usage:
   reasonr feature remove [--off] flag [path]
   reasonr diag explain CODE...
   reasonr diag list
+  reasonr docs [--all] [topic ...]
   reasonr mod download | verify
   reasonr lsp
 
@@ -63,9 +64,9 @@ if the IR functions and types reachable from it include changed ones; it is an e
 if the change introduces a feature flag and changes an old test.
 extract analyzes extracting a bounded context into a separate process: ACL reactions across
 its border become separate units of work, and errors of their commands no longer
-cancel the source command. pii prints the personal data map:
-fields and parameters by subject, where the values go, where the subject
-is forgotten.
+cancel the source command. sensitive prints the sensitive data map (@sensitive:
+personal data, tokens, secrets): fields and parameters by subject, where the
+values go, where the subject is forgotten.
 
 feature list lists the source feature flags: the date introduced, the age,
 the description, the place, how many places read the flag and which tests turn it on.
@@ -76,6 +77,10 @@ the feature lines of tests.
 
 diag explain explains a diagnostic code with an example error and a fix,
 diag list lists all codes.
+
+docs prints the documentation for agents of this version: without a topic,
+the index (the llms.txt form); a topic (loop, rules, recipes, process,
+cheatsheet) prints its page; --all prints every page.
 
 lsp starts the Language Server Protocol server for editors (stdin and
 stdout): diagnostics, formatting, hover, go to definition,

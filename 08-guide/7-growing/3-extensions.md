@@ -52,7 +52,9 @@ Why: a chain with a copy of the model per clinic soon has ten models, and a fix 
 
 ## Check it
 
-`reasonrd test .` runs every model: the base, then each extension with its own tests.
+**Ask the agent:** "run the tests of every model" (the [`test`](../../04-tools/mcp-tools.md#the-tools) tool). **In the terminal:** `reasonrd test .` ([the loop](../0-start/3-install-and-loop.md#in-the-terminal)).
+
+The tests run on every model: the base, then each extension with its own tests.
 
 ```text
 ok  	src	tests: 30
@@ -68,6 +70,8 @@ An extension that replaces something that is not a rule:
 ```text
 error E1003: "Book" is already declared in the base model: an extension can only add new members
 ```
+
+**Ask the agent:** "check the model and fix it" (the [`check`](../../04-tools/mcp-tools.md#the-tools) tool). **In the terminal:** `reasonr check .`.
 
 ## Try it
 

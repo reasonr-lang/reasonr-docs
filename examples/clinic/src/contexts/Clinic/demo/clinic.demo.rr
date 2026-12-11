@@ -11,4 +11,7 @@ demo "A clinic week"
     let p = new Patient.Id
     [p].Register(fullName: faker.name(), phoneNumber: "+4477009{1000 + i}").as(p)
     let a = new Appointment.Id
-    [a].Book(withDoctor: faker.pick([brown, white, grey]), visitAt: today.addDays(1 + i % 5).at(time"09:00", london) + 30m * i).as(p)
+    [a].Book(
+      withDoctor: faker.pick([brown, white, grey]),
+      visitAt: today.addDays(1 + i % 5).at(time"09:00", london) + 30m * i,
+    ).as(p)

@@ -12,7 +12,7 @@
 | "Select all" | Pages, or `limit` up to 100 | Nobody can pull a million rows by accident ([2.6](../2-many-things/6-search-and-lists.md)) |
 | "Or" in a search, comparing two fields | `.filter` with a list; a projection | A search must be able to use an index ([2.6](../2-many-things/6-search-and-lists.md)) |
 | Bulk updates | `fanout`, a record at a time | One failure does not stop the rest ([3.6](../3-time/6-fanout.md)) |
-| Deleting a record | A status; `forget` for personal data | A record is its history ([1.6](../1-one-thing/6-creating.md)) |
+| Deleting a record | A status; `forget` for sensitive data | A record is its history ([1.6](../1-one-thing/6-creating.md)) |
 | Background jobs | Timers on records | Saved with the record, run once ([3.1](../3-time/1-timers.md)) |
 | Inheritance | Traits | A record with a trait is just a record with more members ([7.6](../7-growing/6-reuse.md)) |
 | Styles, sizes, loops in screens | Primitives and their settings; a new primitive | The look belongs to the UI developers, in one place ([5.2](../5-interface/2-screens.md)) |

@@ -14,7 +14,7 @@ bus:
 
 ## The event store
 
-`events:` names a store that keeps every event of every unit of work, written from the outbox after commit. It is what [history queries](../02-language/history-time-files.md#history) read, what the bus publishes and what analytics may query. Personal arguments in it are encrypted with their subjects' keys, so [forgetting](personal-data.md) reaches it. Without `events:`, events are not kept beyond the entities' state (history then reads the memory store's).
+`events:` names a store that keeps every event of every unit of work, written from the outbox after commit. It is what [history queries](../02-language/history-time-files.md#history) read, what the bus publishes and what analytics may query. Personal arguments in it are encrypted with their subjects' keys, so [forgetting](sensitive-data.md) reaches it. Without `events:`, events are not kept beyond the entities' state (history then reads the memory store's).
 
 ## The bus
 

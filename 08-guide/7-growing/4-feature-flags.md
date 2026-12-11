@@ -15,20 +15,20 @@ role receptionist
 feature smsReminders(since: date"2026-12-10")
 
 external Sms
-  request send(@personal phone string, text string)
+  request send(@sensitive phone string, text string)
 
 actor Patient
   id uuid
-  @personal phone string?
+  @sensitive phone string?
 
-  command(receptionist) Register(@personal phoneNumber string)
+  command(receptionist) Register(@sensitive phoneNumber string)
     registered(phoneNumber: phoneNumber)
 
   command(receptionist) Remind()
     if smsReminders && phone != none
       Sms.send(phone: phone, text: "See you tomorrow")
 
-  event registered(@personal phoneNumber string?)
+  event registered(@sensitive phoneNumber string?)
     phone = phoneNumber
 ```
 
@@ -58,6 +58,8 @@ Why: unfinished work merged every day, released off, switched on gradually and s
 
 ## Check it
 
+**Ask the agent:** "add this test and run the tests" (the [`test`](../../04-tools/mcp-tools.md#the-tools) tool). **In the terminal:** `reasonrd test .` ([the loop](../0-start/3-install-and-loop.md#in-the-terminal)).
+
 ```rr continue test
 # file: reminders.test.rr
 test "Without SMS reminders, no text is sent"
@@ -85,6 +87,8 @@ A flag nobody tests:
 ```text
 warning W1501: no test enables flag Clinic.smsReminders: cover the code under the flag with a test that starts with feature smsReminders
 ```
+
+**Ask the agent:** "check the model and fix it" (the [`check`](../../04-tools/mcp-tools.md#the-tools) tool). **In the terminal:** `reasonr check .`.
 
 ## Try it
 

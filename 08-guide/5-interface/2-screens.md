@@ -94,7 +94,9 @@ The catalog of ready primitives (tables, lists, cards, forms, buttons, inputs, m
 
 ## Check it
 
-`reasonrd dev .`, sign in as a receptionist, open a visit, cancel it. And through the tests: [lesson 5.5](5-testing-screens.md).
+**Ask the agent:** "start the model so I can look" (the [`dev_start`](../../04-tools/mcp-tools.md#the-tools) tool). **In the terminal:** `reasonrd dev .` ([the loop](../0-start/3-install-and-loop.md#in-the-terminal)).
+
+Sign in as a receptionist, open a visit, cancel it. And through the tests: [lesson 5.5](5-testing-screens.md).
 
 ## When it goes wrong
 
@@ -124,6 +126,8 @@ app(receptionist) Reception
 ```text
 error E0708: Card has no inputs: "appointmentId" cannot be taken from anywhere — pass the value in the binding
 ```
+
+**Ask the agent:** "check the model and fix it"; for a code it does not know, it reads the explanation (the [`check`](../../04-tools/mcp-tools.md#the-tools), [`explain_code`](../../04-tools/mcp-tools.md#the-tools) tools). **In the terminal:** `reasonr check .`, `reasonr diag explain E0708`.
 
 ## Try it
 

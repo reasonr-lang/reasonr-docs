@@ -16,6 +16,7 @@ aggregate Invoice
   command issue(sum decimal)
     issued(sum: sum)
 
+  @mcp("Marks an invoice paid, once the patient paid it at the desk or by transfer.")
   command(admin) MarkPaid()
     if paid
       alreadyPaid()
@@ -30,6 +31,7 @@ aggregate Invoice
 
   error alreadyPaid
 
+  @mcp("The invoices not paid yet, oldest first, a page at a time.")
   query(admin) Unpaid(pageReq PageRequest) page<InvoiceRow>
     return [Invoice]
       .where(paid == false)

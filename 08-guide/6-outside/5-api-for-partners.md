@@ -48,7 +48,9 @@ Why: the model must be free to change every day, and partners must not notice. T
 
 ## Check it
 
-`reasonr check .` compares the model with every released version and names each incompatible change. `reasonrd openapi .` prints the API's description for the partner's developers.
+**Ask the agent:** "check the model against the released API" (the [`check`](../../04-tools/mcp-tools.md#the-tools) tool). **In the terminal:** `reasonr check .` ([the loop](../0-start/3-install-and-loop.md#in-the-terminal)).
+
+The check compares the model with every released version and names each incompatible change. `reasonrd openapi .` prints the API's description for the partner's developers.
 
 ## When it goes wrong
 
@@ -57,6 +59,8 @@ A parameter renamed without `@was`, after a release:
 ```text
 error E1104: API version 2027-01-15: no longer present: parameter reason (command Clinic.Appointment.Cancel), so clients of this version will get an error; mark a renamed item with its old name (was), remove items via reasonr api deprecate
 ```
+
+**Ask the agent:** "check the model and fix it" (the [`check`](../../04-tools/mcp-tools.md#the-tools) tool). **In the terminal:** `reasonr check .`.
 
 ## Try it
 

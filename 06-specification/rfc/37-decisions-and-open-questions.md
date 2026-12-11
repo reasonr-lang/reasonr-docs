@@ -26,7 +26,7 @@
 | API versioning | Versions by date in the API contract next to the sources, translated by `@was` (§31.3.1) |
 | Extending the standard library | Only through a PR to the language code |
 | Storage, GC, journals, retention, keys | Decided entirely by the engine |
-| Personal data | `personal` + `forget`, leak control at compile time |
+| Sensitive data | `@sensitive` + `forget`, leak control at compile time |
 | Multitenancy | Isolation in the engine; customization through `extend`, `on`, `rule` |
 | Implicit creation | The norm: `[x].cmd()` on an entity that does not exist creates it; existence is checked in commands (`if [id]`), and `?.` is used when the entity must already exist |
 | Errors | Any error cancels the whole unit of work; entities react to each other with commands, not errors |

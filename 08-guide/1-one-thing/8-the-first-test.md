@@ -91,9 +91,7 @@ Tests live in files that end with `.test.rr`, next to the model.
 
 ## Check it
 
-```sh
-reasonrd test .
-```
+**Ask the agent:** "run the tests" (the [`test`](../../04-tools/mcp-tools.md#the-tools) tool). **In the terminal:** `reasonrd test .` ([the loop](../0-start/3-install-and-loop.md#in-the-terminal)). The terminal prints:
 
 ```text
 ok  	.	tests: 3
@@ -118,6 +116,8 @@ A test that calls what users cannot:
 ```text
 error E0802: when allows a public command, a public query or time offset
 ```
+
+**Ask the agent:** "check the model and fix it" (the [`check`](../../04-tools/mcp-tools.md#the-tools) tool). **In the terminal:** `reasonr check .`.
 
 ## Try it
 

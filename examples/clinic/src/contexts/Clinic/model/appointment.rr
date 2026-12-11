@@ -59,6 +59,7 @@ aggregate Appointment
   ## A patient books a visit
   @create
   @title("Book a visit to {withDoctor} at {visitAt}")
+  @mcp("Books a visit for the signed-in patient with a doctor at a time. Ask which doctor (Doctor.Find or Doctor.List) and when, if the patient did not say; the doctor must be at work then.")
   command(Patient) Book(withDoctor Doctor.Id, visitAt timestamp)
     prepare
       let d DoctorInfo = Doctor.info(doctorId: withDoctor)
@@ -69,6 +70,7 @@ aggregate Appointment
   ## The reception books a visit for a patient
   @create
   @title("Book a visit for {forPatient} to {withDoctor} at {visitAt}")
+  @mcp("The reception books a visit for a patient with a doctor at a time. Find the patient with Patient.Find and the doctor with Doctor.Find first.")
   command(receptionist) BookFor(forPatient Patient.Id, withDoctor Doctor.Id, visitAt timestamp)
     prepare
       let d DoctorInfo = Doctor.info(doctorId: withDoctor)
@@ -120,11 +122,13 @@ aggregate Appointment
 
   @when(awaitingPayment, booked)
   @title("Cancel the visit: {reason}")
+  @mcp("Cancels a booked visit, freeing its time for others. Ask for the reason; a visit that took place cannot be cancelled.")
   command(patient, receptionist) Cancel(reason string)
     cancelled(reason: reason)
 
   @when(booked)
   @title("See the patient")
+  @mcp("The doctor marks that the visit took place; the clinic then invoices it.")
   command(doctor) Visit()
     visited(fee: price)
     [ClinicDay.Id(string(day))].count()
@@ -209,6 +213,7 @@ aggregate Appointment
     return 0
 
   ## The reception's day, by time
+  @mcp("The visits of a day, by time; without a day, today's. A doctor sees only their own.")
   query(receptionist, Doctor) Day(onDay date?, pageReq PageRequest) page<AppointmentRow>
     return [Appointment]
       .where(day == (onDay ?? today))
@@ -222,6 +227,7 @@ aggregate Appointment
         status: status,
       ))
 
+  @mcp("The signed-in patient's visits, nearest first, a page at a time.")
   query(Patient) Mine(pageReq PageRequest) page<AppointmentRow>
     return [Appointment]
       .where(patient == me)
@@ -235,6 +241,7 @@ aggregate Appointment
         status: status,
       ))
 
+  @mcp("One visit: the doctor, the patient, the time, the status and the price.")
   query(receptionist, Patient, Doctor) Card(appointmentId Appointment.Id) AppointmentCard
     let a = [appointmentId]
     if a == none
@@ -248,6 +255,7 @@ aggregate Appointment
       status: a.status,
     )
 
+  @mcp("What happened to a visit, newest first: booked, moved, cancelled, with who and when.")
   query(receptionist) History(appointmentId Appointment.Id, pageReq PageRequest) page<HistoryRow>
     return history(appointmentId, pageReq)
 

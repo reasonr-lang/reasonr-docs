@@ -67,6 +67,8 @@ An ACL may also translate the other's **actors** (`actor Payer = Clinic.Patient`
 
 ## Check it
 
+**Ask the agent:** "add this test and run the tests" (the [`test`](../../04-tools/mcp-tools.md#the-tools) tool). **In the terminal:** `reasonrd test .` ([the loop](../0-start/3-install-and-loop.md#in-the-terminal)).
+
 The clinic's test of a visit checks the invoice too, across the two contexts:
 
 ```rr skip
@@ -86,6 +88,8 @@ Billing using the clinic's type outside the ACL:
 ```text
 error E1407: Clinic.Appointment belongs to context Clinic: another context sees its model only in its own ACL (acl Clinic): entities with their public commands and events, values and enums
 ```
+
+**Ask the agent:** "check the model and fix it" (the [`check`](../../04-tools/mcp-tools.md#the-tools) tool). **In the terminal:** `reasonr check .`.
 
 ## Try it
 

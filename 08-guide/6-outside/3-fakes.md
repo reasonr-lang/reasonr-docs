@@ -79,6 +79,8 @@ Why: tests that need a payment service, a matching robot or an insurer run in mi
 
 ## Check it
 
+**Ask the agent:** "add this test and run the tests" (the [`test`](../../04-tools/mcp-tools.md#the-tools) tool). **In the terminal:** `reasonrd test .` ([the loop](../0-start/3-install-and-loop.md#in-the-terminal)).
+
 ```rr continue test
 # file: deposit.test.rr
 test "A small deposit is paid"
@@ -122,6 +124,8 @@ fake Payments
 
   event nothing()
 ```
+
+**Ask the agent:** "check the model and fix it"; for a code it does not know, it reads the explanation (the [`check`](../../04-tools/mcp-tools.md#the-tools), [`explain_code`](../../04-tools/mcp-tools.md#the-tools) tools). **In the terminal:** `reasonr check .`, `reasonr diag explain E1207`.
 
 ## Try it
 

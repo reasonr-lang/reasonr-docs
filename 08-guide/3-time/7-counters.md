@@ -46,6 +46,8 @@ Why: the busiest records of a system are usually counters (visits today, seats l
 
 ## Check it
 
+**Ask the agent:** "add this test and run the tests" (the [`test`](../../04-tools/mcp-tools.md#the-tools) tool). **In the terminal:** `reasonrd test .` ([the loop](../0-start/3-install-and-loop.md#in-the-terminal)).
+
 ```rr continue test
 # file: count.test.rr
 test "Two visits counted"
@@ -61,6 +63,8 @@ test "Two visits counted"
 ## When it goes wrong
 
 Nothing fails: a counter that checks, `if visits < 100`, is simply an ordinary command. `reasonr build --dump-schema` shows which commands the engine runs as counters (`blind`).
+
+**Ask the agent:** "check the model and fix it" (the [`check`](../../04-tools/mcp-tools.md#the-tools) tool). **In the terminal:** `reasonr check .`.
 
 ## Try it
 

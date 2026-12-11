@@ -18,7 +18,7 @@
 
 ## Demos through public commands
 
-**Chosen:** a demo fills a tenant through public commands only, with its own time offset per request. **Because** demo data as consistent as production's: events, projections, uniqueness, personal data, timers. (RFC [§27.5](../06-specification/rfc/27-acceptance-tests.md#275-demo-scenarios).)
+**Chosen:** a demo fills a tenant through public commands only, with its own time offset per request. **Because** demo data as consistent as production's: events, projections, uniqueness, sensitive data, timers. (RFC [§27.5](../06-specification/rfc/27-acceptance-tests.md#275-demo-scenarios).)
 
 ## Load tests as tests
 

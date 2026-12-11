@@ -79,7 +79,9 @@ Why: an app works from the first day, before anyone writes a text, and a forgott
 
 ## Check it
 
-`reasonr check .` warns about each missing Russian text (W1303). In `reasonrd dev .`, the browser's language chooses the texts.
+**Ask the agent:** "check the model, then start it so I can look" (the [`check`](../../04-tools/mcp-tools.md#the-tools), [`dev_start`](../../04-tools/mcp-tools.md#the-tools) tools). **In the terminal:** `reasonr check .`, `reasonrd dev .` ([the loop](../0-start/3-install-and-loop.md#in-the-terminal)).
+
+The check warns about each missing Russian text (W1303). In the running model, the browser's language chooses the texts.
 
 ## When it goes wrong
 
@@ -94,6 +96,8 @@ texts en
 ```
 
 Keys are checked: a typo is an error, not a text that never shows.
+
+**Ask the agent:** "check the model and fix it"; for a code it does not know, it reads the explanation (the [`check`](../../04-tools/mcp-tools.md#the-tools), [`explain_code`](../../04-tools/mcp-tools.md#the-tools) tools). **In the terminal:** `reasonr check .`, `reasonr diag explain E0713`.
 
 ## Try it
 

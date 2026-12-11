@@ -4,7 +4,7 @@ An AI agent writes most of a model; you decide what it should do and whether it 
 
 ## 1. Give it the skills
 
-The agent learns ReasonR from the skills in [reasonr-skills](https://github.com/tycheg/reasonr-skills) and from the compiler's own help (`reasonr docs`, `reasonr diag explain`). Copy the skills into your project once (for Claude Code: `.claude/skills/`). See [agents](../../04-tools/agents.md).
+The agent learns ReasonR from the skills in [reasonr-skills](https://github.com/tycheg/reasonr-skills) and from the compiler's own help (`reasonr docs`, `reasonr diag explain`). Copy the skills into your project once (for Claude Code: `.claude/skills/`), and connect the tools ([lesson 0.3](3-install-and-loop.md#connect-the-agent)), so the agent checks, tests and runs the model itself. See [agents](../../04-tools/agents.md).
 
 ## 2. State the requirement
 
@@ -33,7 +33,7 @@ Check that the tests say what you meant, including the refusals: who may not can
 
 ## 4. Let it change the model
 
-The agent writes the model and goes around [the loop](3-install-and-loop.md) until `reasonr check` is clean and every test passes. You do not need to watch.
+The agent writes the model and goes around [the loop](3-install-and-loop.md) until the check is clean and every test passes. You do not need to watch.
 
 ## 5. Review
 
@@ -42,11 +42,11 @@ Read what changed, in this order:
 1. **The tests** you approved still pass, and none was changed to make them pass.
 2. **The new commands, events and errors**: does each name say what it does? `reasonr explain` helps.
 3. **The limits**: who may call each new command (the parentheses after `command`).
-4. **The screens**: open `reasonrd dev .` and do the task by hand.
+4. **The screens**: ask the agent to start the model (`dev_start`, or `reasonrd dev .`), open the app's address and do the task by hand.
 
 ## 6. Accept
 
-Run the tests through the screens (`reasonrd test --driver web`), or click them through yourself with the [manual driver](../8-quality/6-acceptance.md). The feature is done when the tests pass and you have seen it work.
+Ask for the tests through the screens (`test` with the web driver, or `reasonrd test --driver web`), or click them through yourself with a manual run (`manual_test`, [lesson 8.6](../8-quality/6-acceptance.md)). The feature is done when the tests pass and you have seen it work.
 
 When something is wrong, say what you expected and what you saw, as you would to a developer: the agent turns it into a failing test first, then fixes it.
 

@@ -9,4 +9,4 @@ external(insurer) Insurer
 
 ## Text messages
 external Sms
-  request send(@personal phone string, text string)
+  request send(@sensitive phone string, text string)

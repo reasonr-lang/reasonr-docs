@@ -74,6 +74,8 @@ When the report needs only the appointment's own fields, no projection is needed
 
 ## Check it
 
+**Ask the agent:** "add this test and run the tests" (the [`test`](../../04-tools/mcp-tools.md#the-tools) tool). **In the terminal:** `reasonrd test .` ([the loop](../0-start/3-install-and-loop.md#in-the-terminal)).
+
 ```rr continue test
 # file: report.test.rr
 test "A visit appears in the day's report"
@@ -107,6 +109,8 @@ aggregate Appointment
 ```text
 error E0305: projection row 'VisitLog' is written whole: missing fields doctorName
 ```
+
+**Ask the agent:** "check the model and fix it"; for a code it does not know, it reads the explanation (the [`check`](../../04-tools/mcp-tools.md#the-tools), [`explain_code`](../../04-tools/mcp-tools.md#the-tools) tools). **In the terminal:** `reasonr check .`, `reasonr diag explain E0305`.
 
 ## Try it
 

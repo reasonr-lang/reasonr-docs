@@ -19,6 +19,7 @@ actor Doctor
   @text
   index byName(name)
 
+  @mcp("Hires a doctor with their full name, specialty and the time zone they work in.")
   command(admin) Hire(fullName string, field Specialty, workZone zone)
     if [id]
       alreadyHired()
@@ -26,6 +27,7 @@ actor Doctor
     hired(fullName: fullName, field: field, workZone: workZone)
 
   ## Cancels every appointment of the doctor's day
+  @mcp("The doctor is ill on a day: every visit of that day is cancelled and its patient told. Ask for confirmation first.")
   command(admin, self) ReportSick(day date)
     fanout(over: Appointment.ofDoctorDay(doctorId: id, onDay: day), run: cancelForIllness())
 
@@ -36,6 +38,7 @@ actor Doctor
 
   error alreadyHired
 
+  @mcp("The doctors, of a specialty if one is given, a page at a time.")
   query(receptionist, admin, Patient) List(field Specialty?, pageReq PageRequest) page<DoctorRow>
     return [Doctor]
       .filter(specialty: field)
@@ -43,6 +46,7 @@ actor Doctor
       .page(pageReq)
       .select(DoctorRow(doctorId: id, name: name, specialty: specialty))
 
+  @mcp("Doctors whose name contains the text; use it to turn a name the user says into a doctor.")
   query(receptionist, admin, Patient) Find(text string?) list<DoctorRow>
     return [Doctor]
       .where(byName.matches(text))

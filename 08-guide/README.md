@@ -58,7 +58,7 @@ The rest of the documentation is the reference: each lesson links the page of it
 - [4.1. Who may do what: roles and actors](4-people/1-roles-and-actors.md)
 - [4.2. Who sees what: scopes](4-people/2-scopes.md)
 - [4.3. Roles set by the administrator](4-people/3-configurable-roles.md)
-- [4.4. Personal data and "forget me"](4-people/4-personal-data.md)
+- [4.4. Sensitive data and "forget me"](4-people/4-sensitive-data.md)
 
 ## Part 5. The interface
 

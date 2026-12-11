@@ -22,7 +22,10 @@ demo "A clinic week"
     let p = new Patient.Id
     [p].Register(fullName: faker.name(), phoneNumber: "+4477009{1000 + i}").as(p)
     let a = new Appointment.Id
-    [a].Book(withDoctor: faker.pick([brown, white, grey]), visitAt: today.addDays(1 + i % 5).at(time"09:00", london) + 30m * i).as(p)
+    [a].Book(
+      withDoctor: faker.pick([brown, white, grey]),
+      visitAt: today.addDays(1 + i % 5).at(time"09:00", london) + 30m * i,
+    ).as(p)
 ```
 
 ## Read it
@@ -45,7 +48,9 @@ Why: data written directly skips the rules, and a demo then shows things the pro
 
 ## Check it
 
-`reasonrd test .` runs the demo in memory; a step that fails fails the run.
+**Ask the agent:** "start the model and load the demo" (the [`dev_start`](../../04-tools/mcp-tools.md#the-tools), [`demo_load`](../../04-tools/mcp-tools.md#the-tools) tools). **In the terminal:** `reasonrd dev .`, `reasonrd demo load "A clinic week" --tenant default --url http://localhost:8080 .` ([the loop](../0-start/3-install-and-loop.md#in-the-terminal)).
+
+The tests run the demo in memory too; a step that fails fails the run.
 
 ## Try it
 

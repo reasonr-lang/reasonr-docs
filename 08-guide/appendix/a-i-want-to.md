@@ -60,7 +60,7 @@ Every task of the guide, with its tool and where to read more: the lesson, then 
 | say who may do what | `role`, `actor`, the access parentheses | [4.1](../4-people/1-roles-and-actors.md) | [access](../../02-language/access.md) |
 | restrict which records a user sees | `scope` | [4.2](../4-people/2-scopes.md) | [access](../../02-language/access.md) |
 | let an administrator define roles | `@configurable`, `std.Role`, `std.HasRoles` | [4.3](../4-people/3-configurable-roles.md) | [access](../../02-language/access.md) |
-| protect and forget personal data | `@personal`, `forget` | [4.4](../4-people/4-personal-data.md) | [personal data](../../02-language/personal-data.md) |
+| protect and forget sensitive data | `@sensitive`, `forget` | [4.4](../4-people/4-sensitive-data.md) | [sensitive data](../../02-language/sensitive-data.md) |
 | tell a user something | `notification`, `to:` | [6.1](../6-outside/1-notifications.md) | [errors and notifications](../../02-language/errors-and-notifications.md) |
 
 ## Screens

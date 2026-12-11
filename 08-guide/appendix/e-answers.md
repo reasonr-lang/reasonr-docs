@@ -1088,7 +1088,7 @@ test "A role with the desk group cancels"
     Appointment.Card(appointmentId: a1).as(s1).matches(cancelled: true)
 ```
 
-## 4.4. Personal data and "forget me"
+## 4.4. Sensitive data and "forget me"
 
 ```rr test
 role receptionist
@@ -1098,15 +1098,15 @@ value PatientCard
 
 actor Patient
   id uuid
-  @personal birthDate date?
+  @sensitive birthDate date?
 
-  command(receptionist) Register(@personal born date)
+  command(receptionist) Register(@sensitive born date)
     registered(born: born)
 
   command(self, receptionist) Forget()
     forget(id)
 
-  event registered(@personal born date?)
+  event registered(@sensitive born date?)
     birthDate = born
 
   query(receptionist) Card(patientId Patient.Id) PatientCard
@@ -1278,11 +1278,11 @@ role receptionist
 role payments
 
 external Sms
-  request send(@personal phone string, text string)
+  request send(@sensitive phone string, text string)
 
 actor Patient
   id uuid
-  @personal phone string?
+  @sensitive phone string?
 
   command depositDeclined()
     if phone != none
@@ -1362,7 +1362,19 @@ A default: `withPrice bool = false`. An old partner does not send it and gets wh
 
 ## 6.6. AI agents of the users
 
-`Book` and `BookFor` say what they do, but not what a patient must know first: the doctor's identifier comes from `Doctor.Find` or `Doctor.List`, and the time must be within the clinic's hours, 9:00 to 18:00 in the doctor's city. A comment such as "Choose the doctor with Doctor.Find; the time is in the clinic's hours, 9:00 to 18:00 local" lets an agent get it right the first time. `Cancel` should say that a reason is required and that only booked visits can be cancelled.
+In `src/contexts/Clinic/model/doctor.rr`, the parameter gets its own description:
+
+```rr skip
+  @mcp("Hires a doctor with their full name, specialty and the time zone they work in.")
+  command(admin) Hire(fullName string, field Specialty, @mcp("A time zone such as Europe/London, not a city") workZone zone)
+```
+
+In `src/contexts/Billing/invoice.rr`, the command is kept from agents; people still call it from the app:
+
+```rr skip
+  @mcp(hidden)
+  command(admin) MarkPaid()
+```
 
 ## 7.1. Billing apart from the clinic
 

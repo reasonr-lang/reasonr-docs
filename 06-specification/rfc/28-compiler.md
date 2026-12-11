@@ -10,7 +10,7 @@ flowchart LR
     AST --> M[Merging extensions]
     M --> N[Name resolution]
     N --> T[Type checking<br/>+ flow narrowing]
-    T --> F[Checking effects,<br/>personal data<br/>and model rules]
+    T --> F[Checking effects,<br/>sensitive data<br/>and model rules]
     F --> IR[Typed IR]
     IR --> B[Bytecode + schema]
 ```
@@ -19,16 +19,16 @@ flowchart LR
 2. **Syntax analysis.** LL(1), recursive descent, error recovery: one pass reports all errors.
 3. **Merging extensions** with the base model.
 4. **Semantic analysis** ([§28.3](28-compiler.md#283-semantic-checks)).
-5. **Generation.** Typed IR, bytecode and the schema for the engine (types, fields, indexes, personal data, API, apps and screens).
+5. **Generation.** Typed IR, bytecode and the schema for the engine (types, fields, indexes, sensitive data, API, apps and screens).
 
 Diagnostics come with a position, an explanation and a hint; for AI agents and the LSP there is a machine-readable format `--format json`.
 
 ```
-taxi/contexts/Ordering/customer.rr:44:5: error E0902: personal data is written to an unprotected place
+taxi/contexts/Ordering/customer.rr:44:5: error E0902: sensitive data is written to an unprotected place
    44 |     orderStarted(orderId: orderId, contact: phone)
       |                                             ^^^^^
-   = "phone" is marked personal (subject Customer), parameter "contact" of event "orderStarted" is not
-   = hint: declare the parameter as "contact string? personal"
+   = "phone" is marked @sensitive (subject Customer), parameter "contact" of event "orderStarted" is not
+   = hint: declare the parameter as "@sensitive contact string?"
 ```
 
 ### 28.2. Grammar (EBNF, abridged)
@@ -58,7 +58,7 @@ extendDecl    = "extend" TypeName NL INDENT { member | onDecl } DEDENT
 
 idDecl        = "id" ( "uuid" | "sequence" | "string" | TypeName | TypeName "." "Id" ) NL ;
 member        = { annotation } ( fieldDecl | indexDecl | commandDecl | eventDecl | notificationDecl
-              | errorDecl | queryDecl | ruleDecl ) ;   (* @personal, @was, @unique, @create *)
+              | errorDecl | queryDecl | ruleDecl ) ;   (* @sensitive, @was, @unique, @create *)
 fieldDecl     = ident type [ "=" expr ] NL ;
 indexDecl     = "index" ident "(" indexKey { "," indexKey } ")" NL ;
 indexKey      = path | "desc" "(" path ")" ;
@@ -105,7 +105,7 @@ textsDecl     = "texts" ident NL INDENT { textKey string NL } DEDENT ;          
 textKey       = path [ ":" path [ "#" int ] ] ;
 
 params        = "(" [ param { "," param } ] ")" ;
-param         = { annotation } ident type [ "=" expr ] ;   (* @personal, @was *)
+param         = { annotation } ident type [ "=" expr ] ;   (* @sensitive, @was *)
 type          = ( prim | TypeName [ "." "Id" ] | coll ) [ "?" ] ;
 coll          = ( "list" | "set" | "page" ) "<" type ">" | "map" "<" type "," type ">" ;
 
@@ -153,7 +153,7 @@ expr          = (* precedence — see §8.1: || < && < comparisons, in, !in, == 
 | E06xx | Access: parentheses only on public methods; names resolve to `self`, a field, an actor or a role; `me` only with `(<Actor>)` access |
 | E07xx | Interface: primitive declarations; bindings are public methods and screens; the binding kind matches the primitive declaration; part names resolve by `binds`; arguments and the target are unambiguous, the types of same-named values match; an identifier input needs a `default`; screen parameters are filled; text keys and substitutions |
 | E08xx | Tests: only public commands and `clock(…)` in `given`; one action in `when` |
-| E09xx | Personal data: personal fields and event parameters are optional; personal data flows only to personal places with a subject of the same type; indexes on personal fields are equality only; a projection operation sets the subject field together with the personal field |
+| E09xx | Sensitive data: sensitive fields and event parameters are optional; sensitive data flows only to sensitive places with a subject of the same type; indexes on sensitive fields are equality only; a projection operation sets the subject field together with the sensitive field |
 | E15xx | Feature flags (§23.4): the date added, a flag is not read in events and pure functions, flags do not nest, the test's flags are declared |
 | E10xx | Extensions: additions only; the `rule` signature matches the base one; `on` refers to an existing event; `extend screen … in Part` goes to the only line of the part |
-| W1xxx | Warnings: unused declarations, unreachable code, `while` without an obvious exit, command calls in a loop over an unbounded collection, `float` for money, a notification without a recipient in a timer command, a non-personal command parameter that reaches a personal field, a feature flag without a test; W13xx — interface: a node no one admitted to the app can access, an unreachable screen, a text without a translation |
+| W1xxx | Warnings: unused declarations, unreachable code, `while` without an obvious exit, command calls in a loop over an unbounded collection, `float` for money, a notification without a recipient in a timer command, a non-sensitive command parameter that reaches a sensitive field, a feature flag without a test; W13xx — interface: a node no one admitted to the app can access, an unreachable screen, a text without a translation |

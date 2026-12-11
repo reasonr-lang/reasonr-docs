@@ -55,6 +55,8 @@ Why: coverage is useful only if its list can be brought to zero. Marking the unr
 
 ## Check it
 
+**Ask the agent:** "run the tests on memory and the API, with the coverage of transitions and the model" (the [`test`](../../04-tools/mcp-tools.md#the-tools) tool). **In the terminal:** `reasonrd test --driver memory,api --coverage transitions,model .` ([the loop](../0-start/3-install-and-loop.md#in-the-terminal)).
+
 On the clinic: `make examples` in the documentation's repository, or the command above in [`examples/clinic`](../../examples/clinic).
 
 ## Try it

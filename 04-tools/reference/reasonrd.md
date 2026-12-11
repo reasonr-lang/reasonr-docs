@@ -145,10 +145,10 @@ Usage of reasonrd topics:
     	the topics of test mode (models with fakes)
 ```
 
-## pii rotate
+## sensitive rotate
 
 ```text
-Usage of reasonrd pii rotate:
+Usage of reasonrd sensitive rotate:
   -config string
     	the engine configuration engine.yaml (by default everything is in memory, HTTP on :8080)
   -from string
@@ -157,10 +157,10 @@ Usage of reasonrd pii rotate:
     	the model module directory
 ```
 
-## pii replay
+## sensitive replay
 
 ```text
-Usage of reasonrd pii replay:
+Usage of reasonrd sensitive replay:
   -config string
     	the engine configuration engine.yaml (by default everything is in memory, HTTP on :8080)
   -model string
@@ -191,8 +191,12 @@ Usage of reasonrd mcp:
     	the caller: actor=<Actor>:<id> or role=<role> (tenant=<tenant>)
   -config string
     	the engine configuration; by default everything is in memory
+  -dev
+    	the tools of the model's authors instead of the model: check, format, test, run (stdio)
   -stdio
     	the stdio transport: JSON-RPC line by line on stdin and stdout
+  -ui string
+    	--dev: an own web runtime build for the dev server and manual tests
 ```
 
 ## demo

@@ -4,7 +4,7 @@ A **store** keeps what the engine must not lose. `stores:` names them, each with
 
 | What | Key | Default |
 |---|---|---|
-| Entities, synchronous projections, timers, the outbox, requests waiting to be sent, uniqueness, idempotent answers, personal data keys | `state` | `main` |
+| Entities, synchronous projections, timers, the outbox, requests waiting to be sent, uniqueness, idempotent answers, sensitive data keys | `state` | `main` |
 | Asynchronous projections | `projections` | `default: main` |
 | The event store | `events` | none: events are not kept |
 | The feature flags | `features` | `state` |
@@ -39,7 +39,7 @@ create index i_e_order__by_customer on e_order (tenant, k_customer, k_placed_at 
 ```
 
 - **The state is a document** in canonical JSON; only index keys are typed columns. So a new field, a rename with `@was`, `int` widened to `bigint` and an extension's fields need no change of the table.
-- **Personal fields** are `null` in `state`; their ciphertexts are in `sealed`, the row's subjects in `subjects`, and an index on a personal field is a column of blind keys.
+- **Sensitive fields** are `null` in `state`; their ciphertexts are in `sealed`, the row's subjects in `subjects`, and an index on a sensitive field is a column of blind keys.
 - **Projections** are tables like entities', without a version. **Timers**, **the outbox**, **idempotent answers**, **the keys** and **the schema's versions** are system tables (`rt_…`).
 - An entity that does not exist is not stored.
 

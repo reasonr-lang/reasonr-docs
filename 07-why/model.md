@@ -12,7 +12,7 @@ The decisions behind aggregates, commands, events, queries and the rest of the m
 
 ## Existence by events, no delete
 
-**Chosen:** an entity exists once an event happened to it; calling a command on a new identifier creates it; there is no deletion of aggregates (a flag, or `forget` for personal data). **Instead of** explicit create and delete. **Because** creation is just the first command with its rules, and history is never lost. (RFC [§10.3](../06-specification/rfc/10-aggregates-and-entities.md#103-existence-and-entity-access), §37.1.)
+**Chosen:** an entity exists once an event happened to it; calling a command on a new identifier creates it; there is no deletion of aggregates (a flag, or `forget` for sensitive data). **Instead of** explicit create and delete. **Because** creation is just the first command with its rules, and history is never lost. (RFC [§10.3](../06-specification/rfc/10-aggregates-and-entities.md#103-existence-and-entity-access), §37.1.)
 
 ## Commands return nothing
 

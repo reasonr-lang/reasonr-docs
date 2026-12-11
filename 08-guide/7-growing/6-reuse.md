@@ -58,6 +58,8 @@ Why: "the same thing in several places" is the commonest source of drift. A trai
 
 ## Check it
 
+**Ask the agent:** "add this test and run the tests" (the [`test`](../../04-tools/mcp-tools.md#the-tools) tool). **In the terminal:** `reasonrd test .` ([the loop](../0-start/3-install-and-loop.md#in-the-terminal)).
+
 ```rr continue test
 # file: archive.test.rr
 test "A room is archived once"

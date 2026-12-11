@@ -7,7 +7,7 @@ Every decision behind the language and the engine, with what it beat and why, by
 3. [Structure](structure.md): bounded contexts, ACLs, modules, extensions, tenants, feature flags, the API contract.
 4. [The engine](engine.md): the interpreter's interface, the stores and the outbox, idempotency, timers, roles, plugins, engine kinds, repositories, migrations, scale.
 5. [Integrations, the bus and MCP](integrations.md).
-6. [Personal data](personal-data.md).
+6. [Sensitive data](sensitive-data.md).
 7. [The interface](interface.md).
 8. [Tests](tests.md).
 9. [Identity and sign-in](identity.md).
@@ -18,10 +18,10 @@ Every decision behind the language and the engine, with what it beat and why, by
 
 | Plan | Repository | Where its decisions are |
 |---|---|---|
-| 0001 The compiler | compiler | [language](language.md), [personal data](personal-data.md#taint-checking-in-the-compiler) |
+| 0001 The compiler | compiler | [language](language.md), [sensitive data](sensitive-data.md#taint-checking-in-the-compiler) |
 | 0002 The interpreter | compiler | [language](language.md#decimal-for-money), [model](model.md#access-in-the-model), [engine](engine.md#the-arena-shared-by-the-interpreter-and-the-engine), [tests](tests.md#errors-checked-exactly) |
 | 0003 The engine | engine | [engine](engine.md), [structure](structure.md#isolation-in-the-engine), [model](model.md#notifications-are-not-storage) |
-| 0004 Personal data | engine | [personal data](personal-data.md) |
+| 0004 Sensitive data | engine | [sensitive data](sensitive-data.md) |
 | 0005 Integrations | engine | [integrations](integrations.md), [model](model.md#projections-written-whole-by-one-entity) |
 | 0006 The interface | engine | [interface](interface.md) |
 | 0007 The structure | compiler | [engine](engine.md#commands-that-need-the-engine-are-the-engines), [project](project.md) |
@@ -54,5 +54,6 @@ Every decision behind the language and the engine, with what it beat and why, by
 | 0034 The pilot's features | replicated | no decisions table |
 | 0035 Identity | auth | [identity](identity.md) |
 | 0036 Manual tests | engine | [tests](tests.md#the-manual-driver) |
+| 0040 Tools over MCP, descriptions for agents, sensitive data | compiler | [integrations](integrations.md#the-tools-over-mcp), [integrations](integrations.md#descriptions-for-agents-as-annotations), [sensitive data](sensitive-data.md#sensitive-not-personal) |
 
 The RFC's own decided and open questions ([§37](../06-specification/rfc/37-decisions-and-open-questions.md#37-decisions-and-open-questions)) are spread over the same pages.

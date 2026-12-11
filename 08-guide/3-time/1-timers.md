@@ -76,6 +76,8 @@ When a timer belongs to a status, "cancel the visit if not paid in 15 minutes", 
 
 ## Check it
 
+**Ask the agent:** "add this test and run the tests" (the [`test`](../../04-tools/mcp-tools.md#the-tools) tool). **In the terminal:** `reasonrd test .` ([the loop](../0-start/3-install-and-loop.md#in-the-terminal)).
+
 A test moves the clock with `clock(...)`: every timer whose time comes fires.
 
 ```rr continue test
@@ -130,6 +132,8 @@ error E0402: run: expected a call of a command of this entity
 ```
 
 A timer always runs a command of its own record; that command may call others.
+
+**Ask the agent:** "check the model and fix it"; for a code it does not know, it reads the explanation (the [`check`](../../04-tools/mcp-tools.md#the-tools), [`explain_code`](../../04-tools/mcp-tools.md#the-tools) tools). **In the terminal:** `reasonr check .`, `reasonr diag explain E0402`.
 
 ## Try it
 

@@ -57,6 +57,35 @@ command(customer, support) Cancel(…)  # the order's customer, or the role supp
 command Ping()                        # any signed-in caller
 ```
 
+## Descriptions for agents
+
+A public command or query is also a tool of the model's [MCP](../03-engine/mcp.md): an agent acting for a person calls it. The agent decides from its description, so the description is written for it: when to use the method, what to ask the person first, what happens.
+
+```rr
+role receptionist
+
+aggregate Appointment
+  id uuid
+
+  ## A visit is moved
+  @mcp("Moves a visit to another time. Ask the patient which time suits them.")
+  command(receptionist) Move(@mcp("The new time, in the clinic's zone") visitAt timestamp)
+    moved(at: visitAt)
+
+  ## Removes every cancelled visit of the year
+  @mcp(hidden)
+  command(receptionist) Purge()
+    moved(at: now)
+
+  event moved(at timestamp)
+```
+
+- **`@mcp("…")`** above a public command or query is its description for an agent; in front of a parameter, the parameter's.
+- **`##`** stays the documentation for people: the hover, `reasonr explain`, OpenAPI, and the tool's title.
+- **`@mcp(hidden)`** keeps a public method from agents: it is no tool, and a call by its name is refused.
+- A public method without `@mcp` is warning W1011, once per type; its fix copies each method's `##` text as a start. Methods only external systems call are not counted.
+- `@mcp` stands only on public commands and queries and their parameters (E0023 elsewhere).
+
 ## What a command may do
 
 | | |
@@ -72,7 +101,7 @@ command Ping()                        # any signed-in caller
 | Schedule and cancel a timer | `let t = schedule(at: now + 20s, run: expire())`, `cancel(t)` |
 | Send a request to an external system | `Payments.charge(…)` |
 | Run a command over many records | `fanout(over: …, run: …)` |
-| Forget a subject's personal data | `forget(id)` |
+| Forget a subject's sensitive data | `forget(id)` |
 | Read its arguments and its own fields, call its rules | `if status == searching`, `perKm(cls: carClass)` |
 | Use variables, branches, loops | `let`, `if`, `for`, `while`, `match`, `return` |
 
@@ -131,6 +160,7 @@ The engine checks the caller's access and the arguments' types and `check`s, run
 - [Commands return nothing](../07-why/model.md#commands-return-nothing): the separation of decisions and reading.
 - [Errors are collected, never caught](../07-why/model.md#errors-are-collected-never-caught).
 - [No reads of other entities in a command](../07-why/model.md#no-reads-of-other-entities-in-a-command).
+- [Descriptions for agents as annotations](../07-why/integrations.md#descriptions-for-agents-as-annotations).
 
 ## In the guide
 

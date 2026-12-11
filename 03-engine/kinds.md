@@ -45,7 +45,7 @@ The replicated kind follows the LMAX design:
 | Shards | groups of bounded contexts with their own journal and processor; a command is atomic within its shard, and a reaction in another shard runs after commit, as across processes |
 | Queries | on the gateway: an entity by id from its cache (`reads: cached`, the caller's own command visible at once) or at the leader (`reads: linearizable`); searches and projections from the databases |
 
-**For the model, one difference:** projections are written to the database after commit, so a projection with a unique index does not build on this kind, and a command that checks a projection's row (`if [martId]`) is a fault. Everything else (commands, queries, timers, the bus, requests, personal data, flags, tests) behaves as on stateless, and `reasonrd test --driver api --config engine.replicated.yaml` runs the model's tests on a cluster.
+**For the model, one difference:** projections are written to the database after commit, so a projection with a unique index does not build on this kind, and a command that checks a projection's row (`if [martId]`) is a fault. Everything else (commands, queries, timers, the bus, requests, sensitive data, flags, tests) behaves as on stateless, and `reasonrd test --driver api --config engine.replicated.yaml` runs the model's tests on a cluster.
 
 ```yaml
 engine: replicated

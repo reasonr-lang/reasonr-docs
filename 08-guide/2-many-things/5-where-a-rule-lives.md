@@ -70,6 +70,8 @@ So when you write a rule "never two X at once", ask which record owns all the X,
 
 ## Check it
 
+**Ask the agent:** "add this test and run the tests" (the [`test`](../../04-tools/mcp-tools.md#the-tools) tool). **In the terminal:** `reasonrd test .` ([the loop](../0-start/3-install-and-loop.md#in-the-terminal)).
+
 ```rr continue test
 # file: book.test.rr
 let tomorrow = today.addDays(1)
@@ -89,6 +91,8 @@ Two receptionists at the same second can be tested too, with `meanwhile` ([lesso
 ## When it goes wrong
 
 Nothing tells you that a rule lives in the wrong record: the code builds, and the tests that book one visit after another pass. This is why the question "who owns this data?" is asked at review, and why the test of two at once is worth writing.
+
+**Ask the agent:** "check the model and fix it" (the [`check`](../../04-tools/mcp-tools.md#the-tools) tool). **In the terminal:** `reasonr check .`.
 
 ## Try it
 

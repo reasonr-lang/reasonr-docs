@@ -35,6 +35,8 @@ Why: the tests are the contract you approved at the start ([working with an agen
 
 ## Check it
 
+**Ask the agent:** "start a manual run of the acceptance tests"; it answers with the checklist's address and, once you finish, with the report (the [`manual_test`](../../04-tools/mcp-tools.md#the-tools) tool). **In the terminal:** `reasonrd test --driver manual .` ([the loop](../0-start/3-install-and-loop.md#in-the-terminal)).
+
 The run's notes go with the release; a step marked failed is a bug, which becomes a failing test before it is fixed ([a bug](../how-we-work/10-bugs.md)).
 
 ## Try it

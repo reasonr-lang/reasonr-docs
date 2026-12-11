@@ -79,7 +79,9 @@ Why: each app is a door, and a door that opens only onto its own rooms is safer 
 
 ## Check it
 
-`reasonrd dev .` and `http://localhost:8080/ui/`: each app is listed; signing in, you choose who you are.
+**Ask the agent:** "start the model so I can look"; it answers with the address of each app (the [`dev_start`](../../04-tools/mcp-tools.md#the-tools) tool). **In the terminal:** `reasonrd dev .` ([the loop](../0-start/3-install-and-loop.md#in-the-terminal)).
+
+At `http://localhost:8080/ui/` each app is listed; signing in, you choose who you are.
 
 ## When it goes wrong
 
@@ -111,6 +113,8 @@ error E0710: screen Visit needs parameters appointmentId that cannot be taken fr
 ```
 
 A screen of one visit is opened from a list of visits ([lesson 5.2](2-screens.md)), not from the menu.
+
+**Ask the agent:** "check the model and fix it"; for a code it does not know, it reads the explanation (the [`check`](../../04-tools/mcp-tools.md#the-tools), [`explain_code`](../../04-tools/mcp-tools.md#the-tools) tools). **In the terminal:** `reasonr check .`, `reasonr diag explain E0710`.
 
 ## Try it
 

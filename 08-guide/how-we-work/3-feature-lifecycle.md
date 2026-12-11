@@ -7,7 +7,7 @@ Every feature goes the same way. The steps are the same whether people or agents
 | 1 | **The requirement** | Customer and product engineer | The requirement in business words, with its open questions answered | It names who, what and the outcome |
 | 2 | **The tests first** | Product engineer or agent | Acceptance tests of the requirement, failing | They build; they fail for the right reason |
 | G1 | *Gate: the tests are the contract* | Customer and product engineer | Approved tests | People read them |
-| 3 | **The change** | Product engineer or agent | The model and the screens, behind a feature flag if it is big | `reasonr check`; the tests on every driver; coverage; `reasonr pii`; the API contract |
+| 3 | **The change** | Product engineer or agent | The model and the screens, behind a feature flag if it is big | `reasonr check`; the tests on every driver; coverage; `reasonr sensitive`; the API contract |
 | 4 | **The tasks for others** | Product engineer | Declarations of what is missing: primitives, integrations, platform requests | They compile; [4](4-new-ui-element.md), [5](5-integration.md), [6](6-platform-change.md) |
 | 5 | **Review** | Reviewer, or a reviewing agent | Findings fixed | Nothing open |
 | 6 | **A preview** | Platform | The change running in its own environment, with demo data | Its tests pass there |

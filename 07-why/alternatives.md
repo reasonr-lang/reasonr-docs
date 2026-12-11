@@ -4,7 +4,7 @@ What ReasonR was compared with before it was built, and what could go wrong with
 
 ## The problem
 
-In a typical backend, business logic is mixed with technology (an ORM, transactions, retries, serialization, queues, caches), so every feature goes through every layer anew; a requirement passes from analyst to backend to frontend to tester and loses meaning at each step; whoever understands the requirement cannot read the code; the non-functional requirements are smeared across the code; and an AI agent asked to add a feature can break transactionality, add an N+1 or store personal data in the clear without its author noticing.
+In a typical backend, business logic is mixed with technology (an ORM, transactions, retries, serialization, queues, caches), so every feature goes through every layer anew; a requirement passes from analyst to backend to frontend to tester and loses meaning at each step; whoever understands the requirement cannot read the code; the non-functional requirements are smeared across the code; and an AI agent asked to add a feature can break transactionality, add an N+1 or store sensitive data in the clear without its author noticing.
 
 ## The alternatives
 

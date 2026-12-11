@@ -51,9 +51,10 @@ The example is the taxi admin app: an "Orders" section with a list, a card, edit
 actor Staff
   id uuid
   name string
-  @personal email string?
+  @sensitive email string?
 
   ## Hire a staff member
+  @mcp("Hire a staff member")
   command(admin) Hire(staffName string)
     if [id]
       alreadyHired()
@@ -61,19 +62,21 @@ actor Staff
     hired(staffName: staffName)
 
   ## Change the email
-  command(self) ChangeEmail(@personal newEmail string)
+  @mcp("Change the email")
+  command(self) ChangeEmail(@sensitive newEmail string)
     emailChanged(newEmail: newEmail)
 
   event hired(staffName string)
     name = staffName
 
-  event emailChanged(@personal newEmail string?)
+  event emailChanged(@sensitive newEmail string?)
     email = newEmail
 
   error alreadyHired
   error notStaff
 
   ## My profile
+  @mcp("My profile")
   query(Staff) Profile() StaffProfile
     let s = [me]
     if s == none
@@ -143,7 +146,7 @@ The additions to the taxi models are in their files (§25.1–25.3):
   command(self, admin, support) OrderTaxi(orderId Order.Id, orderRoute Route, requestedClass CarClass)
 
   ## Find a customer by phone
-  query(admin, support) FindByPhone(@personal phoneNumber string) list<CustomerRow>
+  query(admin, support) FindByPhone(@sensitive phoneNumber string) list<CustomerRow>
     return [Customer]
       .where(phone == phoneNumber)
       .limit(10)

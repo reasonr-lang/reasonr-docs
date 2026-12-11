@@ -10,8 +10,8 @@
 | A rename: `@was(name) fullName string?` | Automatic |
 | A new index, unique ones included | Automatic; for a unique one the engine first checks the data and stops the migration with a list of violations if there are duplicates |
 | A new event argument with a default: `event placed(..., promo string = "")` | Automatic; old events read with that value |
-| A field or event parameter became `@personal` | Automatic: the engine encrypts the values in rows and builds blind indexes. Events already written to the outbox and the event store stay plaintext — a limitation: the subject of a parameter was computed from the entity state at the time of the event and cannot be restored. `forget` does not erase such values; if they must be hidden, the journal is cleaned with database tools |
-| A field stopped being `personal` | Automatic: the engine decrypts the values (`none` for forgotten subjects) and replaces the blind index with an ordinary one |
+| A field or event parameter became `@sensitive` | Automatic: the engine encrypts the values in rows and builds blind indexes. Events already written to the outbox and the event store stay plaintext — a limitation: the subject of a parameter was computed from the entity state at the time of the event and cannot be restored. `forget` does not erase such values; if they must be hidden, the journal is cleaned with database tools |
+| A field stopped being `@sensitive` | Automatic: the engine decrypts the values (`none` for forgotten subjects) and replaces the blind index with an ordinary one |
 | Removing an event argument or changing its type | Forbidden; a new event is needed |
 | Widening `int` → `bigint` (a field, an event argument, collection elements) | Automatic: the integer encoding is the same, the range is wider |
 | Changing a field type | A manual migration |

@@ -15,7 +15,7 @@ The engine compares the new model with the one in production and changes the dat
 | A new index, even unique | Builds it; a unique one with duplicates stops with the list |
 | A new parameter of an event, with a default | Old events read with the default |
 | `int` to `bigint` | Nothing to do |
-| A field becomes `@personal` | Encrypts the existing values |
+| A field becomes `@sensitive` | Encrypts the existing values |
 | A field's type, or anything above that is not | A **manual migration** you write |
 
 ```rr
@@ -56,6 +56,8 @@ migration setLanguages
 Why: data outlives code. Changing the model daily is safe because the engine knows what each kind of change means for the stored data, and refuses, at build time, the kinds that would lose it.
 
 ## Check it
+
+**Ask the agent:** "check the model": a change the stored data cannot take is an error before it reaches production (the [`check`](../../04-tools/mcp-tools.md#the-tools) tool). **In the terminal:** `reasonr check .` ([the loop](../0-start/3-install-and-loop.md#in-the-terminal)).
 
 `reasonrd migrate` prints what it will do before production; the platform engineers run it with the release ([data in production](../how-we-work/9-data-in-production.md)).
 

@@ -1,6 +1,6 @@
 ## 25. Example 1: taxi
 
-A customer orders a taxi, an external service matches a driver, the driver gets an offer with a timeout and accepts or declines it, and after the ride the payment goes through. There are queries, a projection for the dispatcher, screens, uniqueness and personal data.
+A customer orders a taxi, an external service matches a driver, the driver gets an offer with a timeout and accepts or declines it, and after the ride the payment goes through. There are queries, a projection for the dispatcher, screens, uniqueness and sensitive data.
 
 The taxi is two bounded contexts (§23):
 
@@ -111,7 +111,7 @@ value CustomerRow
 
 actor Customer
   id uuid
-  @personal phone string?
+  @sensitive phone string?
   blocked bool
   activeOrder Order.Id?
   homeAddress string?
@@ -120,7 +120,8 @@ actor Customer
   index byPhone(phone)
 
   ## Sign up
-  command(self) SignUp(@personal phoneNumber string)
+  @mcp("Sign up")
+  command(self) SignUp(@sensitive phoneNumber string)
     if [id]
       alreadyRegistered()
       return
@@ -128,18 +129,21 @@ actor Customer
 
   ## Become a customer through a Keycloak account: an Auth user is a
   ## customer with the same identifier (auth.acl.rr)
-  command(self) Join(@personal phoneNumber string)
+  @mcp("Become a customer through a Keycloak account: an Auth user is a customer with the same identifier (auth.acl.rr)")
+  command(self) Join(@sensitive phoneNumber string)
     if [id]
       alreadyRegistered()
       return
     joined(phoneNumber: phoneNumber)
 
   ## Home address, filled into new orders
+  @mcp("Home address, filled into new orders")
   command(self) SetHome(address string)
     homeSet(address: address)
 
   ## Order a taxi. The client generates the order identifier; staff may
   ## also place an order for a customer.
+  @mcp("Order a taxi. The client generates the order identifier; staff may also place an order for a customer.")
   command(self, admin, support) OrderTaxi(orderId Order.Id, orderRoute Route, requestedClass CarClass)
     if ![id]
       notRegistered()
@@ -153,6 +157,7 @@ actor Customer
     [orderId].place(customerId: id, orderRoute: orderRoute, requestedClass: requestedClass)
 
   ## Delete personal data
+  @mcp(hidden)
   command(self, support) Forget()
     if activeOrder != none
       hasActiveOrder()
@@ -167,10 +172,10 @@ actor Customer
   command orderUnpaid(orderId Order.Id)
     blockedForDebt(orderId: orderId)
 
-  event signedUp(@personal phoneNumber string?)
+  event signedUp(@sensitive phoneNumber string?)
     phone = phoneNumber
 
-  event joined(@personal phoneNumber string?)
+  event joined(@sensitive phoneNumber string?)
     phone = phoneNumber
 
   event homeSet(address string)
@@ -195,6 +200,7 @@ actor Customer
   error hasActiveOrder
   error phoneTaken
 
+  @mcp("The signed-in customer's phone and whether they are blocked.")
   query(Customer) Profile() CustomerProfile
     let c = [me]
     if c == none
@@ -202,6 +208,7 @@ actor Customer
       return
     return CustomerProfile(phone: c.phone, blocked: c.blocked)
 
+  @mcp("The signed-in customer's home address, if they set one.")
   query(Customer) Home() HomeAddress
     let c = [me]
     if c == none
@@ -209,7 +216,8 @@ actor Customer
     return HomeAddress(address: c.homeAddress)
 
   ## Find a customer by phone
-  query(admin, support) FindByPhone(@personal phoneNumber string) list<CustomerRow>
+  @mcp("Find a customer by phone")
+  query(admin, support) FindByPhone(@sensitive phoneNumber string) list<CustomerRow>
     return [Customer]
       .where(phone == phoneNumber)
       .limit(10)
@@ -287,6 +295,7 @@ aggregate Order
     paymentProblem(orderId: id, reason: reason, to: customer)
 
   ## Tips for the driver after a paid ride, under flag tips
+  @mcp("Tips for the driver after a paid ride, under flag tips")
   command(customer) LeaveTip(amount Money)
     if tips
       if status != paid
@@ -297,6 +306,7 @@ aggregate Order
       tipsDisabled()
 
   ## Change the route and class while no driver is found
+  @mcp("Change the route and class while no driver is found")
   command(admin, support) Edit(orderRoute Route, requestedClass CarClass)
     if status != searching
       cannotEdit(currentStatus: status)
@@ -311,6 +321,7 @@ aggregate Order
 
   ## Cancelling an order by the customer, support or an administrator;
   ## Dispatch releases the offer and the driver on the orderCancelled event
+  @mcp("Cancelling an order by the customer, support or an administrator; Dispatch releases the offer and the driver on the orderCancelled event")
   command(customer, support, admin) Cancel(reason string)
     if status !in [searching, offered, assigned]
       cannotCancel(currentStatus: status)
@@ -414,6 +425,7 @@ aggregate Order
   # ---------- queries ----------
 
   ## My orders, newest first
+  @mcp("My orders, newest first")
   query(Customer) MyOrders(pageReq PageRequest) page<OrderRow>
     return [Order]
       .where(customer == me)
@@ -422,6 +434,7 @@ aggregate Order
       .select(OrderRow(orderId: id, status: status, price: price, placedAt: placedAt))
 
   ## Order card
+  @mcp("Order card")
   query(Customer) Card(orderId Order.Id) OrderCard
     let o = [orderId]
     if o == none || o.customer != me
@@ -436,6 +449,7 @@ aggregate Order
     return OrderCard(status: o.status, price: o.price, driver: driverInfo, tip: tipAmount)
 
   ## Orders by status, newest first
+  @mcp("Orders by status, newest first")
   query(admin, support) List(wanted OrderStatus = searching, pageReq PageRequest) page<OrderRow>
     return [Order]
       .where(status == wanted)
@@ -444,6 +458,7 @@ aggregate Order
       .select(OrderRow(orderId: id, status: status, price: price, placedAt: placedAt))
 
   ## The whole order
+  @mcp("The whole order")
   query(admin, support) Details(orderId Order.Id) OrderDetails
     let o = [orderId]
     if o == none
@@ -553,12 +568,14 @@ actor Driver
   @unique(plateTaken)
   index byPlate(car.plate)
 
+  @mcp("Registers a new driver with their car. Refused if the driver is already registered.")
   command(admin) Register(driverName string, driverCar Car)
     if [id]
       alreadyRegistered()
       return
     driverRegistered(driverName: driverName, driverCar: driverCar)
 
+  @mcp("The signed-in driver starts taking orders.")
   command(self) GoOnline()
     if ![id]
       notRegistered()
@@ -568,6 +585,7 @@ actor Driver
       return
     wentOnline()
 
+  @mcp("The signed-in driver stops taking orders.")
   command(self) GoOffline()
     if status != free
       cannotGoOffline(currentStatus: status)
@@ -583,6 +601,7 @@ actor Driver
     newOffer(tripId: tripId, pickup: pickup, fare: fare, to: id)
 
   ## Accept the offered order
+  @mcp("Accept the offered order")
   command(self) Accept()
     if status != offered || currentTrip == none
       noActiveOffer()
@@ -591,6 +610,7 @@ actor Driver
     [currentTrip].assignDriver(driverId: id, assignedName: name, assignedPlate: car.plate)  # an order error cancels offerAccepted too
 
   ## Decline the offered order
+  @mcp("Decline the offered order")
   command(self) Decline()
     if status != offered || currentTrip == none
       noActiveOffer()
@@ -605,6 +625,7 @@ actor Driver
     offerCancelled(tripId: tripId, to: id)
 
   ## Finish the ride
+  @mcp("Finish the ride")
   command(self) FinishRide()
     if status != busy || currentTrip == none
       noActiveRide()
@@ -661,6 +682,7 @@ actor Driver
   error driverNotFound
 
   ## The current driver's state
+  @mcp("The current driver's state")
   query(Driver) MyState() DriverState
     let d = [me]
     if d == none
@@ -669,6 +691,7 @@ actor Driver
     return DriverState(status: d.status, currentTrip: d.currentTrip)
 
   ## Free drivers for the dispatcher
+  @mcp("Free drivers for the dispatcher")
   query(dispatcher) FreeDrivers(wantedClass CarClass, pageReq PageRequest) page<DriverInfo>
     return [Driver]
       .where(status == free && car.carClass == wantedClass)
@@ -963,7 +986,11 @@ projection OrderMart
 
   index byStatus(status, placedAt)
 
-  query(dispatcher) Board(wanted OrderStatus, pageReq PageRequest) page<BoardRow>
+  @mcp("The dispatcher's board: orders in the wanted status, oldest first, a page at a time.")
+  query(dispatcher) Board(
+    @mcp("Which orders to show, e.g. placed") wanted OrderStatus,
+    pageReq PageRequest,
+  ) page<BoardRow>
     return [OrderMart]
       .where(status == wanted)
       .sort(placedAt)
@@ -1099,5 +1126,5 @@ app(dispatcher) Dispatch
 - **`?.` instead of checks.** `[candidate]?.withdrawOffer(...)` and `[driver]?.releaseTrip(...)` do nothing if there is no driver.
 - **Existence through `[id]`.** No "registered" flags are needed.
 - **Uniqueness.** The customer phone and the car plate are declared unique in the model; the engine chooses the mechanism.
-- **Personal data.** The customer phone is encrypted with the customer's key; `Forget` destroys the key.
+- **Sensitive data.** The customer phone is encrypted with the customer's key; `Forget` destroys the key.
 - **An extension point.** `perKmRate` is a rule an extension may override.

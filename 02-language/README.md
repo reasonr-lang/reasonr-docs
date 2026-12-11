@@ -39,7 +39,7 @@ A page per feature, in reading order. Each says what the feature is for, shows a
 ## People and organizations
 
 23. [Access](access.md): roles, actors, configurable roles, scopes.
-24. [Personal data](personal-data.md): marking, leak checks, forgetting.
+24. [Sensitive data](sensitive-data.md): marking, leak checks, forgetting.
 25. [Tenants and extensions](tenants-and-extensions.md): isolation and per-customer changes.
 26. [Feature flags](feature-flags.md): shipping switched off, rolling out, removing.
 

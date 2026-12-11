@@ -67,6 +67,8 @@ Why: races are the bugs nobody reproduces: they happen once a month, under load,
 
 ## Check it
 
+**Ask the agent:** "add this test and run the tests" (the [`test`](../../04-tools/mcp-tools.md#the-tools) tool). **In the terminal:** `reasonrd test .` ([the loop](../0-start/3-install-and-loop.md#in-the-terminal)).
+
 ```rr continue test
 # file: race.test.rr
 test "A patient blocked during the booking is refused"
@@ -90,6 +92,8 @@ test "A patient blocked during the booking is refused"
 ```text
 error E0806: Do has no prepare: nothing it checks can go out of date, so meanwhile's steps would just run before it — write them in given
 ```
+
+**Ask the agent:** "check the model and fix it" (the [`check`](../../04-tools/mcp-tools.md#the-tools) tool). **In the terminal:** `reasonr check .`.
 
 ## Try it
 

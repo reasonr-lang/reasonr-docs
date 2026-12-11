@@ -13,7 +13,7 @@ What you already write as an analyst has a place in a model. The table says wher
 | An **ER diagram** | Aggregates for the entities that change on their own; identifiers for the relations; values for the attributes that go together | [1.1](../1-one-thing/1-a-patient-card.md), [2.1](../2-many-things/1-references.md), [2.8](../2-many-things/8-values-and-enums.md) |
 | A **report** | A query, or a projection when it spans several records | [2.6](../2-many-things/6-search-and-lists.md), [7.2](../7-growing/2-projections.md) |
 | A **role matrix** | Roles and actors in the access parentheses; scopes for "only their own" | [4.1](../4-people/1-roles-and-actors.md), [4.2](../4-people/2-scopes.md) |
-| A **data protection requirement** | `@personal`, `forget` | [4.4](../4-people/4-personal-data.md) |
+| A **data protection requirement** | `@sensitive`, `forget` | [4.4](../4-people/4-sensitive-data.md) |
 | An **integration specification** | `external` and its fake | [6.2](../6-outside/2-external-systems.md), [6.3](../6-outside/3-fakes.md) |
 | A **screen mock-up** | A `screen` of primitives; a missing block is a declared `primitive` | [5.2](../5-interface/2-screens.md), [5.4](../5-interface/4-ordering-a-primitive.md) |
 | A **notification list** | Notifications with `to:`; text messages and e-mails as external requests | [6.1](../6-outside/1-notifications.md) |

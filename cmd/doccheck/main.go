@@ -79,6 +79,11 @@ func main() {
 	problems = append(problems, site.Excerpts(from)...)
 	fragProblems, fragments := site.Fragments(*reasonrBin)
 	problems = append(problems, fragProblems...)
+	marks := check.English
+	if *en != "" {
+		marks = check.Russian
+	}
+	problems = append(problems, site.AgentFirst(marks)...)
 	var stale, missing int
 	if *en != "" {
 		source, err := check.Load(*en)

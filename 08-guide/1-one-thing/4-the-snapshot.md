@@ -59,6 +59,8 @@ Why:
 
 ## Check it
 
+**Ask the agent:** "add this test and run the tests" (the [`test`](../../04-tools/mcp-tools.md#the-tools) tool). **In the terminal:** `reasonrd test .` ([the loop](../0-start/3-install-and-loop.md#in-the-terminal)).
+
 ```rr continue test
 # file: move.test.rr
 let first = timestamp"2027-03-01T10:00:00Z"
@@ -97,6 +99,8 @@ This mistake gives no message, since it is valid code with another meaning:
 ```
 
 `moves` is the snapshot, the count before this move, so `moves >= 3` says the same as `after.moves > 3`. Both are right; mixing them up is how off-by-one mistakes happen. The tests above catch it: write the boundary case, the third and the fourth move, as a test.
+
+**Ask the agent:** "check the model and fix it" (the [`check`](../../04-tools/mcp-tools.md#the-tools) tool). **In the terminal:** `reasonr check .`.
 
 ## Try it
 

@@ -56,6 +56,8 @@ Like events, notifications leave only if the request succeeds: a refused booking
 
 ## Check it
 
+**Ask the agent:** "add this test and run the tests" (the [`test`](../../04-tools/mcp-tools.md#the-tools) tool). **In the terminal:** `reasonrd test .` ([the loop](../0-start/3-install-and-loop.md#in-the-terminal)).
+
 ```rr continue test
 # file: notify.test.rr
 test "A cancelled visit is told to its patient"
@@ -93,6 +95,8 @@ aggregate Appointment
 
   notification booked(appointmentId Appointment.Id)
 ```
+
+**Ask the agent:** "check the model and fix it"; for a code it does not know, it reads the explanation (the [`check`](../../04-tools/mcp-tools.md#the-tools), [`explain_code`](../../04-tools/mcp-tools.md#the-tools) tools). **In the terminal:** `reasonr check .`, `reasonr diag explain E0209`.
 
 ## Try it
 

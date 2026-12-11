@@ -47,6 +47,8 @@ The command, the event and the query are the next lessons' subject: here, look a
 
 ## Check it
 
+**Ask the agent:** "add this test and run the tests" (the [`test`](../../04-tools/mcp-tools.md#the-tools) tool). **In the terminal:** `reasonrd test .` ([the loop](../0-start/3-install-and-loop.md#in-the-terminal)).
+
 ```rr continue test
 # file: price.test.rr
 test "A 10 % discount on 49.90 leaves 44.91"
@@ -78,6 +80,8 @@ error E0202: expected decimal, got int
 ```
 
 The event wants a `decimal`, and the command passes an `int`. Either the parameter becomes `amount decimal`, or the value is converted: `priced(total: decimal(amount))`.
+
+**Ask the agent:** "check the model and fix it"; for a code it does not know, it reads the explanation (the [`check`](../../04-tools/mcp-tools.md#the-tools), [`explain_code`](../../04-tools/mcp-tools.md#the-tools) tools). **In the terminal:** `reasonr check .`, `reasonr diag explain E0202`.
 
 ## Try it
 

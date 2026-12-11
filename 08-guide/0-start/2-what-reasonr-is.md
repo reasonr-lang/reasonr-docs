@@ -2,7 +2,7 @@
 
 ReasonR is a platform on which product engineers build business systems, and a high-level language for their **business logic**: what a system keeps, what it allows and what happens when. A program in it is called a **model**. The model of a clinic says that a patient books a visit to a doctor, that two patients cannot take one slot, that a patient is reminded a day before.
 
-A model runs on an **engine**. The engine does everything technical: it stores the data, makes sure a change happens completely or not at all, builds the API and the screens, sends messages to other systems, encrypts personal data, keeps the clients of a service apart.
+A model runs on an **engine**. The engine does everything technical: it stores the data, makes sure a change happens completely or not at all, builds the API and the screens, sends messages to other systems, encrypts sensitive data, keeps the clients of a service apart.
 
 ```text
    you write                      the engine does

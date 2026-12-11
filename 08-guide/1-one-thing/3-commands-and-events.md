@@ -63,6 +63,8 @@ One more rule: **fields, parameters and local names must all differ**. The comma
 
 ## Check it
 
+**Ask the agent:** "add this test and run the tests" (the [`test`](../../04-tools/mcp-tools.md#the-tools) tool). **In the terminal:** `reasonrd test .` ([the loop](../0-start/3-install-and-loop.md#in-the-terminal)).
+
 ```rr continue test
 # file: phone.test.rr
 test "The reception changes a patient's phone"
@@ -116,6 +118,8 @@ error E0302: an event may only assign fields: events must be replayable
 ```
 
 The check belongs in the command; the event only records.
+
+**Ask the agent:** "check the model and fix it"; for a code it does not know, it reads the explanation (the [`check`](../../04-tools/mcp-tools.md#the-tools), [`explain_code`](../../04-tools/mcp-tools.md#the-tools) tools). **In the terminal:** `reasonr check .`, `reasonr diag explain E0301`.
 
 ## Try it
 

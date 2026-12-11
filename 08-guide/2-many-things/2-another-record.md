@@ -72,6 +72,8 @@ When a record may be missing and that is fine, `?.` calls it only if it exists: 
 
 ## Check it
 
+**Ask the agent:** "add this test and run the tests" (the [`test`](../../04-tools/mcp-tools.md#the-tools) tool). **In the terminal:** `reasonrd test .` ([the loop](../0-start/3-install-and-loop.md#in-the-terminal)).
+
 ```rr continue test
 # file: book.test.rr
 test "A doctor on leave takes no bookings"
@@ -121,6 +123,8 @@ error E0217: fields of Doctor are not available here: another entity can only be
 ```
 
 The fix is the one above: the doctor answers for itself.
+
+**Ask the agent:** "check the model and fix it"; for a code it does not know, it reads the explanation (the [`check`](../../04-tools/mcp-tools.md#the-tools), [`explain_code`](../../04-tools/mcp-tools.md#the-tools) tools). **In the terminal:** `reasonr check .`, `reasonr diag explain E0217`.
 
 ## Try it
 

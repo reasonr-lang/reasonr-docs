@@ -12,7 +12,7 @@
 | **Snapshot** | The immutable state of an entity when a command starts |
 | **after** | The entity state with the events the command has already raised |
 | **Actor** | An entity that is a user of the system |
-| **Subject** | The entity that owns personal data; each subject has its own key |
+| **Subject** | The entity that owns sensitive data; each subject has its own key |
 | **Crypto-shredding** | Deleting data by destroying its encryption key |
 | **Tenant** | A client of a multitenant system with its own isolated data; served by the base model or a model with an extension |
 | **Extension** | A customization for a customer: `extend`, `on`, `rule` and its own declarations on top of the base model, directory `extensions/<name>/` |

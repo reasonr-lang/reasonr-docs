@@ -1,6 +1,6 @@
 # Vault
 
-`reasonr-vault` keeps the personal data's master key in HashiCorp Vault's Transit engine: a Transit key that never leaves Vault wraps the tenant keys, with each key's context as associated data. It uses only `net/http`, no SDK. The standard `reasonrd` links it.
+`reasonr-vault` keeps the sensitive data's master key in HashiCorp Vault's Transit engine: a Transit key that never leaves Vault wraps the tenant keys, with each key's context as associated data. It uses only `net/http`, no SDK. The standard `reasonrd` links it.
 
 ```yaml
 crypto:
@@ -18,6 +18,6 @@ crypto:
 
 ## Rotation
 
-`vault write -f transit/keys/reasonr/rotate` makes a new version of the key; `reasonrd pii rotate --config engine.yaml --model src` then rewraps every tenant key with it, while the servers run. Moving to another key service is `reasonrd pii rotate --from old.yaml` ([personal data](../03-engine/personal-data.md)).
+`vault write -f transit/keys/reasonr/rotate` makes a new version of the key; `reasonrd sensitive rotate --config engine.yaml --model src` then rewraps every tenant key with it, while the servers run. Moving to another key service is `reasonrd sensitive rotate --from old.yaml` ([sensitive data](../03-engine/sensitive-data.md)).
 
 The engine caches unwrapped keys (`crypto.cache`), so Vault is called when a tenant's or a subject's key is first needed, not on every value.

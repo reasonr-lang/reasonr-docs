@@ -13,10 +13,12 @@ ingress:
 reasonrd mcp --stdio --as actor=Customer:<id> src    # an agent on a developer's machine
 ```
 
+The model's authors have a server of their own, with the tools instead of the model: [the tools over MCP](../04-tools/mcp-tools.md).
+
 ## Tools
 
 - **A tool per public command and query whose access the caller passes:** `Ordering.Customer.OrderTaxi`, `Ordering.Order.Card`. A tool the caller may not call is not listed.
-- **The description** is the method's `##` comment; **the input** is a JSON Schema of the arguments, and for a command its target `id`; **the output** is a query's result (`result`) or a command's answer (`status`, `notifications`, `errors`).
+- **The description** is the method's `@mcp("…")`, and a parameter's `@mcp("…")` describes the parameter; the title is the first line of its `##` comment ([descriptions for agents](../02-language/commands.md#descriptions-for-agents)). `@mcp(hidden)` keeps a method out of the tools. **The input** is a JSON Schema of the arguments, and for a command its target `id`; **the output** is a query's result (`result`) or a command's answer (`status`, `notifications`, `errors`).
 - **Hints:** queries are `readOnlyHint`; commands that `forget` or `delete` are `destructiveHint`, so the agent asks the person first.
 - **A call** goes through the same handlers as `/api`. Model errors are `isError: true` with the errors. An agent's repeated call in the same session (`Mcp-Session-Id`) does not run a command twice.
 - There are no resources or templates: all reading is query tools. The API contract does not restrict MCP: like the apps, it is a user interface.

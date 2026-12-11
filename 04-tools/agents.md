@@ -86,7 +86,7 @@ The compiler and the engine stop the mistakes an agent is most likely to make:
 | a `null` dereference, a missing record | optionals checked by the compiler; `[x]?.cmd()` |
 | mixed-up arguments or identifiers | arguments by name, nominal identifiers |
 | duplicates | uniqueness declared and enforced |
-| personal data in the clear or in a log | `@personal`, the leak check, encryption |
+| sensitive data in the clear or in a log | `@sensitive`, the leak check, encryption |
 | a full scan, a million rows | searches through indexes (W1240), pages and `limit ≤ 100` |
 | internal state exposed | queries return values only |
 | a public method with no access check | access in the model, visibility by name |
@@ -95,5 +95,7 @@ The compiler and the engine stop the mistakes an agent is most likely to make:
 What remains is the business logic itself, which tests, `reasonr explain` and review check.
 
 ## MCP
+
+An agent with no terminal, in a chat or an editor, reaches the tools themselves through [the tools over MCP](mcp-tools.md): `reasonrd mcp --dev .` gives it `check`, `format`, `test`, `dev_start` and the rest.
 
 An agent can also **use** a running model through its [MCP server](../03-engine/mcp.md): `reasonrd mcp --stdio --as actor=Customer:<id> src` on a developer's machine, or `/mcp` of a deployment with the person's sign-in. It is how an agent tries what it built, as a user would.

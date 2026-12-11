@@ -15,7 +15,7 @@ The engine is assembled from components: each kind of infrastructure is a port (
 | Incoming calls | The model API | HTTP + JSON | gRPC, TCP, UDP |
 | Notification delivery | Notifications to other actors | WebSocket | long polling |
 | Telemetry | Logs, metrics, tracing | `slog` (stdout), Prometheus | OpenTelemetry |
-| Personal data | A master key in a KMS → a tenant key → a subject key with a version; values — AES-256-GCM, search and uniqueness — HMAC-SHA-256 blind indexes | KMS `local` (a key from the environment), `vault` (Vault Transit) | `memory` (`--test` only), an own KMS adapter |
+| Sensitive data | A master key in a KMS → a tenant key → a subject key with a version; values — AES-256-GCM, search and uniqueness — HMAC-SHA-256 blind indexes | KMS `local` (a key from the environment), `vault` (Vault Transit) | `memory` (`--test` only), an own KMS adapter |
 | Multitenancy | A `tenant` column + RLS | RLS | a schema or database per tenant |
 | UI | The app runtime and primitive implementations (§22); the standard catalog `std/ui` | TypeScript + React (web) | React Native, Swift, Kotlin (mobile) |
 
@@ -38,7 +38,7 @@ projections:
   OrderMart: search               # asynchronously from the outbox
 events: analytics                 # the event store; without the key events are not stored
 
-crypto:                           # personal data (§20)
+crypto:                           # sensitive data (§20)
   kms: { type: vault, address: "https://vault:8200", key: reasonr, token_env: VAULT_TOKEN }
   # kms: { type: local, key_env: REASONR_MASTER_KEY }   # 32 bytes, base64
   cache: { subjects: 100000, ttl: 5m }                  # subject key cache
@@ -116,7 +116,7 @@ create table e_customer (
   tenant     text   not null,
   id         uuid   not null,
   version    bigint not null,
-  state      jsonb  not null,            -- personal fields are null
+  state      jsonb  not null,            -- sensitive fields are null
   sealed     jsonb,                      -- their ciphertexts: field, subjects, data
   subjects   text[],                     -- the row's subjects "Type:id" (GIN index): forget finds rows by them
   k_phone    bytea,                      -- a blind index for search and uniqueness
@@ -183,7 +183,7 @@ create table rt_schema_versions (
 );
 ```
 
-One transaction per unit of work: entity state with version checks, synchronous projections, timers, deleting the fired timer, forget (destroying keys and erasing the subjects' rows), the outbox and the response by idempotency key. Personal values in rows, timers, the outbox and responses by key are stored as ciphertexts. The event store and asynchronous projections in other stores are encrypted with the main store's keys, so forget makes them unreadable too. A unique index violation becomes the business error from the model. Entities that do not exist are not stored.
+One transaction per unit of work: entity state with version checks, synchronous projections, timers, deleting the fired timer, forget (destroying keys and erasing the subjects' rows), the outbox and the response by idempotency key. Sensitive values in rows, timers, the outbox and responses by key are stored as ciphertexts. The event store and asynchronous projections in other stores are encrypted with the main store's keys, so forget makes them unreadable too. A unique index violation becomes the business error from the model. Entities that do not exist are not stored.
 
 The outbox is the transport of the effect stream, not a journal. The dispatcher deletes, once a minute and under a lease, the entries at positions up to the smallest cursor of its consumers that are older than an hour; the units of dead letters stay for a retry. History is in the event store, and a new projection for existing data is a fill migration (§32), so nothing reads the outbox from the beginning.
 
@@ -279,9 +279,10 @@ A system has three interfaces: the web for people, OpenAPI for integrations, **M
 
 - **The entry** is `POST /mcp` on the HTTP ingress (MCP Streamable HTTP, JSON responses): `ingress: [{ type: http, mcp: true }]`, always in test mode. Locally — `reasonrd mcp --stdio --as actor=Customer:<id> [module]`: the engine as in `reasonrd dev`, the agent's messages line by line on stdin and stdout.
 - **Authentication is the same as for the API:** a token in `Authorization`, the tenant and the caller from the token. Every request needs it, `initialize` too. Without a token the answer is 401, whose `WWW-Authenticate` names the protected resource metadata (`resource_metadata`): `/.well-known/oauth-protected-resource`, with the issuers from `auth` (with `{tenant}`, the request's tenant). The agent signs its person in through an issuer, by the MCP authorization; with the authentication module, through the realm's public client `mcp`.
-- **Tools** are the public commands and queries whose access the caller can pass: `Ordering.Customer.OrderTaxi`, `Ordering.Order.Card`. The description is the method's `##` comment, the input is a JSON Schema of the arguments (for a command, also the target `id`), the output is the query result (`result`) or the command response (`status`, `notifications`, `errors`). Queries are marked `readOnlyHint`, commands with `forget` or `delete` — `destructiveHint`: the agent asks the user.
+- **Tools** are the public commands and queries whose access the caller can pass: `Ordering.Customer.OrderTaxi`, `Ordering.Order.Card`. The title is the first line of the method's `##` comment, the documentation for people; the description, which the agent reads to decide when to call the tool and what to pass, is its `@mcp("…")`, and a parameter's `@mcp("…")` describes the parameter. `@mcp(hidden)` keeps a public method out of the tools and refuses it in `tools/call` (an administrator's bulk action). A public command or query without `@mcp` is warning W1011, once per type; its fix copies each method's `##` text. The input is a JSON Schema of the arguments (for a command, also the target `id`), the output is the query result (`result`) or the command response (`status`, `notifications`, `errors`). Queries are marked `readOnlyHint`, commands with `forget` or `delete` — `destructiveHint`: the agent asks the user.
 - **A call** goes through the same handlers as `/api`: model errors — `isError: true` with the errors; an agent's repeated call in the same session (`Mcp-Session-Id`) does not run the command twice. The external API contract (§31.3.1) does not restrict MCP: it is a user interface, like the UI. There are no MCP resources or templates: all reading is query tools.
 - **Tests** — `reasonrd test --driver mcp`: steps are `tools/call` from the step's caller.
+- **The authors' tools** are an MCP server too, for an agent that has no terminal: `reasonrd mcp --dev [--config file] [--ui dir] [module]` on stdio serves `check`, `format`, `explain_code`, `explain`, `docs`, `test`, `impact`, `states`, `graph`, `sensitive`, `dev_start`, `dev_status`, `dev_stop`, `demo_list`, `demo_load` and `manual_test` for the one module given at the start. It writes only that module's files (`format`); the dev server listens on localhost; the configuration is the start's, never a tool's argument; there is no deploy, migration or release. A platform's engine built from the standard one serves the same tools.
 
 ### 31.4. UI
 

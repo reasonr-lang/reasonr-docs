@@ -17,6 +17,6 @@ When the model needs another system, a payment service, an SMS provider, an insu
 
 ## What the integration developer gets for free
 
-The engine signs every request with its key, retries until the model's deadline timer fires, gives every request an idempotency key, and keeps the personal values it carries encrypted until they leave. The integration service only translates.
+The engine signs every request with its key, retries until the model's deadline timer fires, gives every request an idempotency key, and keeps the sensitive values it carries encrypted until they leave. The integration service only translates.
 
 Next: [a platform change](6-platform-change.md).

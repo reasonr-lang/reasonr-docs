@@ -76,16 +76,16 @@ role admin
 
 actor Customer
   id uuid
-  @personal phone string?
+  @sensitive phone string?
 
   @unique(phoneTaken)
   index byPhone(phone)
 
   @create
-  command(admin) Register(@personal phoneNumber string)
+  command(admin) Register(@sensitive phoneNumber string)
     registered(phoneNumber: phoneNumber)
 
-  event registered(@personal phoneNumber string?)
+  event registered(@sensitive phoneNumber string?)
     phone = phoneNumber
 
   error phoneTaken
@@ -93,11 +93,12 @@ actor Customer
 
 | Annotation | On | Page |
 |---|---|---|
-| `@personal`, `@personal(subject)` | fields, parameters | [personal data](personal-data.md) |
+| `@sensitive`, `@sensitive(subject)` | fields, parameters | [sensitive data](sensitive-data.md) |
 | `@unique(error)`, `@text`, `@recent` | indexes | [aggregates](aggregates.md#indexes), [queries](queries.md) |
 | `@create` | commands | [aggregates](aggregates.md#identifiers) |
 | `@when(state, …)` | commands | [state machines](state-machines.md) |
 | `@title("…")` | apps, screens, commands, events, errors, notifications | [errors and notifications](errors-and-notifications.md), [texts](texts.md) |
+| `@mcp("…")`, `@mcp(hidden)` | public commands, queries, their parameters | [commands](commands.md#descriptions-for-agents) |
 | `@sorts(…)` | queries | [queries](queries.md) |
 | `@cache(duration)` | external queries | [external systems](external-systems.md) |
 | `@was(old)` | published names | [the API contract](../03-engine/README.md) |

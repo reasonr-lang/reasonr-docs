@@ -1,6 +1,6 @@
 # 3. The engine
 
-The engine runs a model: it stores its state, runs its calls as units of work, serves its API and its apps, talks to its external systems, encrypts its personal data and keeps its tenants apart. The model says nothing about any of it, so the same model runs in memory for tests, on PostgreSQL in one region, or on a replicated cluster. This part is for architects, engine developers and operators.
+The engine runs a model: it stores its state, runs its calls as units of work, serves its API and its apps, talks to its external systems, encrypts its sensitive data and keeps its tenants apart. The model says nothing about any of it, so the same model runs in memory for tests, on PostgreSQL in one region, or on a replicated cluster. This part is for architects, engine developers and operators.
 
 1. [Engine kinds](kinds.md): stateless and replicated, the process roles, choosing.
 2. [Configuration](configuration.md): `engine.yaml` key by key, and checking it.
@@ -12,7 +12,7 @@ The engine runs a model: it stores its state, runs its calls as units of work, s
 8. [The bus and events](bus.md): the event store, publishing to Kafka, codecs.
 9. [Sign-in](sign-in.md): people, machines and agents; sessions; the portal; impersonation; test mode.
 10. [The interface](interface.md): the app API, the web runtime, catalogs, receipts.
-11. [Personal data](personal-data.md): keys, the KMS, forgetting, backups, rotation.
+11. [Sensitive data](sensitive-data.md): keys, the KMS, forgetting, backups, rotation.
 12. [Operations](operations.md): migrations, timers and dead letters, feature flags, demo tenants, telemetry, health.
 13. [Plugins and distributions](plugins.md): ports and adapters, `reasonr-build`, binary plugins, the standard `reasonrd`.
 14. [Performance and scale](scale.md): what the engine was measured at, and how it scales.

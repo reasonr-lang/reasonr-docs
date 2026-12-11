@@ -31,3 +31,11 @@
 ## MCP from the model
 
 **Chosen:** MCP on the HTTP ingress (`/mcp`, Streamable HTTP) and `reasonrd mcp --stdio` locally; authentication as the API's, with the protected resource metadata of MCP's authorization; tools are the public commands and queries the caller may call; queries are read-only, commands that delete or forget destructive; an idempotency key per call; calls marked in logs and metrics; tests through MCP; tools only, no resources or prompts, as every read is already a query tool. **Because** agents get the same rules as people with no adapter to write. (Plan 0013, decisions 1–9.)
+
+## Descriptions for agents as annotations
+
+**Chosen:** `@mcp("…")` on a public command, query or parameter is its description for an agent, and `@mcp(hidden)` keeps a method from agents; `##` stays the documentation for people and the tool's title; a public method without `@mcp` is a warning (W1011), whose fix copies the `##` text. **Instead of** the `##` comment as the description. **Because** a comment is written for those who read the code, its text is not checked, it cannot describe a parameter, and an agent needs other words than a colleague: when to call, what to ask first. (Plan 0040, decisions M3–M4.)
+
+## The tools over MCP
+
+**Chosen:** the authors' tools, `check`, `format`, `test`, `dev_start` and the rest, are an MCP server in the engine's binary, `reasonrd mcp --dev`, on one model's folder, writing only its files, with no deploy or migration. **Instead of** a second server in the compiler's binary, or the terminal only. **Because** product engineers who come from analysis work with an agent in words and have no terminal; one server is one connection, and a platform's own engine, built from the standard one, has it for free. (Plan 0040, decisions M1–M2.)

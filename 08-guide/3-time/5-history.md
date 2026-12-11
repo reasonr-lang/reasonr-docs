@@ -47,9 +47,11 @@ aggregate Appointment
 
 **The history is the events, so it cannot disagree with the data.** There is no separate audit table that someone forgot to fill.
 
-Why: in ordinary systems the audit log is written beside the data, and one day it is not. Here the data is made from the events, and the history is the same events read back. Personal values in it read as empty once the person is forgotten ([lesson 4.4](../4-people/4-personal-data.md)).
+Why: in ordinary systems the audit log is written beside the data, and one day it is not. Here the data is made from the events, and the history is the same events read back. Sensitive values in it read as empty once the person is forgotten ([lesson 4.4](../4-people/4-sensitive-data.md)).
 
 ## Check it
+
+**Ask the agent:** "add this test and run the tests" (the [`test`](../../04-tools/mcp-tools.md#the-tools) tool). **In the terminal:** `reasonrd test .` ([the loop](../0-start/3-install-and-loop.md#in-the-terminal)).
 
 ```rr continue test
 # file: history.test.rr
@@ -75,6 +77,8 @@ aggregate Appointment
   @title("Cancelled by {who}")
   event cancelled(reason string)
 ```
+
+**Ask the agent:** "check the model and fix it"; for a code it does not know, it reads the explanation (the [`check`](../../04-tools/mcp-tools.md#the-tools), [`explain_code`](../../04-tools/mcp-tools.md#the-tools) tools). **In the terminal:** `reasonr check .`, `reasonr diag explain E0714`.
 
 ## Try it
 

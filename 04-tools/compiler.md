@@ -27,7 +27,7 @@ A diagnostic is a code, a place and a message; many carry **fixes**, text edits 
 | `reasonr graph --contexts` | the context map: the ACLs between bounded contexts |
 | `reasonr graph --app Taxi` | an app's screens and navigation |
 | `reasonr states [Type]` | the state machines as diagrams |
-| `reasonr pii` | the personal data map: fields and parameters by subject, where values go, where a subject is forgotten |
+| `reasonr sensitive` | the sensitive data map: fields and parameters by subject, where values go, where a subject is forgotten |
 | `reasonr extract Dispatch` | what changes if a bounded context runs as its own process |
 | `reasonr feature list` | the feature flags: their date, age, readers and tests |
 

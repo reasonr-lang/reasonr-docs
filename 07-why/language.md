@@ -16,7 +16,7 @@ The decisions that shaped how ReasonR reads. Each says what was chosen, what it 
 
 ## Annotations and method chains (v0.3)
 
-**Chosen:** marks as annotations above a declaration (`@personal`, `@unique(error)`, `@create`, `@title`); searches as method chains (`[Ride].where(…).sort(…).page(…)`); built-in operations as calls (`cancel(t)`, `forget(id)`); test steps as `call.as(who)`. **Instead of** the v0.2 syntax of trailing words (`personal`, `unique phoneTaken`, `is none`, search sections without dots). **Because** code that reads like the code agents and engineers know. The old syntax was rejected at once, as no outside model existed (E0022); `reasonr fmt --migrate` rewrites it, and the check of the migration was that every model's bytecode hash stayed the same. (Plan 0025, decisions 1–6.)
+**Chosen:** marks as annotations above a declaration (`@sensitive`, `@unique(error)`, `@create`, `@title`); searches as method chains (`[Ride].where(…).sort(…).page(…)`); built-in operations as calls (`cancel(t)`, `forget(id)`); test steps as `call.as(who)`. **Instead of** the v0.2 syntax of trailing words (`personal`, `unique phoneTaken`, `is none`, search sections without dots). **Because** code that reads like the code agents and engineers know. The old syntax was rejected at once, as no outside model existed (E0022); `reasonr fmt --migrate` rewrites it, and the check of the migration was that every model's bytecode hash stayed the same. (Plan 0025, decisions 1–6.)
 
 ## Reserved and contextual keywords
 

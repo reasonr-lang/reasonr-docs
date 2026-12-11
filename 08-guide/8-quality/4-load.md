@@ -44,7 +44,9 @@ Why: a product engineer writes what a user does and what is fast enough; how har
 
 ## Check it
 
-`reasonrd test .` runs a load test once, without its statistics, so it stays a working test between load runs.
+**Ask the agent:** "run the tests"; a load run itself needs a terminal, so the agent runs it there, or you do (the [`test`](../../04-tools/mcp-tools.md#the-tools) tool). **In the terminal:** `reasonrd test .` ([the loop](../0-start/3-install-and-loop.md#in-the-terminal)).
+
+The tests run a load test once, without its statistics, so it stays a working test between load runs.
 
 ## Try it
 

@@ -15,7 +15,7 @@ value PatientInfo
 actor Patient
   id uuid
   name string
-  @personal phone string?
+  @sensitive phone string?
   policy string?
 
   @unique(phoneTaken)
@@ -25,7 +25,8 @@ actor Patient
 
   ## Registers a patient: they register themselves, or the reception does
   @title("Register {fullName}")
-  command(self, receptionist) Register(fullName string, @personal phoneNumber string)
+  @mcp("Registers a patient with their full name and phone: a person registers themselves, or the reception does.")
+  command(self, receptionist) Register(fullName string, @sensitive phoneNumber string)
     if [id]
       alreadyRegistered()
     if fullName.trim() == ""
@@ -36,16 +37,19 @@ actor Patient
       return
     registered(fullName: fullName.trim(), phoneNumber: phoneNumber)
 
-  command(self, receptionist) ChangePhone(@personal newPhone string)
+  @mcp("Changes a patient's phone.")
+  command(self, receptionist) ChangePhone(@sensitive newPhone string)
     if !newPhone.matches("[+][0-9]{{10,14}}")
       badPhone()
       return
     phoneChanged(newPhone: newPhone)
 
+  @mcp("Sets the number of a patient's insurance policy.")
   command(self, receptionist) SetPolicy(number string)
     policySet(number: number)
 
   ## Erases the patient's personal data everywhere
+  @mcp("Erases the patient's personal data everywhere; this cannot be undone. Ask the patient to confirm first.")
   command(self, admin) Forget()
     forget(id)
 
@@ -55,11 +59,11 @@ actor Patient
     if smsReminders && phone != none
       Sms.send(phone: phone, text: "See you at the clinic on {startsAt}")
 
-  event registered(fullName string, @personal phoneNumber string?)
+  event registered(fullName string, @sensitive phoneNumber string?)
     name = fullName
     phone = phoneNumber
 
-  event phoneChanged(@personal newPhone string?)
+  event phoneChanged(@sensitive newPhone string?)
     phone = newPhone
 
   event policySet(number string)
@@ -74,6 +78,7 @@ actor Patient
   error phoneTaken
   error notFound
 
+  @mcp("A patient's card: their name, phone and policy.")
   query(receptionist) Card(patientId Patient.Id) PatientCard
     let p = [patientId]
     if p == none
@@ -82,6 +87,7 @@ actor Patient
     return PatientCard(name: p.name, phone: p.phone, policy: p.policy)
 
   ## The calling patient's own card
+  @mcp("The signed-in patient's own card.")
   query(Patient) Me() PatientCard
     let p = [me]
     if p == none
@@ -89,6 +95,7 @@ actor Patient
       return
     return PatientCard(name: p.name, phone: p.phone, policy: p.policy)
 
+  @mcp("Patients whose name or phone contains the text; use it to turn what the user says into a patient.")
   query(receptionist) Find(text string?) list<PatientRow>
     return [Patient]
       .where(byName.matches(text))

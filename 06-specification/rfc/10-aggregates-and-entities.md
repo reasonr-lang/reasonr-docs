@@ -6,7 +6,7 @@
 aggregate <Name>
   id <strategy or type>
 
-  [@personal[(<subject>)]] <field> <Type> [= value]
+  [@sensitive[(<subject>)]] <field> <Type> [= value]
   ...
 
   [@unique(<error>)]
@@ -50,7 +50,7 @@ The identifier of a type keyed by its caller is made of its key: `Shift.Id(Shift
 ```rr fragment
 actor Customer
   id uuid
-  @personal phone string?
+  @sensitive phone string?
 
   @unique(phoneTaken)
   index byPhone(phone)
@@ -103,7 +103,7 @@ The short form `if [x]` is allowed **only** for entity and projection access. Ot
 4. In every other case — a list literal.
 
 ```rr fragment
-command(self) SignUp(@personal phoneNumber string)
+command(self) SignUp(@sensitive phoneNumber string)
   if [id]                          # the entity already exists
     alreadyRegistered()
     return
@@ -122,7 +122,7 @@ command(customer, support) Cancel(reason string)
 - Fields are **private**. Only commands, events, queries and rules of the same entity read them.
 - Fields change **only in events**.
 - A default is set explicitly (`blocked bool = false`) or comes from the type ([§7.3](07-type-system.md#73-default-values)).
-- Personal data is marked with the `personal` attribute (see [§20](20-personal-data-and-crypto-shredding.md#20-personal-data-and-crypto-shredding)).
+- Sensitive data is marked with the `@sensitive` annotation (see [§20](20-sensitive-data-and-crypto-shredding.md#20-sensitive-data-and-crypto-shredding)).
 
 ### 10.5. Indexes
 

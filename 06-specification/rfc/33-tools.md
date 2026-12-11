@@ -16,13 +16,13 @@
 | `reasonr-ui dev\|test\|build\|types\|typecheck` | The platform UI build (package `@tycheg/reasonr-vite`): primitive implementations, their tests, a dev server with a proxy to the engine and the primitives page `/ui/_primitives`, a build with a manifest, interfaces from the model |
 | `reasonrd check [--config engine.yaml]`; `reasonr-build [-f components.yaml]` | The engine configuration against the models: the base one and with extensions (§31.1); a server with its own set of adapters, built from a manifest |
 | `reasonrd migrate [--run <migration>]` | Migrations: the store schema by the model, manual migrations |
-| `reasonrd pii rotate [--from <engine.yaml>]` | Rewrap tenant keys with a new KMS master key (`--from` — a configuration with the previous `crypto.kms`; without it — with a new key version of the same KMS) |
-| `reasonrd pii replay --since <time>` | After restoring the main database from a backup, repeat the `forget`s from the `crypto.forget_log` journal written no earlier than the backup time |
+| `reasonrd sensitive rotate [--from <engine.yaml>]` | Rewrap tenant keys with a new KMS master key (`--from` — a configuration with the previous `crypto.kms`; without it — with a new key version of the same KMS) |
+| `reasonrd sensitive replay --since <time>` | After restoring the main database from a backup, repeat the `forget`s from the `crypto.forget_log` journal written no earlier than the backup time |
 | `reasonr feature list [--format json]`, `reasonr feature remove <flag> [--off]` | Feature flags of the sources (§23.4); removing a rolled-out flag from the code: the "on" branch stays (`--off` — the "off" one) |
 | `reasonrd feature list\|on\|off [--config engine.yaml]` | Feature flags in production: the code's flags with date and rollout; switching on and off by level — actor, role in a tenant, tenant, everyone |
 | `reasonr graph` | Mermaid diagrams of commands, events, calls, timers and external systems — an Event Storming board from code; `--contexts` — the context map with ACLs |
 | `reasonr explain Order.Cancel` | A natural-language description of a command: who may call it, what it checks, what it changes |
-| `reasonr pii` | The personal data map: which fields, whose, where they flow |
+| `reasonr sensitive` | The sensitive data map: which fields, whose, where they flow |
 | `reasonr extract Context` | An analysis of extracting a bounded context into a separate process (§23.2) |
 | `reasonrd perf smoke\|load\|capacity [--rate n/s] [--duration d] [--ramp d] [--config \| --url] [--baseline report.json] [--format json]` | Performance tests `*.perf.rr` (§27.6): an open load model, latencies, `then` checks over `stats` and `baseline` |
 | `reasonrd demo list`, `reasonrd demo load "<scenario>" --tenant demo (--config \| --url) [--repeat n --parallel n --seed n]` | Demo data (§27.5): `*.demo.rr` scenarios fill a tenant with `demo: true` |

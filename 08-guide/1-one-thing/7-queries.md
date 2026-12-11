@@ -57,6 +57,8 @@ Why: the screens, other systems and agents depend on the queries, not on the fie
 
 ## Check it
 
+**Ask the agent:** "add this test and run the tests" (the [`test`](../../04-tools/mcp-tools.md#the-tools) tool). **In the terminal:** `reasonrd test .` ([the loop](../0-start/3-install-and-loop.md#in-the-terminal)).
+
 ```rr continue test
 # file: card.test.rr
 test "The reception sees a patient's card"
@@ -102,6 +104,8 @@ error E0219: 'p' may be none: check is not none first or use ?.
 ```
 
 Either check first, as above, or say what a missing patient gives: `p?.name ?? ""` reads "the name if the patient exists, otherwise empty".
+
+**Ask the agent:** "check the model and fix it"; for a code it does not know, it reads the explanation (the [`check`](../../04-tools/mcp-tools.md#the-tools), [`explain_code`](../../04-tools/mcp-tools.md#the-tools) tools). **In the terminal:** `reasonr check .`, `reasonr diag explain E0219`.
 
 ## Try it
 

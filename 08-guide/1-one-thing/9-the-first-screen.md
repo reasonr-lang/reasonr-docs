@@ -77,13 +77,9 @@ Why: your screens stay short and readable, a whole product can change its look w
 
 ## Check it
 
-The tests of the model are the tests of the screens too:
+**Ask the agent:** "run the tests through the app in a browser" (the [`test`](../../04-tools/mcp-tools.md#the-tools) tool). **In the terminal:** `reasonrd test --driver web .` ([the loop](../0-start/3-install-and-loop.md#in-the-terminal)).
 
-```sh
-reasonrd test --driver web .
-```
-
-runs every test through the app in a browser: the runner opens the screen, fills the form, presses the button and reads the table. [Lesson 5.5](../5-interface/5-testing-screens.md) explains how.
+The tests of the model are the tests of the screens too: this run goes through the app in a browser: the runner opens the screen, fills the form, presses the button and reads the table. [Lesson 5.5](../5-interface/5-testing-screens.md) explains how.
 
 ## When it goes wrong
 
@@ -97,6 +93,8 @@ screen Patients
 ```
 
 The compiler checks every binding of a screen: here, `Patient.All` names nothing it knows.
+
+**Ask the agent:** "check the model and fix it"; for a code it does not know, it reads the explanation (the [`check`](../../04-tools/mcp-tools.md#the-tools), [`explain_code`](../../04-tools/mcp-tools.md#the-tools) tools). **In the terminal:** `reasonr check .`, `reasonr diag explain E0703`.
 
 ## Try it
 

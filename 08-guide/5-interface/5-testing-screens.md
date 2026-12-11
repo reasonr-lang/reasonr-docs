@@ -54,6 +54,8 @@ Why: the same test checks the logic, the API and every way into the feature thro
 
 ## Check it
 
+**Ask the agent:** "run the tests through the apps, with the coverage of the screens" (the [`test`](../../04-tools/mcp-tools.md#the-tools) tool). **In the terminal:** `reasonrd test --driver memory,web --coverage ui,transitions,model .` ([the loop](../0-start/3-install-and-loop.md#in-the-terminal)).
+
 On the clinic, in [`examples/clinic`](../../examples/clinic):
 
 ```sh

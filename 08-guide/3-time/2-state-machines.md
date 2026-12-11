@@ -87,6 +87,8 @@ The machine also has `on enter(state)` and `on leave(state)`, to do something on
 
 ## Check it
 
+**Ask the agent:** "add this test and run the tests" (the [`test`](../../04-tools/mcp-tools.md#the-tools) tool). **In the terminal:** `reasonrd test .` ([the loop](../0-start/3-install-and-loop.md#in-the-terminal)).
+
 ```rr continue test
 # file: life.test.rr
 let visit = now + 2d
@@ -128,6 +130,8 @@ aggregate Appointment
     booked: [visited, cancelled],
   ])
 ```
+
+**Ask the agent:** "check the model and fix it"; for a code it does not know, it reads the explanation (the [`check`](../../04-tools/mcp-tools.md#the-tools), [`explain_code`](../../04-tools/mcp-tools.md#the-tools) tools). **In the terminal:** `reasonr check .`, `reasonr diag explain E1271`.
 
 ## Try it
 

@@ -516,7 +516,7 @@ Here the check in `SetOverdraft` has changed: the tests that set no overdraft (j
 
 ### 27.5. Demo scenarios
 
-A demo scenario fills a tenant with plausible data **only with public commands**, like a test: the data is consistent — events, projections, uniqueness, personal data, timers. A scenario is `demo "Name"` in a `*.demo.rr` file: its body is the steps — what the `given` of a test holds, without the word; such a file holds only scenarios, and `when` and `then` checks belong to tests (E0805). Loops, `faker` and `clock(…)` work as in tests. `reasonrd test` runs demos in memory together with the tests: a step error is a failure.
+A demo scenario fills a tenant with plausible data **only with public commands**, like a test: the data is consistent — events, projections, uniqueness, sensitive data, timers. A scenario is `demo "Name"` in a `*.demo.rr` file: its body is the steps — what the `given` of a test holds, without the word; such a file holds only scenarios, and `when` and `then` checks belong to tests (E0805). Loops, `faker` and `clock(…)` work as in tests. `reasonrd test` runs demos in memory together with the tests: a step error is a failure.
 
 ```rr from=compiler:examples/taxi/src/contexts/Ordering/moscow.demo.rr
 # taxi/contexts/Ordering/moscow.demo.rr

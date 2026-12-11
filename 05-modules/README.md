@@ -11,7 +11,7 @@ The standard modules: what each gives, how it is configured, how it is checked. 
 | [PostgreSQL](postgres.md) (`reasonr-postgres`) | engine adapters | every store, the notification hub |
 | [MongoDB](mongodb.md) (`reasonr-mongodb`) | engine adapters | every store |
 | [Kafka](kafka.md) (`reasonr-kafka`) | engine adapters | the bus, the requests' transport |
-| [Vault](vault.md) (`reasonr-vault`) | an engine adapter | the personal data's master key |
+| [Vault](vault.md) (`reasonr-vault`) | an engine adapter | the sensitive data's master key |
 | [The distribution](distribution.md) (`reasonr-dist`) | a binary | the standard `reasonrd` with the official plugins |
 
 Each module's repository holds its own development notes and tests; these pages are what its users need.

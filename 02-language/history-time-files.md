@@ -32,7 +32,7 @@ aggregate Ride
 
 - `history(id, pageReq)` gives a page, `history(id, n)` the last `n`.
 - A row is a value with any of `name` (the event), `text` (the event's `@title` with its arguments, or its name in words), `at` (when its unit of work committed) and `args` (the arguments as text). Other fields are E1276; `history` outside such a query is E1275.
-- Personal arguments read as empty ([personal data](personal-data.md)).
+- Sensitive arguments read as empty ([sensitive data](sensitive-data.md)).
 - A screen shows it with a `Timeline`.
 
 **How the engine reads it.** From the event store, when `events:` in `engine.yaml` names one, written after commit: a query made right after a command waits until the store has that command's events, so a caller sees its own change. Without an event store, from the events the memory store keeps per entity.

@@ -14,7 +14,7 @@ role payments
 
 ## Text messages; nobody answers
 external Sms
-  request send(@personal phone string, text string)
+  request send(@sensitive phone string, text string)
 
 ## Card payments: the answer comes as Appointment.Paid or Appointment.Declined
 external(payments) Payments
@@ -22,7 +22,7 @@ external(payments) Payments
 
 actor Patient
   id uuid
-  @personal phone string?
+  @sensitive phone string?
 
   command remind(text string)
     if phone != none
@@ -61,7 +61,7 @@ aggregate Appointment
 ## Read it
 
 - `external Sms` / `request send(...)`: the model may ask the SMS service to send a text. Nobody answers.
-- `@personal phone string`: the phone travels to the SMS service as personal data ([lesson 4.4](../4-people/4-personal-data.md)).
+- `@sensitive phone string`: the phone travels to the SMS service as sensitive data ([lesson 4.4](../4-people/4-sensitive-data.md)).
 - `external(payments) Payments`: the payment service answers as a user with the role `payments`, by calling `Paid` or `Declined`.
 - `timeout Timer.Id`: the request's deadline is a timer of the model. Until it fires or is cancelled, the engine keeps retrying to deliver the request; its command `noAnswer` is what happens when nothing came back.
 
@@ -76,6 +76,8 @@ Why: the model says what the clinic needs from the outside world in its own word
 How the task for an integration developer is set and accepted: [an integration](../how-we-work/5-integration.md).
 
 ## Check it
+
+**Ask the agent:** "add this test and run the tests" (the [`test`](../../04-tools/mcp-tools.md#the-tools) tool). **In the terminal:** `reasonrd test .` ([the loop](../0-start/3-install-and-loop.md#in-the-terminal)).
 
 ```rr continue test
 # file: outside.test.rr
@@ -96,7 +98,7 @@ test "No answer in 15 minutes is a decline"
 
 ## When it goes wrong
 
-A personal value sent in a parameter that is not marked personal:
+A sensitive value sent in a parameter that is not marked `@sensitive`:
 
 ```rr fails E0901
 external Sms
@@ -104,12 +106,14 @@ external Sms
 
 actor Patient
   id uuid
-  @personal phone string?
+  @sensitive phone string?
 
   command remind()
     if phone != none
       Sms.send(phone: phone, text: "See you tomorrow")
 ```
+
+**Ask the agent:** "check the model and fix it"; for a code it does not know, it reads the explanation (the [`check`](../../04-tools/mcp-tools.md#the-tools), [`explain_code`](../../04-tools/mcp-tools.md#the-tools) tools). **In the terminal:** `reasonr check .`, `reasonr diag explain E0901`.
 
 ## Try it
 

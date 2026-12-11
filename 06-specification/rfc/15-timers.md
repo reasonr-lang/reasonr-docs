@@ -116,7 +116,7 @@ aggregate Ride
   - `args`, the arguments as text: a string as it is, other values in canonical JSON.
 
   Other fields are E1276. Outside such a query, history is E1275.
-- Personal arguments read as empty.
+- Sensitive arguments read as empty.
 - The engine reads the history it keeps: the event store of `events:` (`port.EventHistory`), written after commit — a query with `after` waits until it has the events of that position, so a caller sees the events of its own command; without `events:`, the events the memory store keeps per entity.
 
 **Files** (plan 0028). The type `file` is an uploaded file. It has `id`, `name`, `media` and `size bigint`.

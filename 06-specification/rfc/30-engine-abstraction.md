@@ -169,7 +169,7 @@ type BusinessError struct {
 	Owner    TypeRef // the entity or projection that declared the error; 0 — built-in
 	Name     string
 	Args     Record
-	Subjects []ArgSubject // personal data subjects in the arguments (§20.2)
+	Subjects []ArgSubject // sensitive data subjects in the arguments (§20.2)
 }
 ```
 
@@ -237,7 +237,7 @@ type Notification struct {
 	Name  MethodRef
 	Args  Record
 	To    Value // the actor id; KindNone — to the initiator of the root command
-	// Subjects are the personal data subjects in the arguments (§20.2).
+	// Subjects are the sensitive data subjects in the arguments (§20.2).
 	Subjects []ArgSubject
 }
 
@@ -247,17 +247,17 @@ type ExternalRequest struct {
 	Args    Record
 	Timeout time.Duration // 0 — not set
 	Key     Value         // a unique request id (for idempotency at the recipient)
-	// Subjects are the personal data subjects in the arguments (§20.2).
+	// Subjects are the sensitive data subjects in the arguments (§20.2).
 	Subjects []ArgSubject
 }
 
-// Subject is a personal data subject.
+// Subject is a sensitive data subject.
 type Subject struct {
 	Type TypeRef
 	ID   Value
 }
 
-// ArgSubject is a personal data subject in argument Arg (the parameter
+// ArgSubject is a sensitive data subject in argument Arg (the parameter
 // number); an argument with data of several subjects has several entries.
 type ArgSubject struct {
 	Arg     int
@@ -273,7 +273,7 @@ type ArgSubject struct {
 type Env interface {
 	// Load returns an entity or projection record.
 	// If there is none — default values, exists=false, version=0.
-	// Personal fields of a subject whose key is destroyed come back as KindNone.
+	// Sensitive fields of a subject whose key is destroyed come back as KindNone.
 	Load(ctx context.Context, a *Arena, t TypeRef, id Value) (state Record, version uint64, exists bool, err error)
 	// Find searches by an index. The compiler has already checked the spec.
 	Find(ctx context.Context, a *Arena, q *FindSpec) (Rows, error)

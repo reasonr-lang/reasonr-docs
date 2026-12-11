@@ -14,7 +14,7 @@ The engine keeps the schema of each tenant's model in the database. At start, an
 | a new index | automatic; a unique one is checked first, and the migration stops with the duplicates listed |
 | a new event argument with a default | automatic: old events read it as the default |
 | widening `int` to `bigint` | automatic |
-| a field becomes, or stops being, personal | automatic: encrypted or decrypted in rows ([personal data](personal-data.md#when-the-marking-changes)) |
+| a field becomes, or stops being, `@sensitive` | automatic: encrypted or decrypted in rows ([sensitive data](sensitive-data.md#when-the-marking-changes)) |
 | removing an event's argument or changing its type | forbidden: a new event instead |
 | changing a field's type | a manual migration |
 | removing a command that scheduled timers name | a manual migration |
@@ -78,7 +78,7 @@ telemetry:
   metrics: { type: prometheus, listen: ":9100" }
 ```
 
-- **Logs** are `slog`, to standard output. Arguments marked personal never reach them.
+- **Logs** are `slog`, to standard output. Arguments marked `@sensitive` never reach them.
 - **Metrics** are Prometheus, on their own listener or at `/metrics`:
 
   | Metric | What |

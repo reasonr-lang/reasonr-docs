@@ -50,7 +50,7 @@ A large aggregate may be split across files of its context: `aggregate Ride` in 
 - **Fields are private.** Only the aggregate's own commands, events, queries and rules read them. Others see what its queries return.
 - **Fields change only in events.** A command decides and raises an event; the event assigns the fields ([events](events.md)).
 - **A default** is the type's (`false`, `0`, `""`, the first enumeration value), or a `= value`. An identifier field has no default, so it is optional: `ride Ride.Id?`.
-- **Personal data** is marked `@personal` ([personal data](personal-data.md)).
+- **Sensitive data** is marked `@sensitive` ([sensitive data](sensitive-data.md)).
 
 ## Identifiers
 

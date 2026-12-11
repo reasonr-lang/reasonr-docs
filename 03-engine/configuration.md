@@ -7,7 +7,7 @@ reasonrd check --config engine.yaml src      # the configuration against the mod
 reasonrd --config engine.yaml --model src    # the server; it runs the same check at start
 ```
 
-An unknown key is an error with its line, so a misspelled setting never passes silently. `reasonrd check` also checks the configuration against the model: a projection that can only be synchronous, a store's capabilities, an external system with no transport, a missing key store for personal data (C0007), a forget journal in the main database (C0009, a warning).
+An unknown key is an error with its line, so a misspelled setting never passes silently. `reasonrd check` also checks the configuration against the model: a projection that can only be synchronous, a store's capabilities, an external system with no transport, a missing key store for sensitive data (C0007), a forget journal in the main database (C0009, a warning).
 
 ## A complete example
 
@@ -89,7 +89,7 @@ limits: { retries: 16, consistency_wait: 2s, idempotency_ttl: 24h }
 | `files` | the directory of uploaded files | [files](../02-language/history-time-files.md#files) |
 | `features` | the store of the flags | [operations](operations.md#feature-flags) |
 | `contexts` | the bounded contexts of this process | [engine kinds](kinds.md#stateless) |
-| `crypto` | `kms`, `cache` (`subjects`, `ttl`), `forget_log` | [personal data](personal-data.md) |
+| `crypto` | `kms`, `cache` (`subjects`, `ttl`), `forget_log` | [sensitive data](sensitive-data.md) |
 | `bus` | `type`, the adapter's settings, `topic`, `notifications`, `codec`, `create_topics` | [the bus and events](bus.md) |
 | `integrations` | `workers`, `retry`, `auth`, `default` and a transport per system | [integrations](integrations.md) |
 | `notifications` | `hub` (between instances), `delivery` (`websocket`, `longpoll`) | [the HTTP API](http-api.md#notifications) |

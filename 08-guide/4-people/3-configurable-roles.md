@@ -53,6 +53,8 @@ Why: an organization changes its roles every month, and should not need a releas
 
 ## Check it
 
+**Ask the agent:** "add this test and run the tests" (the [`test`](../../04-tools/mcp-tools.md#the-tools) tool). **In the terminal:** `reasonrd test .` ([the loop](../0-start/3-install-and-loop.md#in-the-terminal)).
+
 ```rr continue test
 # file: roles.test.rr
 test "A senior receptionist cancels, a receptionist cannot"
@@ -90,8 +92,10 @@ actor Staff(std.HasRoles<StaffRole, admin>)
 permissions(Desk, [Appointment.Cancel])
 ```
 
+**Ask the agent:** "check the model and fix it"; for a code it does not know, it reads the explanation (the [`check`](../../04-tools/mcp-tools.md#the-tools), [`explain_code`](../../04-tools/mcp-tools.md#the-tools) tools). **In the terminal:** `reasonr check .`, `reasonr diag explain E1254`.
+
 ## Try it
 
 Name a group of permissions, "the reception desk", with `permissions(Desk, [Appointment.Cancel, Appointment.Card])`, and define the senior role with `[Desk]` instead of the two names. Answer: [appendix E, 4.3](../appendix/e-answers.md#43-roles-set-by-the-administrator).
 
-Next: [medical data and "forget me"](4-personal-data.md).
+Next: [medical data and "forget me"](4-sensitive-data.md).
