@@ -61,9 +61,9 @@ Inside a context, folders only group files, and a file's suffix says what it is:
 ```yaml
 src: src
 platform:
-  image: fareline-engine:0.7.3
+  image: fareline-engine:0.7.4
 requires:
-  github.com/tycheg/reasonr-auth: v0.7.3
+  github.com/tycheg/reasonr-auth: v0.7.4
   github.com/tycheg/pilot-geo: v0.7.3
 ```
 
