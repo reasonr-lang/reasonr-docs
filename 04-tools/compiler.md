@@ -53,6 +53,7 @@ A diagnostic is a code, a place and a message; many carry **fixes**, text edits 
 ## Projects and modules
 
 ```sh
+reasonr new acme         # a project from the template: the model, the integrations, the interface, the platform; --split for four repositories
 reasonr mod download     # the required modules into the module cache, reasonr.lock
 reasonr mod verify       # the cache against reasonr.lock
 reasonr test             # the tests on the project's engine (reasonr.yaml's platform)
@@ -60,7 +61,7 @@ reasonr dev              # the platform's debug environment
 reasonr lsp              # the language server, for editors
 ```
 
-`reasonr test` and `reasonr dev` run `reasonrd` (or the platform's image) with the project's sources, passing their flags on: a product engineer never needs to know which engine the project runs on.
+`reasonr new` is described in [a project](../01-getting-started/project.md#start-a-project). `reasonr test` and `reasonr dev` run `reasonrd` (or the platform's image) with the project's sources, passing their flags on: a product engineer never needs to know which engine the project runs on.
 
 ## Why
 

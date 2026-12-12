@@ -11,6 +11,35 @@ A real system is four parts, each with its own people and usually its own reposi
 
 The model is the largest part, and its people need no other language. When a feature lacks something the model cannot say (a primitive, a system, an engine capability), the product engineer **orders** it from the part that owns it, and the model declares what it needs: a `primitive`, an `external` system, a native function. The other parts read the model and never edit it.
 
+## Start a project
+
+`reasonr new` makes the four parts from the template, each with its Makefile, its CI and a README for its people:
+
+```sh
+reasonr new acme            # one repository: acme/model, acme/integrations, acme/ui, acme/platform
+reasonr new --split acme    # four repositories: acme/acme-model, acme/acme-integrations, acme/acme-ui, acme/acme-platform
+```
+
+One repository suits a small team that changes the parts together; four suit parts with their own people and their own releases, as the pilot has. With four, each part finds the model next to it (`../acme-model`), or `make deps` checks it out by `MODEL_REPO` and `MODEL` (the address comes from `--remote`). `--title` is the name people read, `--module` the prefix of the Go modules, `--no-git` skips `git init`.
+
+What the template holds, ready to run:
+
+| Part | What is in it |
+|---|---|
+| the model | one bounded context, `Support`: staff open and close tickets; an external system, `Notifier`, with its fake; tests that cover the model; a demo; an app; `.mcp.json` for the agent's tools and `AGENTS.md` |
+| the integrations | a Go service that answers `Notifier` by the engine's contract: it checks the engine's JWT and answers with a command; its tests, one of them on `reasonrd dev` with the model |
+| the interface | the catalog `web/catalogs/default` over the standard one, with an own `Tag` and its test; the primitives' interfaces generated from the model |
+| the platform | the engine's manifest for `reasonr-build`, `engine.yaml` for production, the debugging environment, the image's Dockerfile |
+
+```sh
+cd acme/model
+make tools    # reasonr and reasonrd of the compiler's version
+make dev      # the model with its apps: http://localhost:8080/ui/Desk/
+make check    # the layout, the checks, the tests
+```
+
+The versions are the compiler's: a project made by `reasonr` 0.7.4 pins 0.7.4 everywhere. Replace the `Support` context with your own; the other parts follow the model.
+
 ## The model's directory
 
 ```text
