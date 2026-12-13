@@ -1,8 +1,8 @@
-<!-- Copied by cmd/refgen from github.com/tycheg/reasonr-compiler v0.7.4, docs/cheatsheet.md; do not edit. -->
+<!-- Copied by cmd/refgen from github.com/tycheg/reasonr-compiler v0.7.5, docs/cheatsheet.md; do not edit. -->
 
 # ReasonR in brief
 
-A cheat sheet of the language for writing a model: the syntax, the catalog and what the language does not have. The full description is the [RFC](../06-specification/rfc/README.md) (§ numbers below); the work loop and the tools are in [AGENTS.md](https://github.com/tycheg/reasonr-compiler/blob/v0.7.4/AGENTS.md). Every `rr` block here parses (`go test ./internal/parser`), and the example in §3 passes `reasonr check` and its tests.
+A cheat sheet of the language for writing a model: the syntax, the catalog and what the language does not have. The full description is the [RFC](../06-specification/rfc/README.md) (§ numbers below); the work loop and the tools are in [AGENTS.md](https://github.com/tycheg/reasonr-compiler/blob/v0.7.5/AGENTS.md). Every `rr` block here parses (`go test ./internal/parser`), and the example in §3 passes `reasonr check` and its tests.
 
 ## 1. Lexis
 

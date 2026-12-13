@@ -38,7 +38,7 @@ make dev      # the model with its apps: http://localhost:8080/ui/Desk/
 make check    # the layout, the checks, the tests
 ```
 
-The versions are the compiler's: a project made by `reasonr` 0.7.4 pins 0.7.4 everywhere. Replace the `Support` context with your own; the other parts follow the model.
+The versions are the compiler's: a project made by `reasonr` 0.7.5 pins 0.7.5 everywhere. Replace the `Support` context with your own; the other parts follow the model.
 
 ## The model's directory
 
@@ -61,10 +61,10 @@ Inside a context, folders only group files, and a file's suffix says what it is:
 ```yaml
 src: src
 platform:
-  image: fareline-engine:0.7.4
+  image: fareline-engine:0.7.5
 requires:
-  github.com/tycheg/reasonr-auth: v0.7.4
-  github.com/tycheg/pilot-geo: v0.7.3
+  github.com/tycheg/reasonr-auth: v0.7.5
+  github.com/tycheg/pilot-geo: v0.7.5
 ```
 
 - `src` is the sources' directory. Without a path, `reasonr check`, `fmt` and `build` take it.
