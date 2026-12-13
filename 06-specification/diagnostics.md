@@ -20,7 +20,7 @@ Every error (E) and warning (W) of the compiler, by code. `reasonr check` prints
 
 **E07xx:** [E0701](#e0701--invalid-primitive-declaration) · [E0702](#e0702--binding-does-not-fit-the-primitive) · [E0703](#e0703--binding-is-not-a-public-method-or-screen) · [E0704](#e0704--name-not-found-in-the-layout) · [E0705](#e0705--command-target-is-ambiguous) · [E0706](#e0706--value-type-does-not-match-the-parameter) · [E0707](#e0707--no-default-primitive) · [E0708](#e0708--argument-has-no-source) · [E0709](#e0709--invalid-on-transition) · [E0710](#e0710--screen-parameters-are-not-filled) · [E0711](#e0711--me-on-a-screen-of-different-apps) · [E0712](#e0712--invalid-default) · [E0713](#e0713--invalid-text-key) · [E0714](#e0714--invalid-text-placeholder) · [E0715](#e0715--invalid-app) · [E0716](#e0716--invalid-primitive-parameter)
 
-**E08xx:** [E0801](#e0801--invalid-given-step) · [E0802](#e0802--when-must-have-one-action) · [E0803](#e0803--as-is-not-an-actor-or-a-role) · [E0804](#e0804--invalid-then-check) · [E0805](#e0805--invalid-demo-scenario) · [E0806](#e0806--invalid-meanwhile)
+**E08xx:** [E0801](#e0801--invalid-given-step) · [E0802](#e0802--when-must-have-one-action) · [E0803](#e0803--as-is-not-an-actor-or-a-role) · [E0804](#e0804--invalid-then-check) · [E0805](#e0805--invalid-demo-scenario) · [E0806](#e0806--invalid-meanwhile) · [E0807](#e0807--invalid-lesson-or-course)
 
 **E09xx:** [E0901](#e0901--sensitive-data-leak) · [E0902](#e0902--different-sensitive-data-subject) · [E0903](#e0903--sensitive-data-into-a-non-sensitive-command-parameter) · [E0904](#e0904--sensitive-value-is-not-optional) · [E0905](#e0905--sensitive-field-in-an-index) · [E0906](#e0906--sensitive-projection-field-without-its-subject) · [E0907](#e0907--personal-is-sensitive)
 
@@ -43,6 +43,8 @@ Every error (E) and warning (W) of the compiler, by code. `reasonr check` prints
 **W13xx:** [W1301](#w1301--node-is-not-available-to-anyone-in-the-app) · [W1302](#w1302--unreachable-screen) · [W1303](#w1303--missing-text-translation)
 
 **W15xx:** [W1501](#w1501--feature-flag-without-a-test)
+
+**W16xx:** [W1601](#w1601--a-lessons-step-without-its-text)
 
 ## E0001 — unknown character
 
@@ -3631,6 +3633,72 @@ test "Two opens"
     [c].Open(codeLimit: 2).as(clerk)
   when
     [c].Open(codeLimit: 1).as(clerk)
+```
+
+## E0807 — invalid lesson or course
+
+*Error.* A lesson is an acceptance test marked `@lesson("title")` (plan 0045): a trainee takes it in the real apps, in a training tenant, with the text `##` above each step as the hint. Its title is unique. A course lists a role's lessons in order by their titles, in a `*.course.rr` file that holds only courses; it names a role of the model and lessons that exist.
+
+With the error:
+
+```rr skip
+# m.rr
+role dispatcher
+
+aggregate Ride
+  id uuid
+  rider string
+
+  @create
+  command(dispatcher) Book(riderName string)
+    booked(riderName: riderName)
+
+  event booked(riderName string)
+    rider = riderName
+
+# rides.test.rr
+let r1 = new Ride.Id
+
+@lesson("Booking a ride")
+test "A dispatcher books a ride"
+  when
+    ## Open Book, enter the rider's name and press Book.
+    [r1].Book(riderName: "Emma").as(dispatcher)
+
+# dispatcher.course.rr
+course "Dispatcher" (dispatcher)
+  "Taking an order by phone"
+```
+
+Fixed:
+
+```rr skip
+# m.rr
+role dispatcher
+
+aggregate Ride
+  id uuid
+  rider string
+
+  @create
+  command(dispatcher) Book(riderName string)
+    booked(riderName: riderName)
+
+  event booked(riderName string)
+    rider = riderName
+
+# rides.test.rr
+let r1 = new Ride.Id
+
+@lesson("Booking a ride")
+test "A dispatcher books a ride"
+  when
+    ## Open Book, enter the rider's name and press Book.
+    [r1].Book(riderName: "Emma").as(dispatcher)
+
+# dispatcher.course.rr
+course "Dispatcher" (dispatcher)
+  "Booking a ride"
 ```
 
 ## E0901 — sensitive data leak
@@ -7905,4 +7973,61 @@ test "Tips"
   let o1 = new Order.Id
   when
     [o1].LeaveTip(amount: 10).as(admin)
+```
+
+## W1601 — a lesson's step without its text
+
+*Warning.* A lesson shows the trainee the text `##` of each `when` step: where to go and what to enter. A step a person takes without one shows only the command's name. The steps of `given` are the data the lesson starts from, made by the system, and the steps of external systems are the system's: they need none.
+
+With the error:
+
+```rr skip
+# m.rr
+role dispatcher
+
+aggregate Ride
+  id uuid
+  rider string
+
+  @create
+  command(dispatcher) Book(riderName string)
+    booked(riderName: riderName)
+
+  event booked(riderName string)
+    rider = riderName
+
+# rides.test.rr
+let r1 = new Ride.Id
+
+@lesson("Booking a ride")
+test "A dispatcher books a ride"
+  when
+    [r1].Book(riderName: "Emma").as(dispatcher)
+```
+
+Fixed:
+
+```rr skip
+# m.rr
+role dispatcher
+
+aggregate Ride
+  id uuid
+  rider string
+
+  @create
+  command(dispatcher) Book(riderName string)
+    booked(riderName: riderName)
+
+  event booked(riderName string)
+    rider = riderName
+
+# rides.test.rr
+let r1 = new Ride.Id
+
+@lesson("Booking a ride")
+test "A dispatcher books a ride"
+  when
+    ## Open Book, enter the rider's name and press Book.
+    [r1].Book(riderName: "Emma").as(dispatcher)
 ```

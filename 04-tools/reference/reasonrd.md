@@ -80,6 +80,8 @@ Usage of test:
     	--driver web: show the browser window
   -impact string
     	only the tests from a reasonr impact --format json report (instead of --affected)
+  -lessons
+    	--driver manual: the lessons only (tests marked @lesson), by their courses, each step with its hint: a trainee takes them in the apps (compiler plan 0045)
   -listen string
     	the coordinator address (--serve) (default ":7070")
   -mode string
