@@ -86,7 +86,7 @@ limits: { retries: 16, consistency_wait: 2s, idempotency_ttl: 24h }
 | `state` | the store of the state (`main` by default) | [stores](stores.md) |
 | `projections` | a store per projection, `default` for the rest | [stores](stores.md#projections) |
 | `events` | the event store | [the bus and events](bus.md) |
-| `files` | the directory of uploaded files | [files](../02-language/history-time-files.md#files) |
+| `files` | the directory of uploaded files, or a bucket: `{type: s3, endpoint, bucket, region, access_key_env, secret_key_env, path_style}` | [files](#files-on-s3) |
 | `features` | the store of the flags | [operations](operations.md#feature-flags) |
 | `contexts` | the bounded contexts of this process | [engine kinds](kinds.md#stateless) |
 | `crypto` | `kms`, `cache` (`subjects`, `ttl`), `forget_log` | [sensitive data](sensitive-data.md) |
@@ -111,3 +111,21 @@ A setting that is a secret has a `…_env` twin naming an environment variable (
 | production | real stores, a key store, sign-in, the published API, the tenants |
 
 The pilot's `pilot-platform` has all three ([pilot-docs](https://github.com/tycheg/pilot-docs)).
+
+## Files on S3
+
+Uploaded files go to a bucket of an S3-compatible store instead of a directory: RustFS on premises, S3 itself, a cloud's or a customer's own. The engine makes the bucket at start if it is not there; every request is signed (AWS Signature Version 4).
+
+```yaml
+files:
+  type: s3
+  endpoint: "http://s3:9000"          # the store's address
+  bucket: files
+  region: us-east-1                   # the default
+  access_key_env: REASONR_S3_ACCESS_KEY   # the defaults: the variables of the credentials
+  secret_key_env: REASONR_S3_SECRET_KEY
+  path_style: true                    # endpoint/bucket/key, as stores on premises want (the default); false: bucket.endpoint/key
+```
+
+A file is the object `<tenant>/<id>` with its metadata beside it; the uploads no command took are swept as from a directory. The bucket's versioning and its copy to another site are the store's: the delivery plan's backups rely on them.
+
