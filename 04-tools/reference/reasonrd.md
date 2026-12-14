@@ -100,8 +100,18 @@ Usage of test:
     	the faker seed in tests and demos; 0 — from the test name
   -serve
     	coordinator: a test queue for reasonrd test-worker workers
+  -team string
+    	--training: the trainee's team (their base, their role)
   -timeout duration
     	--driver web: waiting for a page element (default 10s)
+  -trainee string
+    	--training: the trainee's id, the product's person taking the lessons
+  -trainee-name string
+    	--training: the trainee's name
+  -training string
+    	--driver manual --lessons: the product's engine whose Training module (reasonr-training) records each lesson's verdict as an attempt
+  -training-auth string
+    	--training: the Authorization header of the role trainer (default Test role=trainer: a test engine)
   -ui string
     	the web runtime build the server in process serves: a directory or a dev server address (an app's own primitives, --driver manual and web); by default the bundled one
   -url string
