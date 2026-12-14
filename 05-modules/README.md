@@ -4,6 +4,7 @@ The standard modules: what each gives, how it is configured, how it is checked. 
 
 | Module | Kind | What it gives |
 |---|---|---|
+| [Training](training.md) (`reasonr-training`) | a model module | the courses of a product's lessons, the trainees, the attempts, the exams and their questions |
 | [Authentication](authentication.md) (`reasonr-auth`) | a model module, a tool, a service, an npm package | people's accounts and sign-in through Keycloak: a realm per tenant from the model, phones, machines, agents, the sign-in portal |
 | [The web](web.md) (`reasonr-web`) | npm packages, engine plugins | the React runtime, the standard catalog, `reasonr-ui`, the web test driver |
 | [The apps for phones](mobile.md) (`reasonr-mobile`) | npm packages, an engine plugin | the React Native runtime, the standard catalog on the phone, `reasonr-mobile`, the mobile test driver |
