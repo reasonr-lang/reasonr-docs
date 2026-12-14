@@ -26,6 +26,7 @@ reasonrd demo list src
 reasonrd demo load "A week of rides" --tenant demo --config engine.yaml src
 reasonrd perf smoke|load|capacity src
 reasonrd web install --with-deps                    # Chromium for --driver web
+reasonrd mobile install --platform all              # Appium with its Android and iOS drivers for --driver mobile
 ```
 
 See [tests](../02-language/tests.md), [demos and load tests](../02-language/demos-and-load-tests.md) and [testing in CI](testing.md).

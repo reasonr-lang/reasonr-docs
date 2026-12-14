@@ -21,6 +21,7 @@ In a project, `reasonr test` with the same flags runs on the platform's engine.
 | `api` | a test-mode server: started in process on `--config`'s stores, or `--url` | each step as an HTTP call, in an ephemeral tenant per test |
 | `mcp` | the same | each step as an MCP tool call |
 | `web` | the same, and Chromium (`reasonrd web install`) | `given` through the test API, the `when` step through the apps' places in a browser; `--artifacts dir` keeps screenshots of failures |
+| `mobile` | the same, an Android emulator or an iOS simulator, Appium (`reasonrd mobile install`), the app's build | the `when` step through the apps for phones; see [the apps for phones](../05-modules/mobile.md) |
 | `manual` | a person | a checklist page where a person clicks any test through the apps |
 
 `--driver api,web` is a pipeline: each test runs through the API, then through the apps, once per place of its steps. `--parallel` sets how many tests run at once (the cores by default). `--config engine.yaml` runs the API and web drivers on the platform's real stores, each test in its own tenant of one database.
@@ -29,7 +30,7 @@ In a project, `reasonr test` with the same flags runs on the platform's engine.
 
 `--coverage` takes any of:
 
-- `ui`: the places of the apps no step went through (with `--driver web`);
+- `ui`: the places of the apps no step went through (with `--driver web`, or `--driver mobile` for the apps for phones);
 - `transitions`: the transitions and timeouts of state machines no test made;
 - `model`: the public commands and queries no step calls, the events no unit of work raises, the errors no test expects (except `@invariant`).
 
