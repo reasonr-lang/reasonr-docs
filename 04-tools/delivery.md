@@ -28,7 +28,7 @@ dependencies:
 domains: {app: https://app.acme.example, sso: https://sso.acme.example}
 ```
 
-`reasonr-deploy check` refuses a description that deploys a dependency the engine does not use or misses one it does, places a dependency where the way cannot reach it, leaves a variable the engine reads unset, or names a secret `secrets.yaml` does not; it warns of a version outside the release's support matrix (PostgreSQL 17–19, Vault 1–2 and OpenBao, Keycloak 26, RustFS 1).
+`reasonr-deploy check` refuses a description that deploys a dependency the engine does not use or misses one it does, places a dependency where the way cannot reach it, spreads a PostgreSQL cluster of Linux services over distributions (its replicas are physical copies), leaves a variable the engine reads unset, or names a secret `secrets.yaml` does not; it warns of a version outside the release's support matrix (PostgreSQL 17–19, Vault 1–2 and OpenBao, Keycloak 26, RustFS 1).
 
 ## The three ways
 
