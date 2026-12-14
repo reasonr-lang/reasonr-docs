@@ -1,5 +1,8 @@
 let lateZone = zone"Europe/London"
 
+# The visit is at 10:00 three days ahead: 82 hours after today's midnight.
+# 58 hours on, it is less than a day away at any time of day the test runs.
+
 test "eval: a patient cannot cancel within a day"
   let p1 = new Patient.Id
   let d1 = new Doctor.Id
@@ -8,7 +11,7 @@ test "eval: a patient cannot cancel within a day"
     [d1].Hire(fullName: "Dr. Brown", field: therapist, workZone: lateZone).as(admin)
     [p1].Register(fullName: "Anna Smith", phoneNumber: "+447700900001").as(p1)
     [a1].Book(withDoctor: d1, visitAt: today.addDays(3).at(time"10:00", lateZone)).as(p1)
-    clock(+2d)
+    clock(+58h)
   when
     [a1].Cancel(reason: "changed plans").as(p1)
   then
@@ -22,7 +25,7 @@ test "eval: the reception can cancel within a day"
     [d1].Hire(fullName: "Dr. Brown", field: therapist, workZone: lateZone).as(admin)
     [p1].Register(fullName: "Anna Smith", phoneNumber: "+447700900001").as(p1)
     [a1].Book(withDoctor: d1, visitAt: today.addDays(3).at(time"10:00", lateZone)).as(p1)
-    clock(+2d)
+    clock(+58h)
   when
     [a1].Cancel(reason: "the doctor asked").as(receptionist)
   then
