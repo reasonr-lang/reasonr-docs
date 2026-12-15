@@ -46,6 +46,8 @@ Usage of reasonrd migrate:
     	the engine configuration engine.yaml (by default everything is in memory, HTTP on :8080)
   -model string
     	the model module directory
+  -plan
+    	print what bringing the stores to the models would do, without doing it: the statements and their time in a transaction rolled back, the rows rewritten (run it on a copy, a drill's restore)
   -run string
     	a manual migration of the model
   -tenant string
@@ -58,6 +60,10 @@ Usage of reasonrd migrate:
 Usage of test:
   -affected
     	only the tests a change relative to --base may affect (reasonr impact)
+  -app string
+    	--driver mobile: the app's build: an .apk for Android, an .app for the iOS simulator (reasonr-mobile build)
+  -appium string
+    	--driver mobile: the Appium server; started when none answers (default "http://127.0.0.1:4723")
   -artifacts string
     	--driver web: the directory of failure screenshots
   -base string
@@ -69,9 +75,17 @@ Usage of test:
   -config string
     	the configuration of the server in process (engine.yaml); by default everything is in memory
   -coverage string
-    	comma-separated coverage reports: ui — the app places no step went through (--driver web), transitions — the state machine transitions no test went through (--driver memory), model — the public commands and queries no test calls, the events no test raises, the errors no test expects (--driver memory)
+    	comma-separated coverage reports: ui — the app places no step went through (--driver web or mobile), transitions — the state machine transitions no test went through (--driver memory), model — the public commands and queries no test calls, the events no test raises, the errors no test expects (--driver memory)
+  -device string
+    	--driver mobile: the emulator's AVD or the simulator's name; by default the running one
   -driver string
-    	comma-separated drivers: memory, api, web, mobile; a test runs on them in order (default "memory")
+    	comma-separated drivers: memory, api, mcp, web, manual, mobile; a test runs on them in order (default "memory")
+  -exam
+    	--driver manual --lessons: the courses' exam: the lessons without their hints, each in --exam-time, recorded as exam attempts; with --training the courses' questions (reasonr training questions) are published to the exam
+  -exam-mark int
+    	--exam --training: the share of right answers that passes the questions, in percent (default 80)
+  -exam-time duration
+    	--exam: a lesson's time (default 15m0s)
   -extension string
     	only the tests of the model with the extension (the base ones except exclude test, and the extension's) or base — only the base one; by default — every model
   -format string
@@ -92,10 +106,22 @@ Usage of test:
     	--driver manual: write the run's report with the tester's verdicts and comments to this Markdown file, after each test
   -parallel int
     	tests at once (default: the processors)
+  -phone string
+    	--driver manual --lessons: the deep link scheme of the app for phones (scheme of its app.json): the checklist gives the link that opens the lessons in it, the panel over the app
   -place string
     	--driver web: steps go only through this place, for example Admin.AdminOrder:Order.Cancel
+  -platform string
+    	--driver mobile: android (an emulator) or ios (a simulator) (default "android")
+  -record string
+    	--driver web: write the lessons' instructions into this directory: a page with the steps' screenshots, a video with subtitles and a voice-over (ffmpeg; Piper with --record-voice)
+  -record-lang string
+    	--record: the language of the instructions, one of the app's texts (the browser's and the steps' texts, ## [de] …); by default the model's
+  -record-voice string
+    	--record: the Piper voice of the language for the voice-over (an .onnx file; PIPER names the command)
   -run string
     	only the tests whose name matches the regular expression
+  -scheme string
+    	--driver mobile: the app's deep link scheme (scheme in app.json) (default "reasonr")
   -seed uint
     	the faker seed in tests and demos; 0 — from the test name
   -serve
@@ -241,10 +267,56 @@ Usage of test-worker:
     	the test mode server for api and web; without it — its own in this process
 ```
 
+## export
+
+```text
+Usage of reasonrd export:
+  -config string
+    	the engine configuration (default "engine.yaml")
+  -model string
+    	the model module directory
+  -out string
+    	the file of the export (- — the standard stream)
+  -tenant string
+    	the tenant (default "default")
+```
+
+## import
+
+```text
+Usage of reasonrd import:
+  -config string
+    	the engine configuration (default "engine.yaml")
+  -in string
+    	the file of the export (- — the standard stream)
+  -model string
+    	the model module directory
+  -tenant string
+    	the tenant (default "default")
+```
+
+## verify
+
+```text
+Usage of reasonrd verify:
+  -config string
+    	the engine configuration (default "engine.yaml")
+  -model string
+    	the model module directory
+  -tenant string
+    	the tenant (default "default")
+```
+
 ## dispatch
 
 ```text
 reasonrd: dispatch retry — deliver dead letters again
+```
+
+## mobile
+
+```text
+Usage: reasonrd mobile install [--platform android|ios|all]
 ```
 
 ## timers
