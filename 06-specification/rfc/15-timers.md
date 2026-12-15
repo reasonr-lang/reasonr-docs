@@ -179,7 +179,7 @@ scope EmployeeDrivers(me Employee) Driver
 **`Permission` and `Scope`** are built-in types, strings at run time:
 
 - a `Permission` is written as the path of a public command or query that a configurable actor may call: `Driver.Suspend`, or `Drivers.Driver.Suspend` from another context. The compiler checks it (E1254);
-- `permissions(DriverAdmin, [Driver.Suspend, Driver.Reinstate])` names a group, and `DriverAdmin` is a `Permission` that holds each of them. A group lists permissions, not other groups;
+- `permissions(DriverAdmin, [Driver.Suspend, Driver.Reinstate])` names a group, and `DriverAdmin` is a `Permission` that holds each of them. A group lists permissions, not other groups. Its documentation comment (`## Suspend and reinstate drivers`) says what it gives: the schema carries it as the group's title, and a role editor (`PermissionTree`) shows it;
 - a `Scope` is written as the name of a scope: `North`, or `Drivers.North` (E1255);
 - on input, the API accepts only the model's permissions, groups and scopes;
 - the schema lists the permissions and the groups. A released API version keeps them, so `reasonr check` reports a removed one (E1108). A renamed command keeps its old permission through `@was`.
