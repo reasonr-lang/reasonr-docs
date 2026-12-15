@@ -84,6 +84,7 @@ A caller with a role of `impersonation.roles` adds `X-Reasonr-Act-As: Type:id` t
 | `ingress[]` (`type: http`) | |
 |---|---|
 | `listen` | the address, `:8080` by default |
+| `drain` | how long a stopping process answers `/readyz` with 503 while it still serves, so that a balancer takes it out first: `5s` by default, none in test mode |
 | `codec`, `codecs` | the default codec and the others accepted |
 | `log` | `requests: true` logs every request |
 | `mcp` | the [MCP](mcp.md) server at `/mcp` |
