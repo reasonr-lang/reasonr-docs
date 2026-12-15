@@ -587,4 +587,6 @@ texts de
 
 A label in the user's language is looked up as: `texts` of that language → the layout string or `texts` of the base language → the name split into words (`placedAt` → "Placed at"). So the automatic UI works without texts too. Errors, notifications and events are looked up the same way, with their `@title` (§14) as the base-language text before the name in words (`noRates` → "No rates"), and the runtime has its own texts for the built-in errors: `forbidden`, `invalidArgument`, `wrongState`, `wrongTransition`, `unavailable`.
 
+The web runtime's own texts and its formats of numbers, money and dates are in English, German and Russian. The language of an app is the one the user chose, otherwise the browser's if the model or the runtime has it, otherwise the app's base language: a Russian app opened in an English browser speaks Russian.
+
 The compiler checks that a key refers to an existing name or node and that `{…}` substitutions refer to error or notification parameters, and warns about base-language texts missing from another language of the model.
