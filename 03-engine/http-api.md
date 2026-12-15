@@ -87,7 +87,7 @@ A caller with a role of `impersonation.roles` adds `X-Reasonr-Act-As: Type:id` t
 | `codec`, `codecs` | the default codec and the others accepted |
 | `log` | `requests: true` logs every request |
 | `mcp` | the [MCP](mcp.md) server at `/mcp` |
-| `assistant` | the apps' assistant at `/assistant` ([training](../04-tools/training.md#the-assistant)) |
+| `assistant` | the apps' assistant at `/assistant`: `model`, `url`, `keyEnv`, `instructions`, `instructionsURL`, `lang`, `monthlyTokens` ([training](../04-tools/training.md#the-assistant)) |
 | `live` | `debounce`, `max`, `poll` of live queries |
 | `ui` | the apps ([the interface](interface.md)) |
 

@@ -20,11 +20,11 @@ auth:
 
 | `type` | Takes | Settings |
 |---|---|---|
-| `oidc` | an OpenID Connect provider's tokens; the issuer may name the tenant (`{tenant}`), and the keys come from its discovery | `issuer`, `audience`, `leeway`, `actor` (`type`, or the claim of the id), `roles` (the claim, `roles` by default), `machine` |
+| `oidc` | an OpenID Connect provider's tokens; the issuer may name the tenant (`{tenant}`), and the keys come from its discovery | `issuer`, `internal`, `audience`, `leeway`, `actor` (`type`, or the claim of the id), `roles` (the claim, `roles` by default), `machine` |
 | `jwt` | tokens signed with a known key | `secret`/`secret_env` (HS256), `public_key` or `jwks`, `issuer`, `audience`, `leeway`, `tenant` (`claim`, `default`, `any`), `actor`, `roles` |
 | `keys` | API keys | `keys`: each a `key`/`key_env`, its `tenant`, `roles` and optional `actor` (`type`, `id`) |
 
-With **`oidc`**, the caller is the actor type `actor.type` with the token's `sub` as its id, and the roles are the flat `roles` claim. A token with the `machine` claim (`client_id` for Keycloak's service accounts) is a machine: no actor, its roles only.
+With **`oidc`**, the caller is the actor type `actor.type` with the token's `sub` as its id, and the roles are the flat `roles` claim. A token with the `machine` claim (`client_id` for Keycloak's service accounts) is a machine: no actor, its roles only. `internal` is the issuer's origin as the engine reaches it (`http://keycloak:8180`) when the public one the tokens name does not resolve inside, as in a Kubernetes cluster: the engine reads the discovery, the keys and the token endpoint there, and sends browsers to the public one.
 
 ## People
 
