@@ -104,15 +104,15 @@ balancer: {placement: compose, version: "3.0", hosts: [vm1]}                  # 
 
 **Migrations.** An index on a table with rows is built concurrently after the migration's transaction, new key columns are filled a page at a time, and the migration holds no lock writes wait on for long. A new key column on a type with rows is a change in two steps: rows the previous release writes during the rollout miss it, so the pipeline runs `reasonrd migrate --finish` once the rollout is over, and the index's queries stay behind a flag until then (W1104). A stored field renamed, or its `@sensitive` changed, is refused in one release (E1109): split it over two.
 
-**PostgreSQL's major update.** A cluster's replicas are copies of its files, which differ between majors, so `pg_upgrade` stops a cluster however many replicas it has. With several instances the next major's cluster is made beside the serving one, its schema copied and its tables filled by logical replication while the old one serves; then writes wait seconds while the new one takes the old one's last change and the connection turns to it. The old cluster is kept for a rollback. In Compose a newer `version` does it all; in Kubernetes the description names both clusters, and an upgrade Job turns the Service `postgres` once the new one is in step:
+**PostgreSQL's major update.** A cluster's replicas are copies of its files, which differ between majors, so `pg_upgrade` stops a cluster however many replicas it has. With several instances the next major's cluster is made beside the serving one, its schema copied and its tables filled by logical replication while the old one serves; then writes wait seconds while the new one takes the old one's last change and the connection turns to it. The old cluster is kept for a rollback. In Compose a newer `version` does it all; in Kubernetes the description names both clusters, and an upgrade Deployment turns the Service `postgres` once the new one is in step:
 
 ```yaml
 postgres: {placement: kubernetes, version: "19", instances: 2, cluster: postgres-19, from: {cluster: postgres, version: "18"}}
 ```
 
-Remove `from` once the new cluster serves: the old one is deleted. In Compose, `reasonr_postgres_drop_previous: true` drops the old one.
+Remove `from` once the new cluster serves: the old one is deleted. In Compose, `reasonr_postgres_drop_previous: true` drops the old one. While the new one fills, the old one's primary holds the subscriptions' slots: in Kubernetes from PostgreSQL 17 its replicas keep them, so it may switch over; otherwise (Compose, or an older major) a switchover of the old cluster loses them, and the update begins again with the new cluster removed — the upgrade says so.
 
-**The measure.** `reasonr-deploy probe` sends the environment's real API the load of the platform's `deploy/probe.yaml` — what a user does, signed in as a test user — while an update is applied, repeated as the apps repeat, and reports the failed actions, p50 and p99, and the longest gap; it exits 1 above the budget. `--url` and `--sso` reach the API another way (from inside a cluster, where a port forwarded from outside reaches one process only).
+**The measure.** `reasonr-deploy probe` sends the environment's real API the load of the platform's `deploy/probe.yaml` — what a user does, signed in as a test user — while an update is applied, repeated as the apps repeat, and reports the failed actions, p50 and p99, and the longest gap; it exits 1 above the budget. An answer without its expected text (`expect`) is a failed action too. `--url` and `--sso` reach the API another way (from inside a cluster, where a port forwarded from outside reaches one process only).
 
 ## Backups and restores
 
