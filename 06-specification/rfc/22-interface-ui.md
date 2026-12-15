@@ -421,6 +421,7 @@ A primitive made for one type of the model names it instead of a variable: `prim
 | `name(parameters) list<R>` | A query the primitive passes its values to; the query arguments bind to them by name (§22.4) | `search: Customer.FindByPhone(phoneNumber: text)` |
 | `field<R>`, `field<R, K>` | The name of a field of row `R` — any, or of type `K` | `label: phone` |
 | `screen` | A screen | |
+| `name(parameters) command` | A command the primitive calls for a row of its data with the values it passes (a board moving a card to a column). The target and the other arguments come from the row, the passed values by name, the screen parameters and constants — there is no form to enter them in; an argument the primitive cannot fill is an error (E0708). Optional only with `= none` | `move: Participation.Move` (for `move(to K) command`) |
 
 **Parts.** A complex primitive consists of zones: a table has filters, columns and row actions. `part Name(what)` declares a part and what lowercase names inside it mean; `children(what)` does the same for children written right under the primitive:
 
@@ -464,6 +465,13 @@ export interface EntityPickerProps<R, K> {
   label(row: R): string;               // row => row.phone
   rr: RR;                              // labels for UI tests (§22.10)
 }
+```
+
+A command parameter comes as a function of the row (for a primitive bound to a list or a page) and the values it passes; it resolves to `true` when the command is accepted, and the runtime itself says why it is refused:
+
+```tsx
+// web: from primitive Kanban<Row, K enum>(column field<Row, K>, move(to K) command = none) binds(list<Row>)
+move?: (row: Row, to: K) => Promise<boolean>;  // POST /app/{app}/{screen}/{node}?param=move
 ```
 
 The look, the component library and changing it are inside the implementations. Implementations change one at a time, so some primitives may be on one library and some on another while the layout stays the same.
