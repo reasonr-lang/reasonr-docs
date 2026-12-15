@@ -28,7 +28,7 @@ What the template holds, ready to run:
 |---|---|
 | the model | one bounded context, `Support`: staff open and close tickets; an external system, `Notifier`, with its fake; tests that cover the model; a demo; an app; `.mcp.json` for the agent's tools and `AGENTS.md` |
 | the integrations | a Go service that answers `Notifier` by the engine's contract: it checks the engine's JWT and answers with a command; its tests, one of them on `reasonrd dev` with the model |
-| the interface | the catalog `web/catalogs/default` over the standard one, with an own `Tag` and its test; the primitives' interfaces generated from the model |
+| the interface | the catalog `web/catalogs/default` over the standard one, with an own `Tag` and its test; the app for phones in `mobile/` with its catalog (`Tag` again); the primitives' interfaces generated from the model |
 | the platform | the engine's manifest for `reasonr-build`, `engine.yaml` for production, the debugging environment, the image's Dockerfile |
 
 ```sh

@@ -8,6 +8,7 @@ Two command-line tools do everything, and an agent reaches the same through [the
 4. [Testing in CI](testing.md): drivers, coverage, affected tests, workers, the manual driver, the report's format.
 5. [Agents](agents.md): the skills, the work loop, the JSON of diagnostics, MCP.
 6. [The tools over MCP](mcp-tools.md): connecting an agent in a chat or an editor to the tools, for work without a terminal.
+7. [Training](training.md): lessons and courses, the exam and the questions the model makes, instructions with videos from the lessons, the apps' assistant.
 
 **References,** generated from the release:
 
