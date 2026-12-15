@@ -56,9 +56,9 @@ reasonrd --config engine.yaml --model src [--roles api,timers,dispatch]
 | `reasonrd sensitive rotate [--from old.yaml]` | rewraps the tenant keys with a new master key |
 | `reasonrd topics [--format json]` | the bus's topics, for Terraform or GitOps |
 | `reasonrd api usage --url …` | who calls which API version |
-| `reasonrd export --tenant t [--out file]` | a tenant's logical backup: its state in the canonical format (NDJSON: a header, the entities, the timers, the counters) |
+| `reasonrd export --tenant t [--out file]` | a tenant's logical backup: its state in the canonical format (NDJSON: a header, the entities, the files they refer to, the history, the timers, the counters) |
 | `reasonrd import --tenant t [--in file]` | loads an export into an empty tenant, in any store and engine kind |
-| `reasonrd verify --tenant t` | checks a store's state against the model: each entity, the uniqueness, the timers |
+| `reasonrd verify --tenant t` | checks a store's state against the model: each entity, the uniqueness, the timers, the files the entities refer to |
 
 They take the production configuration (`--config engine.yaml --model src`). An export holds sensitive values in the clear, so it is kept encrypted; after an import, `reasonrd sensitive replay` forgets again the subjects forgotten since the export, before any traffic comes in. See [operations](../03-engine/operations.md).
 
