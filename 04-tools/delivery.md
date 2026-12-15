@@ -98,7 +98,7 @@ balancer: {placement: compose, version: "3.0", hosts: [vm1]}                  # 
 |---|---|---|---|
 | The engine | a rolling update, a disruption budget | its processes recreated one at a time behind the balancer | its hosts one at a time behind the balancer (HAProxy, keepalived's floating address over two hosts or more) |
 | A dependency in several instances (`instances`) | CloudNativePG's cluster (its primary switched over), Keycloak's operator, StatefulSets for RustFS and Vault's raft | the instances in its project behind a proxy at its usual port, recreated one at a time | a host each |
-| PostgreSQL's major update | a cluster beside: `cluster` and `from` | a cluster beside, by itself | `pg_upgrade`, with a stop |
+| PostgreSQL's major update | a cluster beside: `cluster` and `from` | a cluster beside, by itself | a cluster beside on other hosts: `cluster`, `from` and `etcd`; on its own hosts `pg_upgrade`, with a stop |
 
 **The engine's side.** A stopping process drains: `/readyz` answers 503 for `drain` (5 s) while it still serves, so the balancer takes it out first. The apps repeat a request over a lost connection or a 502–504, a command with its idempotency key. A store answering unavailable for now — PostgreSQL switching its primary over — is waited out by the engine for up to 3 s before it answers 503. The effect stream waits at a unit of a tenant only the other release knows. An app sees the new model in a header and takes it at its next screen.
 
@@ -110,7 +110,13 @@ balancer: {placement: compose, version: "3.0", hosts: [vm1]}                  # 
 postgres: {placement: kubernetes, version: "19", instances: 2, cluster: postgres-19, from: {cluster: postgres, version: "18"}}
 ```
 
-Remove `from` once the new cluster serves: the old one is deleted. In Compose, `reasonr_postgres_drop_previous: true` drops the old one. While the new one fills, the old one's primary holds the subscriptions' slots: in Kubernetes from PostgreSQL 17 its replicas keep them, so it may switch over; otherwise (Compose, or an older major) a switchover of the old cluster loses them, and the update begins again with the new cluster removed — the upgrade says so.
+On Linux services a host runs one Patroni, so the new cluster goes on other hosts, on the old one's etcd. The engine's and Keycloak's connections name both clusters' members and take the writable one; the new cluster is read-only to them until the cutover, which the playbook makes after the engine took those connections:
+
+```yaml
+postgres: {placement: systemd, version: "19", hosts: [vm2, vm4], cluster: postgres-19, from: {version: "18", hosts: [vm1, vm3]}, etcd: [vm1, vm3, vm2]}
+```
+
+Remove `from` once the new cluster serves: in Kubernetes the old one is deleted; on Linux services its Patroni is left to its hosts, to stop. In Compose, `reasonr_postgres_drop_previous: true` drops the old one. While the new one fills, the old one's primary holds the subscriptions' slots: in Kubernetes from PostgreSQL 17 its replicas keep them, so it may switch over; otherwise (Compose, or an older major) a switchover of the old cluster loses them, and the update begins again with the new cluster removed, and its WAL archive (`pg<major>` in the backups' bucket), which a new cluster refuses to archive into — the upgrade says so.
 
 **The measure.** `reasonr-deploy probe` sends the environment's real API the load of the platform's `deploy/probe.yaml` — what a user does, signed in as a test user — while an update is applied, repeated as the apps repeat, and reports the failed actions, p50 and p99, and the longest gap; it exits 1 above the budget. An answer without its expected text (`expect`) is a failed action too. `--url` and `--sso` reach the API another way (from inside a cluster, where a port forwarded from outside reaches one process only).
 
@@ -123,6 +129,6 @@ reasonr-deploy restore [--to 2026-12-14T10:00:00Z] [--into restore] staging   # 
 reasonr-deploy drill [--to …] staging                                          # restored, checked, timed, deleted
 ```
 
-A restore keeps three rules: every store goes to one point in time, and a store elsewhere is refused; the forget journal is replayed from the environment's own, at its latest point, before the engine takes traffic, so a person forgotten after the backup stays forgotten; no point older than the backups' retention. The drill also runs `CHECK` against the restored environment and prints its time to recover; a scheduled pipeline runs it monthly.
+A restore keeps three rules: every store goes to one point in time, and a store elsewhere is refused; the forget journal is replayed from the environment's own, at its latest point, before the engine takes traffic, so a person forgotten after the backup stays forgotten; no point older than the backups' retention. The drill also runs `CHECK` against the restored environment and prints its time to recover; in Kubernetes, given the probe's password (`PROBE_PASSWORD`), it then updates the restored environment under `deploy/probe.yaml` — its PostgreSQL's primary switched over, its engine rolled — and fails on a failed action or a p99 over the budget. A scheduled pipeline runs it monthly.
 
 The engine's side is in [the engine's commands](engine-commands.md#operations): `reasonrd export`, `import` and `verify`, `reasonrd sensitive replay`.
