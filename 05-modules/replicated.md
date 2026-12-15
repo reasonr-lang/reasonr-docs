@@ -10,7 +10,7 @@ Each release carries a binary plugin built for each platform of the official `re
 
 ```yaml
 engine: replicated
-plugins: [./replicated_0.7.6_reasonrd-0.7.6_linux_amd64.so]   # relative to this file
+plugins: [./replicated_0.7.7_reasonrd-0.7.7_linux_amd64.so]   # relative to this file
 ```
 
 In an image: `FROM ghcr.io/tycheg/reasonrd:<version>` and the plugin copied into `/opt/reasonr/plugins/`. The plugin loads only into the `reasonrd` it was built for. A platform may also link the kind by a manifest of its own (`github.com/tycheg/reasonr-replicated/src/cli` and `…/src/dragonboat`), fetching the private module with `GOPRIVATE` and git credentials.
