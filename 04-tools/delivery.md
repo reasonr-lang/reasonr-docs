@@ -66,9 +66,9 @@ A product's CI calls `reasonr-deploy`'s pipelines; `reasonr new --ci github|gitl
 
 A model's release thus reaches staging with no step by hand: its tag opens the platform's merge request, which merges once green; main's pipeline renders the environment and Argo CD or the playbook applies it. Production takes the same merge request, merged by a person.
 
-**The compatibility of two releases.** During a rollout the old and the new engines run together on the migrated schema, so every release checks that the previous release's tests pass on a database the new one migrated, and that both engines serve it at once, each running its own tests.
+**The compatibility of releases.** During a rollout the old and the new engines run together on the migrated schema, so every release checks that the previous release's tests pass on a database the new one migrated, and that both engines serve it at once, each running its own tests. It also checks the apps of the two releases before: a phone keeps its app until its store updates it, and the app draws the new screens with the primitives it was built with, so `reasonr check --against-ui` compares the model's primitives with those releases' (E1110).
 
-**A migration's plan.** `reasonrd migrate --plan` prints what bringing the stores to the model would do: every statement with its time, in a transaction rolled back, and the rows rewritten after it. Run it on a copy of production, such as a drill's restore.
+**A migration's plan.** `reasonrd migrate --plan` prints what bringing the stores to the model would do: every statement with its time, in a transaction rolled back; the tables whose writes wait from a statement until the migration commits, with their size; and what runs after the transaction without such a lock (indexes built concurrently, new key columns filled). Run it on a copy of production, such as a drill's restore. With `engine.migration.refuseRows` in the description, every migration runs its plan first and stops the release when a lock falls on a bigger table.
 
 ## Updating
 
@@ -76,7 +76,43 @@ A model's release thus reaches staging with no step by hand: its tag opens the p
 |---|---|
 | The model, the integrations, the interface | their releases, promoted by merge requests |
 | The framework | Renovate with `reasonr-deploy`'s preset (`extends: ["github>tycheg/reasonr-deploy//renovate/default"]`): every pin of a ReasonR release in one merge request per repository, merged when green |
-| A dependency | its version in `environment.yaml`; PostgreSQL's major update runs as it is applied (`pg_upgrade` into a new cluster, the old one kept for a rollback; autobase's on Linux services) |
+| A dependency | its version in `environment.yaml`, updated an instance at a time; PostgreSQL's major update below |
+
+## Updates without a stop
+
+An environment whose every part runs in two or more instances (three where a part needs a quorum) has no single point of failure, and no update stops it: no user action fails, and the latency's p99 stays within 2 s. A part in one instance stops what depends on it while it updates, for seconds. The description chooses:
+
+```yaml
+engine:
+  roles: {api: 2, "timers,dispatch": 1}
+  migration: {refuseRows: 100000}         # a migration that would block a bigger table stops the release
+dependencies:
+  postgres: {placement: compose, version: "19", hosts: [vm1], instances: 2}   # Patroni, an etcd of three
+  vault: {placement: compose, version: "2.2", hosts: [vm1], instances: 3}     # raft
+  keycloak: {placement: compose, version: "26.5", hosts: [vm1], instances: 2}
+  s3: {placement: compose, version: "1.0.7", server: rustfs, hosts: [vm1], instances: 3}
+balancer: {placement: compose, version: "3.0", hosts: [vm1]}                  # hosts: HAProxy before the api role
+```
+
+| | Kubernetes | Compose | Linux services |
+|---|---|---|---|
+| The engine | a rolling update, a disruption budget | its processes recreated one at a time behind the balancer | its hosts one at a time behind the balancer (HAProxy, keepalived's floating address over two hosts or more) |
+| A dependency in several instances (`instances`) | CloudNativePG's cluster (its primary switched over), Keycloak's operator, StatefulSets for RustFS and Vault's raft | the instances in its project behind a proxy at its usual port, recreated one at a time | a host each |
+| PostgreSQL's major update | a cluster beside: `cluster` and `from` | a cluster beside, by itself | `pg_upgrade`, with a stop |
+
+**The engine's side.** A stopping process drains: `/readyz` answers 503 for `drain` (5 s) while it still serves, so the balancer takes it out first. The apps repeat a request over a lost connection or a 502–504, a command with its idempotency key. A store answering unavailable for now — PostgreSQL switching its primary over — is waited out by the engine for up to 3 s before it answers 503. The effect stream waits at a unit of a tenant only the other release knows. An app sees the new model in a header and takes it at its next screen.
+
+**Migrations.** An index on a table with rows is built concurrently after the migration's transaction, new key columns are filled a page at a time, and the migration holds no lock writes wait on for long. A new key column on a type with rows is a change in two steps: rows the previous release writes during the rollout miss it, so the pipeline runs `reasonrd migrate --finish` once the rollout is over, and the index's queries stay behind a flag until then (W1104). A stored field renamed, or its `@sensitive` changed, is refused in one release (E1109): split it over two.
+
+**PostgreSQL's major update.** A cluster's replicas are copies of its files, which differ between majors, so `pg_upgrade` stops a cluster however many replicas it has. With several instances the next major's cluster is made beside the serving one, its schema copied and its tables filled by logical replication while the old one serves; then writes wait seconds while the new one takes the old one's last change and the connection turns to it. The old cluster is kept for a rollback. In Compose a newer `version` does it all; in Kubernetes the description names both clusters, and an upgrade Job turns the Service `postgres` once the new one is in step:
+
+```yaml
+postgres: {placement: kubernetes, version: "19", instances: 2, cluster: postgres-19, from: {cluster: postgres, version: "18"}}
+```
+
+Remove `from` once the new cluster serves: the old one is deleted. In Compose, `reasonr_postgres_drop_previous: true` drops the old one.
+
+**The measure.** `reasonr-deploy probe` sends the environment's real API the load of the platform's `deploy/probe.yaml` — what a user does, signed in as a test user — while an update is applied, repeated as the apps repeat, and reports the failed actions, p50 and p99, and the longest gap; it exits 1 above the budget. `--url` and `--sso` reach the API another way (from inside a cluster, where a port forwarded from outside reaches one process only).
 
 ## Backups and restores
 

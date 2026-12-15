@@ -37,7 +37,9 @@ See [tests](../02-language/tests.md), [demos and load tests](../02-language/demo
 reasonrd check --config engine.yaml src             # the configuration against the model
 reasonrd check --config engine.yaml --plans src     # the indexes' physical plans
 reasonrd migrate --config engine.yaml --model src [--run migration]
-reasonrd migrate --plan --config engine.yaml --model src   # what it would do, and how long: on a copy
+reasonrd migrate --plan --config engine.yaml --model src   # what it would do, how long, what it blocks: on a copy
+reasonrd migrate --plan --refuse-rows 100000 …             # exit 1 when it would block writes to a bigger table
+reasonrd migrate --finish --config engine.yaml --model src # after a rollout: the key columns the previous release did not write
 reasonrd --config engine.yaml --model src [--roles api,timers,dispatch]
 ```
 
