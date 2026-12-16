@@ -45,7 +45,7 @@ actor Patient
 
 ## The limit and why
 
-- **A sensitive value goes only to sensitive places.** Writing `phone` into an ordinary field, an ordinary event parameter or a request to another system that is not marked `@sensitive` is a compile error. Queries and notifications may return it: they go to people allowed to see it.
+- **A sensitive value goes only to sensitive places.** Writing `phone` into an ordinary field, an ordinary event parameter or a request to another system that is not marked `@sensitive` is a compile error. Queries and notifications may return it: they go to people allowed to see it. An error may not: it goes back as it is, so "the phone starts with +" names the mistake without the phone (E0908).
 - **Forgetting destroys a key.** Each subject's data is encrypted with the subject's own key. `forget` destroys the key, so the data becomes unreadable wherever it went: the records, the events, the queues, the backups. The non-sensitive part, the visits and the amounts, stays for the accounts.
 - **What it does not protect from:** someone who has the keys (the servers themselves), conditions such as `if phone == "..."` that the compiler does not follow, and copies other systems already received.
 

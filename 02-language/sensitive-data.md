@@ -57,7 +57,7 @@ A value is marked as a whole: `@sensitive(customer) route Route?`.
 ## The rules
 
 1. **Sensitive fields and event parameters are optional.** After forgetting they read as `none`, and the model handles that.
-2. **Data does not leak.** A sensitive value may be written only to a sensitive place of the same kind of subject: a sensitive field, event parameter, projection field or request parameter. Writing `phone` to an ordinary field or request is a compile error (E0901–E0905). Queries and notifications may return sensitive data: they go to authorized clients. Only explicit flows (assignments and arguments) are tracked; `if phone == "…"` is not.
+2. **Data does not leak.** A sensitive value may be written only to a sensitive place of the same kind of subject: a sensitive field, event parameter, projection field or request parameter. Writing `phone` to an ordinary field or request is a compile error (E0901–E0905). Queries and notifications may return sensitive data: they go to authorized clients. An error never takes a sensitive value, not even one made from it (E0908): it goes back to the caller as it is, so it says what is wrong without the value. Only explicit flows (assignments and arguments) are tracked; `if phone == "…"` is not.
 3. **A command parameter** that reaches a sensitive place is marked too, or the compiler warns: the engine must not log such an argument.
 4. **Indexes on a sensitive field are equality only**, unique ones included: the engine searches by a blind index, a keyed hash, which has no order.
 5. A projection's write that sets a sensitive field also sets its subject's field (E0906).
@@ -85,7 +85,7 @@ A test checks it the way a user would: after `Forget`, the fields read `none`, a
 
 ## How the engine runs it
 
-The engine encrypts each sensitive value with its subject's data key, kept wrapped by a key management service (`crypto.kms` in `engine.yaml`: Vault in production, memory in tests), and caches the keys it uses. Sensitive data in requests, notifications and errors is encrypted wherever the engine stores it. A backup of the database holds keys of subjects forgotten after it, so the engine keeps a **forget journal** in a separate store: after a restore, `reasonrd sensitive replay --since <backup time>` repeats the forgets. `reasonrd sensitive rotate` rotates the master key. A change of marking on a field with data is migrated by `reasonrd migrate`, which encrypts or decrypts the values. See [sensitive data in the engine](../03-engine/README.md).
+The engine encrypts each sensitive value with its subject's data key, kept wrapped by a key management service (`crypto.kms` in `engine.yaml`: Vault in production, memory in tests), and caches the keys it uses. Sensitive data in requests and notifications is encrypted wherever the engine stores it. A backup of the database holds keys of subjects forgotten after it, so the engine keeps a **forget journal** in a separate store: after a restore, `reasonrd sensitive replay --since <backup time>` repeats the forgets. `reasonrd sensitive rotate` rotates the master key. A change of marking on a field with data is migrated by `reasonrd migrate`, which encrypts or decrypts the values. See [sensitive data in the engine](../03-engine/README.md).
 
 ## Why
 
