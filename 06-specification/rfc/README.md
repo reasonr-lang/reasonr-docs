@@ -73,6 +73,7 @@ The RFC is a file per section. The `rr` blocks whose first line is a path (`# ta
   - [15.9. Counters](15-timers.md#159-counters)
 - [16. Projections](16-projections.md)
 - [17. Queries](17-queries.md)
+  - [17.1. Aggregate searches](17-queries.md#171-aggregate-searches)
 - [18. External systems](18-external-systems.md)
   - [18.1. Fakes of external systems](18-external-systems.md#181-fakes-of-external-systems)
 - [19. Access: roles and actors](19-access-roles-and-actors.md)

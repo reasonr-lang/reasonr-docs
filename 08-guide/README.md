@@ -52,6 +52,7 @@ The rest of the documentation is the reference: each lesson links the page of it
 - [3.5. Who changed what: history](3-time/5-history.md)
 - [3.6. The doctor fell ill: many records at once](3-time/6-fanout.md)
 - [3.7. Visits today: counters](3-time/7-counters.md)
+- [3.8. Visits by day: reports](3-time/8-reports.md)
 
 ## Part 4. People and access
 

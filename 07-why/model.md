@@ -64,7 +64,11 @@ The decisions behind aggregates, commands, events, queries and the rest of the m
 
 ## Counters inferred, not declared
 
-**Chosen:** a counter is an ordinary aggregate; commutative events and blind writes are inferred by the compiler; sharding a hot row is configuration. **Instead of** a `rollup` construct. **Because** the speed of an increment with nothing new to learn. (Plan 0032, decisions 1–3.)
+**Chosen:** a counter is an ordinary aggregate; commutative events and blind writes are inferred by the compiler; sharding a hot row is configuration. **Instead of** a construct for counting in the unit of work. **Because** the speed of an increment with nothing new to learn. (Plan 0032, decisions 1–3.) A number kept only for a report is a [report over the events](#reports-read-events) instead.
+
+## Reports read events
+
+**Chosen:** a report is an aggregate search over the records' events, their rows kept in an analytics store (PostgreSQL or ClickHouse) after commit; a dashboard read at once is a `rollup`, kept as the events come. **Instead of** counters kept for each report in the unit of work of each fact. **Because** any period and any grouping is one query and the past counts too, with no write per fact; the price is that an event carries what its reports read, decided when it is designed, and a report sees the rows a moment after commit. (Plan 0047, decisions 1–3 and 9.)
 
 ## Fan-out, not bulk updates
 

@@ -18,6 +18,8 @@ aggregate DayStats
     earned = earned + fare
 ```
 
+A counter is for a number the model itself reads — a balance a command checks, the seats left. A number kept only for a report — rides by day, a driver's week — is a [report](reports.md) over the events instead: any period and any grouping, with nothing written per fact.
+
 ## What the compiler infers
 
 - **A commutative event** assigns only `f = f + e` or `f = f - e`, where `f` is a numeric field and `e` reads only the event's parameters and literals. The schema lists the fields it adds to (`increments`).

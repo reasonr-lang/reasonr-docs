@@ -33,6 +33,9 @@ Every task of the guide, with its tool and where to read more: the lesson, then 
 | compute something by a named formula | `rule` | [2.9](../2-many-things/9-rules.md) | [tenants and extensions](../../02-language/tenants-and-extensions.md) |
 | change many records | `fanout` | [3.6](../3-time/6-fanout.md) | [fan-out](../../02-language/fanout.md) |
 | count without conflicts | a counter: events that only add | [3.7](../3-time/7-counters.md) | [counters](../../02-language/counters.md) |
+| sums and counts by day, class or doctor for any period | a report: an aggregate search over the events | [3.8](../3-time/8-reports.md) | [reports](../../02-language/reports.md) |
+| a dashboard that answers at once | a `rollup` of the events | [3.8](../3-time/8-reports.md) | [reports](../../02-language/reports.md#rollups) |
+| a download of a whole report | a `stream<Row>` query and `ExportButton` | [3.8](../3-time/8-reports.md) | [reports](../../02-language/reports.md#the-answers) |
 | allow only some status moves | `machine`, `@when` | [3.2](../3-time/2-state-machines.md) | [state machines](../../02-language/state-machines.md) |
 
 ## Reading data

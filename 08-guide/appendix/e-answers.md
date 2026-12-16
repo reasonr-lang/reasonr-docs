@@ -990,6 +990,43 @@ aggregate ClinicDay
     earned = earned + price
 ```
 
+## 3.8. Visits by day: reports
+
+```rr
+role doctor
+role admin
+
+value Period
+  from date
+  to date
+
+value DoctorMonth
+  month date
+  doctor string
+  visits int
+  averagePrice decimal?
+
+aggregate Visit
+  id uuid
+  done bool
+
+  command(doctor) Finish(doctorName string, price decimal)
+    finished(doctorName: doctorName, price: price)
+
+  event finished(doctorName string, price decimal)
+    done = true
+
+  ## The visits and the average price by month and doctor in a period
+  @mcp("The visits and the average price by month and doctor in a period")
+  query(admin) ByMonth(period Period, pageReq PageRequest, z zone = callerZone) page<DoctorMonth>
+    return [Visit.finished]
+      .where(committedAt >= period.from.at(time"00:00", z) && committedAt < period.to.addDays(1).at(time"00:00", z))
+      .group(month: committedAt.monthIn(z), doctor: doctorName)
+      .sort(desc(month), doctor)
+      .page(pageReq)
+      .select(DoctorMonth(month: month, doctor: doctor, visits: count(), averagePrice: avg(price)))
+```
+
 ## 4.1. Who may do what: roles and actors
 
 ```rr

@@ -52,3 +52,45 @@ aggregate Order
 ```
 
 Fields stay private: an entity exposes only value objects through its queries.
+
+### 17.1. Aggregate searches
+
+A report over many records reads their **events**, not their current state (plan 0047): the events hold the whole history, so any period and any grouping is a query. The engine keeps a row per event in its **analytics store** (`analytics:` in `engine.yaml`: PostgreSQL, a schema per tenant; ClickHouse, a database per tenant; the memory store in tests), written from the effect stream after commit and rebuilt from the event store (`reasonrd analytics rebuild`).
+
+1. **Sources.** `[T.event]` reads the rows of one event of the type `T`, `[T.events]` of all its events. A row's columns are the event's parameters — a value object's fields each its own column, `price.amount` — and three of its own: `id` (the record's identifier), `event` (the event's name) and `committedAt` (its unit of work's time). In `[T.events]` every parameter's column is optional: an event without it, now or in a later release, reads `none` there. A name two events give different types cannot be read there (E1705). A sensitive parameter never enters a row (E1704). An event parameter named like an own column is E1707.
+2. **Filter.** `.where(cond)` filters the rows; over a row the expressions are the columns, the query's values, arithmetic, comparisons, `&&`, `||`, `!`, `??`, `in`, the time buckets and `string(x)` (E1702). A column compared with `none` is narrowed for the rest of the condition, the groups and the aggregates: `.where(at != none && at >= from)`.
+3. **Groups.** `.group(key: expr, …)` names its keys, each a scalar: a number, a string, a date or a time, an enumeration value or an identifier. Without `.group` the search is one value, the totals of every row.
+4. **Aggregates.** `count()`, `sum(x)`, `avg(x)`, `min(x)`, `max(x)`, `countDistinct(x)` and `quantile(x, q)`, each with an optional `if: cond` that counts only the rows it passes: `count(if: event == "cancelled")`. They stand in `.having`, `.sort` and `.select`; an aggregate does not stand in another's argument (E1705). They are exact on every store: decimals in 128 bits, the quantile as the smallest value whose share reaches `q` (`percentile_disc`).
+5. **Answers.** A grouped search ends with `.page(pageReq)` (`page<V>`), `.limit(n ≤ 100)` (`list<V>`), or the query returns `stream<V>`: every group, built of its keys and aggregates, sent as the store reads them — the API answers NDJSON, CSV or XLSX (`?format=`), and a screen downloads it (`ExportButton`). `.having` filters the groups, `.sort` orders them by keys and aggregates, `none` last going up. `.select(V(…))` reads the keys and the aggregates only (E1703). A search past `limits.analytics_page` (10 s) or `analytics_stream` (10 min) is refused with `tooHeavy`.
+6. **Time.** `at.dateIn(z)`, `hourIn`, `weekIn` (the week's Monday) and `monthIn` (the month's first day) bucket a timestamp in a zone that is a value of the query. `callerZone` is the zone of the user's browser or phone (the `Reasonr-Zone` header, UTC without one): a parameter `z zone = callerZone` lets a caller ask for another.
+7. **Rollups.** `rollup Name from T.event` declares groups kept as the events come: a `group` line of named keys and measures (`count()`, `sum`, `min`, `max`, `countDistinct`). `[Name]` reads them by name and may group them again; it is read at once whatever the history's length (a dashboard). `reasonrd analytics check` compares a rollup with the same search over the rows.
+8. **Access.** A caller's scopes (§15.3) restrict the rows to the records whose **current** fields pass them; a scope over a sensitive field refuses the report. A rollup mixes records, so it is not read under scopes. `reasonrd analytics bi` gives a tenant's BI tool a read-only user of its own rows.
+9. **Events carry what reports read.** A report reads the events only: the class, the amount, the time of the fact and the names a report shows are the event's parameters, and a correction carries its change, not the new total. A new parameter has a default or is optional (E1102); the events before it read its default.
+
+```rr fragment
+value DayRow
+  day date
+  classCode string
+  rides int
+  revenue decimal
+
+aggregate Ride
+  ...
+  event completed(at timestamp, inClass string, amount decimal)
+    status = completed
+
+  ## The rides completed by day and class in the user's zone
+  query(admin) Days(from date, to date, pageReq PageRequest, z zone = callerZone) page<DayRow>
+    return [Ride.completed]
+      .where(at >= from.at(time"00:00", z) && at < to.addDays(1).at(time"00:00", z))
+      .group(day: at.dateIn(z), classCode: inClass)
+      .sort(desc(day), classCode)
+      .page(pageReq)
+      .select(DayRow(day: day, classCode: classCode, rides: count(), revenue: sum(amount)))
+
+## The completed rides of a day by class, for the dashboard
+rollup RidesByDay from Ride.completed
+  group day at.dateIn(zone"America/Chicago"), classCode inClass
+  rides count()
+  revenue sum(amount)
+```
