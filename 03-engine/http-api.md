@@ -46,6 +46,8 @@ A command returns no data. Its answer carries the notifications to its initiator
 
 **Reading your own writes.** A command's answer has its `position`. A query with `after=<position>` answers once the asynchronous projections it reads have applied that position, waiting up to `limits.consistency_wait` (2 s), then 503 `notReady`. Entities and synchronous projections need no `after`: they are current at commit.
 
+**Reports.** A query of an [aggregate search](../02-language/reports.md) answers as any query, its page computed over the rows of the events. One that returns `stream<V>` answers every group as the store reads them: NDJSON by default, CSV or XLSX with `?format=csv|xlsx` or the `Accept` header, a chunk at a time — a slow client slows the store's reading, the engine's memory stays flat. A report past `limits.analytics_page` (a stream: `analytics_stream`) answers 422 `tooHeavy`. The device's zone comes in the `Reasonr-Zone` header: the queries' `callerZone`, UTC without it.
+
 **Live queries.** `GET` with `Accept: text/event-stream` streams the query's result as server-sent events, `event: result` and `event: error`. The engine reruns the query when a committed change, on any instance, touches a type it reads, and sends the result when it differs. Subscribers of one query with the same arguments and caller share a rerun, gathered for `ingress[].live.debounce` (100 ms); beyond `live.max` shared queries a tenant (1000), a subscription reruns every `live.poll` (5 s). Delivery is at most once, and a reconnecting client gets the current result.
 
 ## Notifications

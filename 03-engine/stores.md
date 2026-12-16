@@ -18,6 +18,7 @@ A **store** keeps what the engine must not lose. `stores:` names them, each with
 | `memory` | tests, local work | none |
 | `postgres` | production: every role above | `dsn` or `dsn_env`, `tenancy` (`column`, the default, or `rls`), `max_conns`, `plans` |
 | `mongodb` | production: every role above | `uri` or `uri_env` (a replica set), `database`, `plans` (accepted, not applied yet) |
+| `clickhouse` | production: the analytics only (`reasonr-clickhouse`) | `addr` or `addr_env` (the native protocol's addresses), `user`, `password` or `password_env` |
 
 The engine lays the model out and the adapter stores what it is given; a platform may add its own adapter ([plugins](plugins.md)).
 
@@ -64,6 +65,18 @@ A projection in the state's store is written in the unit of work's transaction. 
 ## The outbox
 
 The outbox carries the effects that leave after commit, the effect stream: asynchronous projections, the event store, requests, the bus, the reactions of other processes' contexts. Each consumer keeps its cursor; the stream is delivered at least once, idempotently by position. It is a transport, not a journal: entries older than an hour, behind every consumer's cursor, are deleted once a minute. History is the event store's, and a new projection over existing data is a fill migration.
+
+## Analytics
+
+`analytics:` names the store that keeps a row per event for the [reports](../02-language/reports.md) (compiler plan 0047): a `postgres` store — a schema per tenant (`an_<tenant>`), a table per type — or a `clickhouse` one — a database per tenant, one wide table of every event. A main store in memory keeps them without the key (tests). The effect stream's `analytics` consumer writes them after commit, a batch applied once by its positions; a query that passes `after` sees them. A tenant's tables are made with its first rows of a type. `reasonrd analytics rebuild [--tenant t]` takes the rows and the rollups anew from the event store, `reasonrd analytics check` compares each rollup with its search over the rows, `reasonrd analytics bi --tenant t` gives a tenant's BI tool a read-only user of its own rows. The store keeps no backups of its own: a restore is a rebuild.
+
+```yaml
+stores:
+  main:      { type: postgres, dsn_env: REASONR_DSN }
+  analytics: { type: clickhouse, addr_env: REASONR_CLICKHOUSE_ADDR, user: reasonr, password_env: REASONR_CLICKHOUSE_PASSWORD }
+analytics: analytics
+limits: { analytics_page: 10s, analytics_stream: 10m }
+```
 
 ## Physical plans
 
