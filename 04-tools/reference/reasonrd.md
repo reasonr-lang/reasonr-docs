@@ -44,10 +44,14 @@ Usage of reasonrd dev:
 Usage of reasonrd migrate:
   -config string
     	the engine configuration engine.yaml (by default everything is in memory, HTTP on :8080)
+  -finish
+    	after a rollout: fill again the key columns the migration added on tables with rows, which the previous release did not write while it ran (compiler plan 0046)
   -model string
     	the model module directory
   -plan
     	print what bringing the stores to the models would do, without doing it: the statements and their time in a transaction rolled back, the rows rewritten (run it on a copy, a drill's restore)
+  -refuse-rows int
+    	with --plan: exit 1 when a statement makes writes wait, until the migration commits, on a table of more rows than this (the pipeline's limit, compiler plan 0046) (default -1)
   -run string
     	a manual migration of the model
   -tenant string

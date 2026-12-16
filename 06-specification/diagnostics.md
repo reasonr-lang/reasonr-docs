@@ -22,11 +22,11 @@ Every error (E) and warning (W) of the compiler, by code. `reasonr check` prints
 
 **E08xx:** [E0801](#e0801--invalid-given-step) · [E0802](#e0802--when-must-have-one-action) · [E0803](#e0803--as-is-not-an-actor-or-a-role) · [E0804](#e0804--invalid-then-check) · [E0805](#e0805--invalid-demo-scenario) · [E0806](#e0806--invalid-meanwhile) · [E0807](#e0807--invalid-lesson-or-course)
 
-**E09xx:** [E0901](#e0901--sensitive-data-leak) · [E0902](#e0902--different-sensitive-data-subject) · [E0903](#e0903--sensitive-data-into-a-non-sensitive-command-parameter) · [E0904](#e0904--sensitive-value-is-not-optional) · [E0905](#e0905--sensitive-field-in-an-index) · [E0906](#e0906--sensitive-projection-field-without-its-subject) · [E0907](#e0907--personal-is-sensitive)
+**E09xx:** [E0901](#e0901--sensitive-data-leak) · [E0902](#e0902--different-sensitive-data-subject) · [E0903](#e0903--sensitive-data-into-a-non-sensitive-command-parameter) · [E0904](#e0904--sensitive-value-is-not-optional) · [E0905](#e0905--sensitive-field-in-an-index) · [E0906](#e0906--sensitive-projection-field-without-its-subject) · [E0907](#e0907--personal-is-sensitive) · [E0908](#e0908--sensitive-data-in-an-error) · [E0909](#e0909--sensitive-data-without-its-subject)
 
 **E10xx:** [E1002](#e1002--nothing-to-extend) · [E1003](#e1003--name-conflict-in-extension) · [E1004](#e1004--rule-signature-changed) · [E1005](#e1005--rule-without-a-base-declaration) · [E1006](#e1006--reaction-to-an-unknown-event) · [E1007](#e1007--excluding-an-unknown-test) · [E1009](#e1009--extension-in-a-base-file) · [E1010](#e1010--projection-extension) · [E1011](#e1011--screen-part-is-ambiguous)
 
-**E11xx:** [E1101](#e1101--manual-migration-required) · [E1102](#e1102--incompatible-event-change) · [E1103](#e1103--field-became-required) · [E1104](#e1104--api-of-a-version-removed) · [E1105](#e1105--new-required-api-parameter) · [E1106](#e1106--type-in-an-api-version-changed) · [E1107](#e1107--api-contract-names-an-unknown-method) · [E1108](#e1108--permission-of-an-api-version-removed)
+**E11xx:** [E1101](#e1101--manual-migration-required) · [E1102](#e1102--incompatible-event-change) · [E1103](#e1103--field-became-required) · [E1104](#e1104--api-of-a-version-removed) · [E1105](#e1105--new-required-api-parameter) · [E1106](#e1106--type-in-an-api-version-changed) · [E1107](#e1107--api-contract-names-an-unknown-method) · [E1108](#e1108--permission-of-an-api-version-removed) · [E1109](#e1109--two-step-change) · [E1110](#e1110--a-previous-releases-app-cannot-draw-it)
 
 **E12xx:** [E1201](#e1201--external-system-role) · [E1202](#e1202--timeout-parameter-is-not-a-timer) · [E1203](#e1203--request-deadline-is-a-timer) · [E1204](#e1204--fake-outside-a-fakerr-file) · [E1205](#e1205--non-fake-declaration-in-a-fakerr-file) · [E1206](#e1206--fake-without-an-external-system-with-a-role) · [E1207](#e1207--request-implementation-does-not-match-its-declaration) · [E1208](#e1208--command-not-available-to-the-system-role) · [E1209](#e1209--a-fake-sees-the-model-only-through-the-api) · [E1210](#e1210--fake-command-with-as) · [E1230](#e1230--external-query-outside-a-query) · [E1231](#e1231--invalid-prepare) · [E1232](#e1232--invalid-sorts) · [E1241](#e1241--sensitive-field-in-a-text-index) · [E1250](#e1250--search-in-a-scope) · [E1251](#e1251--invalid-scope-filter) · [E1252](#e1252--invalid-scope-header) · [E1253](#e1253--configurable-actor-without-grants) · [E1254](#e1254--unknown-permission) · [E1255](#e1255--unknown-scope) · [E1260](#e1260--native-function-in-an-event) · [E1261](#e1261--invalid-trait) · [E1270](#e1270--not-a-state-machine-field) · [E1271](#e1271--unknown-state) · [E1272](#e1272--non-exhaustive-match) · [E1273](#e1273--invalid-timeout) · [E1274](#e1274--invalid-guard) · [E1275](#e1275--history-outside-a-query-of-its-type) · [E1276](#e1276--invalid-history-row) · [E1280](#e1280--invalid-fanout) · [E1290](#e1290--arguments-of-a-standard-annotation) · [E1291](#e1291--arguments-of-a-declared-annotation)
 
@@ -36,7 +36,7 @@ Every error (E) and warning (W) of the compiler, by code. `reasonr check` prints
 
 **W10xx:** [W1001](#w1001--unused-declaration) · [W1002](#w1002--unreachable-code) · [W1003](#w1003--while-without-an-exit) · [W1004](#w1004--commands-in-a-loop-over-a-collection) · [W1005](#w1005--float-for-money) · [W1006](#w1006--notification-without-recipient-from-a-timer) · [W1010](#w1010--public-command-without-access) · [W1011](#w1011--public-methods-without-a-description-for-agents) · [W1020](#w1020--forget-without-sensitive-data) · [W1021](#w1021--non-sensitive-parameter-with-sensitive-data) · [W1030](#w1030--external-system-cannot-answer)
 
-**W11xx:** [W1101](#w1101--command-removed) · [W1102](#w1102--data-will-be-lost) · [W1103](#w1103--new-unique-index)
+**W11xx:** [W1101](#w1101--command-removed) · [W1102](#w1102--data-will-be-lost) · [W1103](#w1103--new-unique-index) · [W1104](#w1104--index-over-a-new-key)
 
 **W12xx:** [W1240](#w1240--no-index-covers-the-search) · [W1270](#w1270--unreachable-state) · [W1290](#w1290--unknown-annotation)
 
@@ -3909,6 +3909,108 @@ actor Patient
   @sensitive phone string?
 ```
 
+## E0908 — sensitive data in an error
+
+*Error.* An error goes back to the caller as it is: in the API answer, on the screen, in the log of the integration that called the command. It is not encrypted and forget cannot reach it, so sensitive data never goes into an error's argument, not even a value made from it (a trimmed phone, a lowered address). Say what is wrong without the value: the person sees what they typed in the form.
+
+With the error:
+
+```rr skip
+actor Customer
+  id uuid
+  @sensitive phone string?
+
+  command(self) SetPhone(@sensitive number string)
+    if !number.startsWith("+")
+      badPhone(phone: number)
+    phoneSet(number: number)
+
+  event phoneSet(@sensitive number string?)
+    phone = number
+
+  error badPhone(phone string)
+```
+
+Fixed:
+
+```rr skip
+actor Customer
+  id uuid
+  @sensitive phone string?
+
+  command(self) SetPhone(@sensitive number string)
+    if !number.startsWith("+")
+      badPhone()
+    phoneSet(number: number)
+
+  event phoneSet(@sensitive number string?)
+    phone = number
+
+  @title("The phone starts with +")
+  error badPhone
+```
+
+## E0909 — sensitive data without its subject
+
+*Error.* The engine encrypts a sensitive argument of an external request with its subject's key in the outbox, and the compiler finds the subject. A value of self has a path from self. A value a query answered in prepare (a value object, a record) has none: its field names its subject by an id the value holds, @sensitive(member), and the call reads the value through a let. A field without that id, or a value the call cannot read again (a query called in the argument), leaves the argument under nobody's key, and every store rejects such a unit of work.
+
+With the error:
+
+```rr skip
+role admin
+
+actor Member
+  id uuid
+  @sensitive email string?
+
+  query contactOf(memberId Member.Id) Contact
+    let m = [memberId]
+    return Contact(email: m?.email)
+
+value Contact
+  @sensitive email string?
+
+aggregate Lead
+  id uuid
+
+  command(admin) Send(memberId Member.Id)
+    prepare
+      let c Contact = Member.contactOf(memberId: memberId)
+    Crm.create(leadId: id, senderEmail: c.email)
+
+external Crm
+  request create(leadId Lead.Id, @sensitive senderEmail string?)
+```
+
+Fixed:
+
+```rr skip
+role admin
+
+actor Member
+  id uuid
+  @sensitive email string?
+
+  query contactOf(memberId Member.Id) Contact
+    let m = [memberId]
+    return Contact(member: memberId, email: m?.email)
+
+value Contact
+  member Member.Id
+  @sensitive(member) email string?
+
+aggregate Lead
+  id uuid
+
+  command(admin) Send(memberId Member.Id)
+    prepare
+      let c Contact = Member.contactOf(memberId: memberId)
+    Crm.create(leadId: id, senderEmail: c.email)
+
+external Crm
+  request create(leadId Lead.Id, @sensitive senderEmail string?)
+```
+
 ## E1002 — nothing to extend
 
 *Error.* The extension refers to an entity, actor or view missing from the base model. Only existing declarations can be extended; an extension declares new types the usual way.
@@ -4528,6 +4630,63 @@ aggregate Desk
   @was(Close)
   command(Clerk) Shut()
     shut()
+```
+
+## E1109 — two-step change
+
+*Error.* A two-step change: during a rollout the previous release keeps running on the database the new one migrated, and it cannot read what the new one writes. A renamed field (`@was`) is gone for it, and so is a field that became or stopped being `@sensitive`; when it writes the record back, it overwrites the value. Split the change over two releases: the first adds the new field and writes both, the second, once the first is everywhere, stops writing the old one.
+
+With the error:
+
+```rr skip
+# old/m.rr
+aggregate Order
+  id uuid
+  note string
+
+# new/m.rr
+aggregate Order
+  id uuid
+  @was(note) comment string
+```
+
+Fixed:
+
+```rr skip
+# old/m.rr
+aggregate Order
+  id uuid
+  note string
+
+# new/m.rr
+aggregate Order
+  id uuid
+  note string
+  comment string?
+```
+
+## E1110 — a previous release's app cannot draw it
+
+*Error.* A primitive changed in a way an app of the previous release cannot draw. The apps take their screens from the engine, but each draws them with the implementations of the primitives it was built with, and a phone keeps its app until its store updates it: the engine serves the apps of two releases back. So what an implementation relies on stays for two releases: the primitive's binding, each parameter it reads, that parameter's kind, its type and its presence. A new primitive, a new parameter with a default, a primitive no screen uses any more are no break: an old app draws a primitive it does not know automatically. `reasonr check --against-ui` compares with a release's UI (`reasonr build --dump-ui`); the pipeline compares with the two releases before.
+
+With the error:
+
+```rr skip
+# old/m.rr
+primitive Gauge(level int)
+
+# new/m.rr
+primitive Gauge(level float)
+```
+
+Fixed:
+
+```rr skip
+# old/m.rr
+primitive Gauge(level int)
+
+# new/m.rr
+primitive Gauge(level int, precise float = 0.0)
 ```
 
 ## E1201 — external system role
@@ -7609,7 +7768,7 @@ aggregate Order
 
 ## W1102 — data will be lost
 
-*Warning.* A field or entity was removed from the model: its data is lost during migration. If the field was renamed, give the old name with was — the data then moves over.
+*Warning.* A field or entity was removed from the model: its data is lost during migration. If the field is being renamed, keep the old field for a release and add the new one beside it: a rename with `@was` in one release is a two-step change (E1109).
 
 With the error:
 
@@ -7636,7 +7795,8 @@ aggregate Order
 # new/m.rr
 aggregate Order
   id uuid
-  @was(note) comment string
+  note string
+  comment string?
 ```
 
 ## W1103 — new unique index
@@ -7686,6 +7846,45 @@ actor Customer
   index byPhone(phone)
 
   error phoneTaken(phone string)
+```
+
+## W1104 — index over a new key
+
+*Warning.* An index over a key the stored type did not have. The engine computes key columns when it writes a record, so the records the previous release writes during a rollout miss the new column, and the index misses them until `reasonrd migrate --finish` fills it once the rollout is over. Search by the index behind a feature flag switched on after that. An index over keys the type already has is built from columns every release writes.
+
+With the error:
+
+```rr skip
+# old/m.rr
+actor Rider
+  id uuid
+  rating int
+
+# new/m.rr
+actor Rider
+  id uuid
+  rating int
+
+  index byRating(rating)
+```
+
+Fixed:
+
+```rr skip
+# old/m.rr
+actor Rider
+  id uuid
+  rating int
+
+  index byRating(rating)
+
+# new/m.rr
+actor Rider
+  id uuid
+  rating int
+
+  index byRating(rating)
+  index byRatingToo(rating)
 ```
 
 ## W1240 — no index covers the search
