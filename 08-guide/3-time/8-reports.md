@@ -45,7 +45,7 @@ aggregate Visit
 
 ## Read it
 
-- `[Visit.finished]`: a row per `finished` event of every visit. Its columns are the event's parameters (`doctorName`, `price`) and `id`, `event` and `committedAt`.
+- `[Visit.finished]`: a row per `finished` event of every visit. Its columns are the event's fields (`doctorName`, `price`) and `id`, `event` and `committedAt`.
 - `.where(…)`: the rows of the period, its days counted in the zone `z`.
 - `.group(day: …, doctor: …)`: a row of the answer per day and doctor. `committedAt.dateIn(z)` is the day in that zone.
 - `count()` and `sum(price)`: the group's visits and money. `.select` builds the answer from the keys and these sums only.
@@ -53,7 +53,7 @@ aggregate Visit
 
 ## The limit and why
 
-**A report reads what the events carry, and nothing else.** It cannot read a visit's current fields or another record: the doctor's name is on the event, so the report can group by it. Decide what an event carries when you design it, thinking of the reports: an event cannot gain a field for the past, and a new parameter needs a default (`specialty string = ""`), which the old events read.
+**A report reads what the events carry, and nothing else.** It cannot read a visit's current fields or another record: the doctor's name is on the event, so the report can group by it. Decide what an event carries when you design it, thinking of the reports: an event cannot gain a field for the past, and a new field needs a default (`specialty string = ""`), which the old events read.
 
 **The rows come a moment after the visit.** The engine writes them after commit, as it fills an asynchronous projection; a test reads them at once.
 
@@ -86,7 +86,7 @@ test "Two visits of a doctor in a day"
 
 - **E1703** `.select` reads a column, not a key or a sum: group by it, or sum it.
 - **E1706** a grouped report without `.page`, `.limit` or a `stream` answer: every report is bounded, or downloaded whole.
-- **E0219** in `[Visit.events]`: a parameter some event lacks may be `none`; check it first (`.where(price != none && …)`).
+- **E0219** in `[Visit.events]`: a field some event lacks may be `none`; check it first (`.where(price != none && …)`).
 
 **Ask the agent:** "check the model and fix it" (the [`check`](../../04-tools/mcp-tools.md#the-tools) tool). **In the terminal:** `reasonr check .`.
 

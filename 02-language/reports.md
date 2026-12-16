@@ -85,7 +85,7 @@ rollup RidesByDay from Ride.completed
 
 ## The rows
 
-`[Ride.completed]` reads a row per `completed` event, `[Ride.events]` a row per event of every kind. A row's columns are the event's parameters — a value object's fields each its own column, `price.amount` — and three of its own: `id`, the record's identifier; `event`, the event's name; and `committedAt`, the time its unit of work committed. In `[Ride.events]` every parameter's column is optional — an event without it, now or added later, reads `none` there — so compare it with `none` first (`.where(at != none && at >= from)`): the rest of the filter, the groups and the aggregates read it as set. Or give a value instead: `inClass ?? ""`. A sensitive parameter is never in a row.
+`[Ride.completed]` reads a row per `completed` event, `[Ride.events]` a row per event of every kind. A row's columns are the event's fields — a value object's fields each its own column, `price.amount` — and three of its own: `id`, the record's identifier; `event`, the event's name; and `committedAt`, the time its unit of work committed. In `[Ride.events]` every field's column is optional — an event without it, now or added later, reads `none` there — so compare it with `none` first (`.where(at != none && at >= from)`): the rest of the filter, the groups and the aggregates read it as set. Or give a value instead: `inClass ?? ""`. A sensitive field is never in a row.
 
 The rows are written after commit, from the same stream asynchronous projections read. A query that passes `after` sees the rows of that position; the API's answers carry it.
 
@@ -106,7 +106,7 @@ A `rollup` keeps a report's groups as the events come: a `group` line of named k
 
 ## Events for reports
 
-A report reads the events only, so an event carries what its reports will read: the class, the amount, the time of the fact, the names a report shows. A correction carries its change, not the new total, or a sum over the events counts it twice. A new parameter gets a default or is optional (E1102), and the events before it read that default: the past cannot gain a field.
+A report reads the events only, so an event carries what its reports will read: the class, the amount, the time of the fact, the names a report shows. A correction carries its change, not the new total, or a sum over the events counts it twice. A new field gets a default or is optional (E1102), and the events before it read that default: the past cannot gain a field.
 
 ## The stores
 
