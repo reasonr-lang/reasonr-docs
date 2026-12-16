@@ -44,7 +44,7 @@ All from the engine's plan 0004 unless said otherwise.
 
 ## Values that leave a command
 
-**Chosen:** the compiler knows each sensitive value's subject and passes it with the unit of work, so requests, notifications and errors stored by the engine are encrypted too; a projection's sensitive field sets its subject's field (E0906). The integration service gets plain values (it processes them); the bus gets `none` (its storage is out of `forget`'s reach). (Decisions 10–11.)
+**Chosen:** the compiler knows each sensitive value's subject and passes it with the unit of work, so requests and notifications stored by the engine are encrypted too; an error takes no sensitive value at all (E0908), since it goes back to the caller as it is; a projection's sensitive field sets its subject's field (E0906). The integration service gets plain values (it processes them); the bus gets `none` (its storage is out of `forget`'s reach). (Decisions 10–11.)
 
 ## Key services, backups, logs
 

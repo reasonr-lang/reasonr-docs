@@ -9,6 +9,7 @@ reasonr check                         # every model: the base one and each exten
 reasonr check --extension acme        # one model (base: the base model only)
 reasonr check --format json           # the diagnostics for agents and tools
 reasonr check --against old.json      # can this model read the data of the version whose schema is old.json
+reasonr check --against-ui v1.4.json  # can the apps of that release (reasonr build --dump-ui) draw its screens
 reasonr fmt -w                        # the canonical format; --check fails on a file that is not
 reasonr fmt --migrate -w              # rewrite the v0.2 syntax (E0022)
 reasonr diag explain E0503            # a code: what it means, an example, the fix

@@ -328,7 +328,7 @@ A screen is a hierarchy of **scopes**: screen parameters and `me` → data of th
    1. given explicitly in the binding — an expression (`newEmail: email`, `orderId: new`);
    2. otherwise the same-named value of the nearest scope: a row field, a data field, a screen parameter; another type is an error;
    3. otherwise — **input**: for a query, a filter or a search form; for a command, a form field. A `PageRequest` parameter is filled by the primitive (pagination).
-2. **The target of command** `X` — by type: an explicit `[expression]` (the server computes it: `[Policy.Id("policy")].SetCap` acts on that record, whatever the client sends); otherwise the only value of type `X.Id` in the nearest scope that has one; otherwise `me` if `X` is the app's actor type; otherwise a form field named after the type in lowercase (`customer`) with the default primitive for `X.Id`. Two `X.Id` values in one scope are an error with the fix "set the target explicitly".
+2. **The target of command** `X` — by type: an explicit `[expression]` over constants, the screen's parameters and `me` (the server computes it from the parameters the client sends along: `[Policy.Id("policy")].SetCap` acts on that record, `[WeekPlan.Id(WeekKey(seller: seller, monday: monday))].Set` on the week of the screen, whatever target the client sends); otherwise the only value of type `X.Id` in the nearest scope that has one; otherwise `me` if `X` is the app's actor type — or one caller with it: an app the user enters as the actors of several bounded contexts (`app(Auth.User, Crm.Staff, Organization.Staff)`, each `actor Staff = Auth.User`) has one identifier, so a command on oneself takes `me`, and on a context's screen a layout reads `me` as that context's actor; a role that enters too has no `me`, and a place whose target is `me` is not its; otherwise a form field named after the type in lowercase (`customer`) with the default primitive for `X.Id`. Two `X.Id` values in one scope are an error with the fix "set the target explicitly".
 3. **Fixed and editable.** Values from screen parameters, `me` and `new` are fixed: the form does not show them. Values from data (card fields, a row) are initial values of form fields and can be changed. So the `Edit(Order.Edit)` form opens with the current route and class.
 4. **Names match through a value object.** A command parameter cannot share a name with a field of its entity (E0103), so the fields of the query's value object are named like the command parameters (`OrderDetails.orderRoute` — `Order.Edit(orderRoute)`). If the names differ — an explicit link `(newEmail: email)`.
 5. **Ambiguity** — two same-named values in one scope — is an error with the fix "bind explicitly".
@@ -421,6 +421,7 @@ A primitive made for one type of the model names it instead of a variable: `prim
 | `name(parameters) list<R>` | A query the primitive passes its values to; the query arguments bind to them by name (§22.4) | `search: Customer.FindByPhone(phoneNumber: text)` |
 | `field<R>`, `field<R, K>` | The name of a field of row `R` — any, or of type `K` | `label: phone` |
 | `screen` | A screen | |
+| `name(parameters) command` | A command the primitive calls for a row of its data with the values it passes (a board moving a card to a column); a primitive beside the menu calls it with no row (a presence beacon, at `/app/{app}/_app/{node}`). The target and the other arguments come from the row, the passed values by name, the screen parameters and constants — there is no form to enter them in; an argument the primitive cannot fill is an error (E0708). Optional only with `= none` | `move: Participation.Move` (for `move(to K) command`) |
 
 **Parts.** A complex primitive consists of zones: a table has filters, columns and row actions. `part Name(what)` declares a part and what lowercase names inside it mean; `children(what)` does the same for children written right under the primitive:
 
@@ -464,6 +465,13 @@ export interface EntityPickerProps<R, K> {
   label(row: R): string;               // row => row.phone
   rr: RR;                              // labels for UI tests (§22.10)
 }
+```
+
+A command parameter comes as a function of the row (for a primitive bound to a list or a page) and the values it passes; it resolves to `true` when the command is accepted, and the runtime itself says why it is refused:
+
+```tsx
+// web: from primitive Kanban<Row, K enum>(column field<Row, K>, move(to K) command = none) binds(list<Row>)
+move?: (row: Row, to: K) => Promise<boolean>;  // POST /app/{app}/{screen}/{node}?param=move
 ```
 
 The look, the component library and changing it are inside the implementations. Implementations change one at a time, so some primitives may be on one library and some on another while the layout stays the same.
@@ -586,5 +594,7 @@ texts de
 | `Screen:binding` | A layout node: `AdminOrder:Order.Edit`, `AdminOrders:AdminNewOrder`; a node without a binding — `Screen:Primitive` (`AdminOrders:Toolbar`), a part — `Screen:Part`, a field line — `Screen:field`; a second node with the same key on a screen — `#2` |
 
 A label in the user's language is looked up as: `texts` of that language → the layout string or `texts` of the base language → the name split into words (`placedAt` → "Placed at"). So the automatic UI works without texts too. Errors, notifications and events are looked up the same way, with their `@title` (§14) as the base-language text before the name in words (`noRates` → "No rates"), and the runtime has its own texts for the built-in errors: `forbidden`, `invalidArgument`, `wrongState`, `wrongTransition`, `unavailable`.
+
+The web runtime's own texts and its formats of numbers, money and dates are in English, German and Russian. The language of an app is the one the user chose, otherwise the browser's if the model or the runtime has it, otherwise the app's base language: a Russian app opened in an English browser speaks Russian.
 
 The compiler checks that a key refers to an existing name or node and that `{…}` substitutions refer to error or notification parameters, and warns about base-language texts missing from another language of the model.

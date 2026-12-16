@@ -174,12 +174,12 @@ scope EmployeeDrivers(me Employee) Driver
 
    The engine runs a scope once per call and type.
 
-**Configurable roles.** An actor marked `@configurable` (plan 0029) gets its permissions from data. It declares the private query `grants(actorId Actor.Id)`, whose value has `permissions set<Permission>` and, optionally, `scopes set<Scope>` (E1253). The model keeps the roles as records, for example a `Role` aggregate with its permissions and a set of roles on the actor. The engine admits a configurable actor's call when the access in parentheses passes and the method's permission, or a group that holds it, is among its grants. Otherwise the call is `forbidden`.
+**Configurable roles.** An actor marked `@configurable` (plan 0029) gets its permissions from data. It declares the private query `grants(actorId Actor.Id)`, whose value has `permissions set<Permission>` and, optionally, `scopes set<Scope>` (E1253). The model keeps the roles as records, for example a `Role` aggregate with its permissions and a set of roles on the actor. The engine admits a configurable actor's call when the access in parentheses passes and the method's permission, or a group that holds it, is among its grants. Otherwise the call is `forbidden`. The access is a choice: a caller that also holds a role of the method's access (`command(Member, admin)` and an administrator who is a member too) is admitted by the role, with neither the actor's permissions nor its scopes.
 
 **`Permission` and `Scope`** are built-in types, strings at run time:
 
 - a `Permission` is written as the path of a public command or query that a configurable actor may call: `Driver.Suspend`, or `Drivers.Driver.Suspend` from another context. The compiler checks it (E1254);
-- `permissions(DriverAdmin, [Driver.Suspend, Driver.Reinstate])` names a group, and `DriverAdmin` is a `Permission` that holds each of them. A group lists permissions, not other groups;
+- `permissions(DriverAdmin, [Driver.Suspend, Driver.Reinstate])` names a group, and `DriverAdmin` is a `Permission` that holds each of them. A group lists permissions, not other groups. Its documentation comment (`## Suspend and reinstate drivers`) says what it gives: the schema carries it as the group's title, and a role editor (`PermissionTree`) shows it;
 - a `Scope` is written as the name of a scope: `North`, or `Drivers.North` (E1255);
 - on input, the API accepts only the model's permissions, groups and scopes;
 - the schema lists the permissions and the groups. A released API version keeps them, so `reasonr check` reports a removed one (E1108). A renamed command keeps its old permission through `@was`.

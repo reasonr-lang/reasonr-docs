@@ -347,7 +347,7 @@ reasonrd test-worker --coordinator http://ci-coord:7070 --drivers web --slots 4
 | Section | How it runs |
 |---|---|
 | `given` | Through the test API of the same server, as for driver `api`: it prepares state, it does not check the UI |
-| `when` | A command — through a place on a screen; `clock(…)` and answers of external systems (`.as(matching)`) — through the test API |
+| `when` | A command — through a place on a screen; `clock(…)`, answers of external systems (`.as(matching)`), the steps of a role no app admits (a service that calls the model itself: an integration's `sync`) and a command only a primitive calls (a board's move, a presence beacon) — through the test API |
 | `then` | Errors and notifications of the `when` step — as the user got them: the runtime's receipts of each error and each notification to the initiator it showed (pilot plan F16), so an answer the UI drops fails the step with "the engine sent …, and the UI did not show it"; queries — through the query's place on a screen; notifications to other actors and external requests — through the test API |
 
 **Places and k runs.** One command or query can be called from several places (§22.10): `Order.Cancel` in the admin app — in a list row and in the card. The runner checks each place, but not each combination of places:
