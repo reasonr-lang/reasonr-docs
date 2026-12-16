@@ -97,7 +97,7 @@ limits: { retries: 16, consistency_wait: 2s, idempotency_ttl: 24h }
 | `ingress` | the incoming transports: `http` with `listen`, `codec`, `codecs`, `log`, `mcp`, `live`, `ui` | [the HTTP API](http-api.md), [MCP](mcp.md), [the interface](interface.md) |
 | `auth` | the authenticators, tried in order: `oidc`, `jwt`, `keys` | [sign-in](sign-in.md) |
 | `impersonation` | `roles` that may act as an actor | [sign-in](sign-in.md#acting-as-someone) |
-| `tenants` | each tenant's `extension` and `demo` | [operations](operations.md#tenants) |
+| `tenants` | each tenant's `extension`, `demo` and `analytics` (a store of its own) | [operations](operations.md#tenants), [stores](stores.md#analytics) |
 | `telemetry` | `logs` (`format`, `level`), `metrics` (`type: prometheus`, `listen`) | [operations](operations.md#telemetry) |
 | `limits` | `retries` (conflict reruns), `consistency_wait` (`after`), `idempotency_ttl`, `analytics_page` and `analytics_stream` (a report's time: 10 s, 10 min) | [the HTTP API](http-api.md) |
 

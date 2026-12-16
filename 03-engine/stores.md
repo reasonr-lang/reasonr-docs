@@ -78,6 +78,18 @@ analytics: analytics
 limits: { analytics_page: 10s, analytics_stream: 10m }
 ```
 
+**A tenant apart.** `tenants.<t>.analytics` names a store of a tenant's own — a large client's cluster — and the other tenants stay in the store of `analytics:`; the units of the effect stream go each to its tenant's store, and its searches, rebuilds, checks and BI user read it. To move a tenant's analytics: `reasonrd analytics move --tenant acme --to acme-an` builds its rows in the new store from the event store and checks its rollups there; then name the store in `engine.yaml` and restart, `reasonrd analytics rebuild --tenant acme` takes the units committed meanwhile, and `reasonrd analytics move --tenant acme --to analytics --drop-old` drops its rows from the store it left.
+
+```yaml
+stores:
+  main:    { type: postgres, dsn_env: REASONR_DSN }
+  acme-an: { type: clickhouse, addr_env: ACME_CLICKHOUSE_ADDR, user: reasonr, password_env: ACME_CLICKHOUSE_PASSWORD }
+analytics: main
+tenants:
+  default: {}
+  acme: { analytics: acme-an }
+```
+
 ## Physical plans
 
 Annotations of the model (`@recent`, `@append`, `@large`, a module's own) say what a type or an index is for; a store's `plans` say how to build it:
