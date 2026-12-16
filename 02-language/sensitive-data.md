@@ -61,6 +61,7 @@ A value is marked as a whole: `@sensitive(customer) route Route?`.
 3. **A command parameter** that reaches a sensitive place is marked too, or the compiler warns: the engine must not log such an argument.
 4. **Indexes on a sensitive field are equality only**, unique ones included: the engine searches by a blind index, a keyed hash, which has no order.
 5. A projection's write that sets a sensitive field also sets its subject's field (E0906).
+6. **A value a query answers names its subject** when its sensitive field goes to an external request: it holds the subject's id, `@sensitive(member) email` with `member Member.Id`, or the compiler cannot tell whose key encrypts it (E0909).
 
 `reasonr sensitive` prints the map: every sensitive field and parameter by subject, where its values go, where a subject is forgotten.
 

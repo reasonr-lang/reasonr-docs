@@ -24,7 +24,7 @@ Rules:
 4. Indexes on sensitive fields are **equality only**, unique ones included. Sorting and ranges are forbidden because the engine searches by a blind index.
 5. A value object is marked as a whole: `@sensitive(customer) route Route?`.
 6. A projection operation that sets a sensitive field `@sensitive(path)` also sets the subject field (E0906): an asynchronous projection is encrypted before the row is read.
-7. The engine encrypts sensitive data in the arguments of external requests and notifications with their subjects' keys wherever it stores them (the outbox). The compiler finds the subject: in a command and a reaction, a sensitive value comes from a field or a `self` parameter, so the subject id is `self` or the `self` field from `@sensitive(...)`. The interpreter passes the subjects in the unit of work (`Subjects`, §30.3).
+7. The engine encrypts sensitive data in the arguments of external requests and notifications with their subjects' keys wherever it stores them (the outbox). The compiler finds the subject: in a command and a reaction, a sensitive value comes from a field or a `self` parameter, so the subject id is `self` or the `self` field from `@sensitive(...)`. `after.phone` is a field of `self` too. A value a query answers in `prepare` has no path from `self`: it names its subject by an id it holds, `@sensitive(member) email` with `member Member.Id`, and the call reads the id from the value; a sensitive value whose subject the call cannot reach is a compile error (E0909). The interpreter passes the subjects in the unit of work (`Subjects`, §30.3) and rejects a request or a timer whose sensitive argument holds a value without a subject, so every store fails alike.
 
 What crypto-shredding does **not** protect against:
 
