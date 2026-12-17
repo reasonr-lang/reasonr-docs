@@ -68,7 +68,7 @@ tenants:
   demo: { demo: true }
 ```
 
-A tenant names its model (`extension`, the base without one). A **demo** tenant accepts a scenario's time offset, runs the fakes of external systems and opens the sign-in portal to anyone, so `reasonrd demo load` can fill it ([demos](../02-language/demos-and-load-tests.md#demos)).
+A tenant names its model (`extension`, the base without one), and may keep its data in stores of its own (`main`, `analytics`): `reasonrd tenant move` moves it there while it works ([stores](stores.md#a-tenants-own-main-store)). A **demo** tenant accepts a scenario's time offset, runs the fakes of external systems and opens the sign-in portal to anyone, so `reasonrd demo load` can fill it ([demos](../02-language/demos-and-load-tests.md#demos)).
 
 ## Telemetry
 

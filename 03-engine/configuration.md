@@ -87,6 +87,7 @@ limits: { retries: 16, consistency_wait: 2s, idempotency_ttl: 24h }
 | `projections` | a store per projection, `default` for the rest | [stores](stores.md#projections) |
 | `events` | the event store | [the bus and events](bus.md) |
 | `analytics` | the store of the reports' rows: a row per event | [stores](stores.md#analytics) |
+| `main_stores` | the main stores of tenants placed apart, beside `state:`: a tenant moves to one | [stores](stores.md#a-tenants-own-main-store) |
 | `files` | the directory of uploaded files, or a bucket: `{type: s3, endpoint, bucket, region, access_key_env, secret_key_env, path_style}` | [files](#files-on-s3) |
 | `features` | the store of the flags | [operations](operations.md#feature-flags) |
 | `contexts` | the bounded contexts of this process | [engine kinds](kinds.md#stateless) |
@@ -97,7 +98,7 @@ limits: { retries: 16, consistency_wait: 2s, idempotency_ttl: 24h }
 | `ingress` | the incoming transports: `http` with `listen`, `codec`, `codecs`, `log`, `mcp`, `live`, `ui` | [the HTTP API](http-api.md), [MCP](mcp.md), [the interface](interface.md) |
 | `auth` | the authenticators, tried in order: `oidc`, `jwt`, `keys` | [sign-in](sign-in.md) |
 | `impersonation` | `roles` that may act as an actor | [sign-in](sign-in.md#acting-as-someone) |
-| `tenants` | each tenant's `extension`, `demo` and `analytics` (a store of its own) | [operations](operations.md#tenants), [stores](stores.md#analytics) |
+| `tenants` | each tenant's `extension`, `demo`, `main` and `analytics` (stores of its own) | [operations](operations.md#tenants), [stores](stores.md#a-tenants-own-main-store) |
 | `telemetry` | `logs` (`format`, `level`), `metrics` (`type: prometheus`, `listen`) | [operations](operations.md#telemetry) |
 | `limits` | `retries` (conflict reruns), `consistency_wait` (`after`), `idempotency_ttl`, `analytics_page` and `analytics_stream` (a report's time: 10 s, 10 min) | [the HTTP API](http-api.md) |
 

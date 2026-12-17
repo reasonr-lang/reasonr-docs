@@ -18,7 +18,7 @@ A **store** keeps what the engine must not lose. `stores:` names them, each with
 | `memory` | tests, local work | none |
 | `postgres` | production: every role above | `dsn` or `dsn_env`, `tenancy` (`column`, the default, or `rls`), `max_conns`, `plans` |
 | `mongodb` | production: every role above | `uri` or `uri_env` (a replica set), `database`, `plans` (accepted, not applied yet) |
-| `clickhouse` | production: the analytics only (`reasonr-clickhouse`) | `addr` or `addr_env` (the native protocol's addresses), `user`, `password` or `password_env` |
+| `clickhouse` | production: the analytics only (`reasonr-clickhouse`) | `addr` or `addr_env` (the native protocol's addresses), `user`, `password` or `password_env`; on a cluster `cluster` |
 
 The engine lays the model out and the adapter stores what it is given; a platform may add its own adapter ([plugins](plugins.md)).
 
@@ -52,6 +52,35 @@ On MongoDB the same layout is a collection per type, with the same keys and inde
 
 Every row has its `tenant`. With `tenancy: column` every query filters by it; with `tenancy: rls` PostgreSQL's row-level security shows a connection only the rows of the tenant it set (the application's role must not be a superuser). A tenant's data never mixes with another's whatever the model does.
 
+## A tenant's own main store
+
+A large client's tenant may keep its tables, timers, outbox, keys and sequences in a cluster of its own (compiler plan 0047). `main_stores` names the main stores beside `state:`, and `tenants.<t>.main` the one a tenant is in; every other tenant stays in `state:`. A call goes to its tenant's store, the timers are leased from each store, and each store's effect stream runs by its own positions and cursors: its asynchronous projections, its events, its bus and its analytics. The events stay in each main store (`events:` is `state:`'s store or none), and the stores of the effect stream read a tenant's keys from its main store.
+
+```yaml
+stores:
+  main:      { type: postgres, dsn_env: REASONR_DSN }
+  acme-main: { type: postgres, dsn_env: ACME_DSN }
+state: main
+main_stores: [acme-main]
+events: main
+tenants:
+  default: {}
+  acme: { main: acme-main }
+```
+
+**Moving a tenant** while it works: name the new store in `main_stores`, roll the engine (its processes run the new store's effect stream), then
+
+```sh
+reasonrd tenant move --tenant acme --main acme-main     # copied, caught up, held for its last units, switched
+```
+
+1. The tenant's keys — as they are wrapped — then its entities, synchronous projections, responses by idempotency key and history are copied while it works; its history lands in the new store's archive, as an import's does, without its sensitive values.
+2. The units committed meanwhile are caught up — the entities they changed copied again, the projections made equal — round after round until few are left.
+3. The store it leaves **holds** it: its commits running end, the next ones wait, then are unavailable for now — the API repeats a command with its idempotency key for 3 s, the apps repeat after that. The last units' entities, the projections that differ, the timers and counters are copied, and the store's effect stream delivers its last units.
+4. The new store numbers the tenant's units above the last one — its projections, analytics and `after` keep growing — and the store it left refuses it from then on, naming the new store: every process sends its calls there at once.
+
+On the pilot on PostgreSQL under 700 commands a second the tenant was held 0.55 s: of 52 612 commands none failed and none was repeated past the API's own repeats. Then write `tenants.acme.main: acme-main` in `engine.yaml`, roll the engine, and drop the tenant's rows from the store it left — not its fence, nor its analytics, which may be in that database: `reasonrd tenant move --tenant acme --drop-old main`. A copy that stopped leaves the tenant where it was; the next move drops what it copied and starts again. The stateless engine runs tenants' own main stores; PostgreSQL's and memory's move them.
+
 ## Projections
 
 ```yaml
@@ -76,6 +105,12 @@ stores:
   analytics: { type: clickhouse, addr_env: REASONR_CLICKHOUSE_ADDR, user: reasonr, password_env: REASONR_CLICKHOUSE_PASSWORD }
 analytics: analytics
 limits: { analytics_page: 10s, analytics_stream: 10m }
+```
+
+**A ClickHouse cluster.** On one server the store checks when it connects that the server keeps a table's last blocks' deduplication tokens: a batch retried after a failure is written once only if `<merge_tree><non_replicated_deduplication_window>` is set in the server's configuration (reasonr-deploy sets 10000). On a cluster of servers that each keep the whole data set, `cluster` names it in the servers' `remote_servers`: each tenant's database is made on every server with the engines of copies the server has — a `Replicated` database and `Replicated…MergeTree` tables, as `system.table_engines` and `system.database_engines` name them (`engine_prefix` sets another prefix) — so their changes go through the database's log, their rows to every server through ClickHouse Keeper, and they keep their tokens by default. The first server that answers takes the queries; a block is written when most servers have it and a read sees every such block. reasonr-deploy makes such a cluster of three servers with Keeper on each.
+
+```yaml
+  analytics: { type: clickhouse, addr_env: REASONR_CLICKHOUSE_ADDR, user: reasonr, password_env: REASONR_CLICKHOUSE_PASSWORD, cluster: reasonr }
 ```
 
 **A tenant apart.** `tenants.<t>.analytics` names a store of a tenant's own — a large client's cluster — and the other tenants stay in the store of `analytics:`; the units of the effect stream go each to its tenant's store, and its searches, rebuilds, checks and BI user read it. To move a tenant's analytics: `reasonrd analytics move --tenant acme --to acme-an` builds its rows in the new store from the event store and checks its rollups there; then name the store in `engine.yaml` and restart, `reasonrd analytics rebuild --tenant acme` takes the units committed meanwhile, and `reasonrd analytics move --tenant acme --to analytics --drop-old` drops its rows from the store it left.
