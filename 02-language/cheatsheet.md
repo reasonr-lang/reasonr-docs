@@ -42,7 +42,7 @@ A cheat sheet of the language for writing a model: the syntax, the catalog and w
 | `T?` | the only nullable form; `none`; checked before use |
 | `list<T>`, `set<T>`, `map<K, V>` | immutable; `set` and `map` keep insertion order |
 | `Order.Id`, `Timer.Id`, `Fanout.Id` | nominal ids; no default, so an id field is `T?` |
-| `page<T>`, `PageRequest` | `page.items`, `.next`, `.total`, `.totals`; `PageRequest` is `size 20` by default |
+| `page<T>`, `PageRequest` | `page.items`, `.next`, `.total`, `.totals`; `PageRequest` is `size 20` by default; `pageOf(items: rows, next: cursor)` — a page a query builds of rows it computed |
 | `file` | `id`, `name`, `media`, `size`; tests make one with `file(name:, media:, size:)` |
 | `Permission`, `Scope` | strings at run time: `Driver.Suspend`, a scope name |
 
@@ -270,8 +270,9 @@ query(dispatcher) Waiting(fromBase Base.Id?, term string?, pageReq PageRequest) 
 - `value?` — an optional condition: `.where(base == fromBase? && bookedAt >= since? && status in withStatuses?)` drops each condition whose value is `none` before the search (a list screen's empty filter). A value that may be `none` without `?` is E0504 (compare with `none` to find the records without one); `.filter(field: value)` is gone (E0513, the fix rewrites it).
 - `.where(byWords.matches(term))` — word-prefix search over an `@text index byWords(name)` with one key.
 - `.sort(keys)` or `.sort(order)` with an `@sorts` enum parameter (`<Type><Query>Sort`; a table header sorts by a column named like an order, `<name>Desc` reverses it).
+- A field that may be `none` compares as SQL's null: `signing >= from?` leaves out the records without it, `signing == none` finds them.
 - `.page(pageReq)` (a page, by cursor or by `number`) or `.limit(n ≤ 100)` (a list) is required (E0505, E0506); `.totals(enumField)` after `.page` counts by value; `.select(V(...))` comes last, bare names are record fields.
-- Indexes: `index byX(a, desc(b))`, a path into a value allowed. The planner picks one; W1240 warns when none covers the search (`where` equalities first, then the sort keys; one index serves both directions).
+- Indexes: `index byX(a, desc(b))`, a path into a value allowed. The planner picks one by the conditions given; W1240 warns when none covers the conditions always there and the order (`where` equalities first, then the sort keys; an optional equality may stand in the prefix; one index serves both directions).
 
 ### Reports: aggregate searches over events
 
@@ -287,6 +288,7 @@ query(admin) Days(from date, to date, pageReq PageRequest, z zone = callerZone) 
 ```
 
 - **Sources:** `[T.event]` (one event's rows) or `[T.events]` (every event of the type). A row's columns are the event's fields (a value's fields each its own: `price.amount`) and `id`, `event`, `committedAt`; in `[T.events]` every field's column is optional (an event without it reads `none`): check it (`at != none && …`) and the rest of the filter, the groups and the aggregates read it as set, or give a value (`inClass ?? ""`).
+- **None is not true:** a comparison with `none` is none, as in SQL — `source == "CALL"` does not count a row without a source; an optional parameter filters when given, `(role == none || roleName == role)`.
 - **Group and aggregate:** `.group(key: expr, …)`, then `count()`, `sum`, `avg`, `min`, `max`, `countDistinct`, `quantile(x, q)`, each with `if: cond`; `.having`, `.sort` by keys and aggregates (`desc(sum(amount))`). Without `.group` the search is one value, the totals.
 - **Answers:** `.page(pageReq)` or `.limit(n ≤ 100)`, or the query returns `stream<Row>` (every group, sent as the store reads them: NDJSON, CSV, XLSX). Buckets: `dateIn`, `hourIn`, `weekIn`, `monthIn` in a zone; `callerZone` is the user's.
 - **Rollups:** `rollup Name from T.event` with a `group` line and measures, kept as the events come; `[Name]` reads them at once (a dashboard).
@@ -451,7 +453,7 @@ test "A ride nobody takes is cancelled after 10 minutes"
     Ride.Board().as(dispatcher).contains(rideId: r1, status: cancelled)
 ```
 
-- `given`: public commands, `clock(±d)`, `let`, `for`, `while`, `if`; `when`: one command, one query or `clock`; `then`: `error(e(...))` (the set must match exactly), `notification(n(...), to: x)`, `request(System.req(...))` (contains), `Query(...).as(who).matches(field: v)`, `.contains(…)` / `.excludes(…)` over rows; after a `when` query — bare `matches`/`contains`.
+- `given`: public commands, `clock(±d)`, `let`, `for`, `while`, `if`; `when`: one command, one query or `clock`; `then`: `error(e(...))` (the set must match exactly), `notification(n(...), to: x)`, `request(System.req(...))` (contains), `Query(...).as(who).matches(field: v)`, `.contains(…)` / `.excludes(…)` over rows (a page, a list, a stream's items); after a `when` query — bare `matches`/`contains`. A query in an expression is a step with its caller: `let all = Ride.All().as(admin)` (E0808 without `.as`).
 - `.as(role | actorIdVariable)`; a fake is set up without `.as`: `Matching.Setup(…)`. A create command's id is the test's: `[r1].Book(…)`.
 - Top-level `let`s are shared by the module's test files, which load in path order: a fixture can use only lets of earlier files (E0201) — put shared ones in an early file.
 - Helpers: `file(name: "a.jpg", media: "image/jpeg", size: 1000)`, `faker.name()`, `.phone()`, `.pick(list)`, `.int(a, b)`, `.date(from, to)`; `range(n)`.

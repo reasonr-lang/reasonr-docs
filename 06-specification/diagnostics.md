@@ -20,7 +20,7 @@ Every error (E) and warning (W) of the compiler, by code. `reasonr check` prints
 
 **E07xx:** [E0701](#e0701--invalid-primitive-declaration) · [E0702](#e0702--binding-does-not-fit-the-primitive) · [E0703](#e0703--binding-is-not-a-public-method-or-screen) · [E0704](#e0704--name-not-found-in-the-layout) · [E0705](#e0705--command-target-is-ambiguous) · [E0706](#e0706--value-type-does-not-match-the-parameter) · [E0707](#e0707--no-default-primitive) · [E0708](#e0708--argument-has-no-source) · [E0709](#e0709--invalid-on-transition) · [E0710](#e0710--screen-parameters-are-not-filled) · [E0711](#e0711--me-on-a-screen-of-different-apps) · [E0712](#e0712--invalid-default) · [E0713](#e0713--invalid-text-key) · [E0714](#e0714--invalid-text-placeholder) · [E0715](#e0715--invalid-app) · [E0716](#e0716--invalid-primitive-parameter)
 
-**E08xx:** [E0801](#e0801--invalid-given-step) · [E0802](#e0802--when-must-have-one-action) · [E0803](#e0803--as-is-not-an-actor-or-a-role) · [E0804](#e0804--invalid-then-check) · [E0805](#e0805--invalid-demo-scenario) · [E0806](#e0806--invalid-meanwhile) · [E0807](#e0807--invalid-lesson-or-course)
+**E08xx:** [E0801](#e0801--invalid-given-step) · [E0802](#e0802--when-must-have-one-action) · [E0803](#e0803--as-is-not-an-actor-or-a-role) · [E0804](#e0804--invalid-then-check) · [E0805](#e0805--invalid-demo-scenario) · [E0806](#e0806--invalid-meanwhile) · [E0807](#e0807--invalid-lesson-or-course) · [E0808](#e0808--a-tests-query-without-its-caller)
 
 **E09xx:** [E0901](#e0901--sensitive-data-leak) · [E0902](#e0902--different-sensitive-data-subject) · [E0903](#e0903--sensitive-data-into-a-non-sensitive-command-parameter) · [E0904](#e0904--sensitive-value-is-not-optional) · [E0905](#e0905--sensitive-field-in-an-index) · [E0906](#e0906--sensitive-projection-field-without-its-subject) · [E0907](#e0907--personal-is-sensitive) · [E0908](#e0908--sensitive-data-in-an-error) · [E0909](#e0909--sensitive-data-without-its-subject)
 
@@ -3701,6 +3701,82 @@ test "A dispatcher books a ride"
 # dispatcher.course.rr
 course "Dispatcher" (dispatcher)
   "Booking a ride"
+```
+
+## E0808 — a test's query without its caller
+
+*Error.* A test calls a query as a client does: through the driver, on behalf of an actor or a role (RFC §27.1). A step names its caller with `.as(…)`; a query in an expression of the test — a `let` of `given`, a condition — names it the same way, `Q(…).as(who)`, and its answer is the query's result. An omitted `PageRequest` is size 20, as a client's.
+
+With the error:
+
+```rr skip
+# m.rr
+role admin
+
+value Row
+  noteId Note.Id
+
+aggregate Note
+  id uuid
+  text string
+
+  @create
+  command(admin) Add(body string)
+    added(body: body)
+
+  event added(body string)
+    text = body
+
+  query(admin) All(pageReq PageRequest) page<Row>
+    return [Note]
+      .page(pageReq)
+      .select(Row(noteId: id))
+
+# notes.test.rr
+let n = new Note.Id
+
+test "A note is listed"
+  given
+    [n].Add(body: "first").as(admin)
+    let all = Note.All()
+  then
+    Note.All().as(admin).contains(noteId: n)
+```
+
+Fixed:
+
+```rr skip
+# m.rr
+role admin
+
+value Row
+  noteId Note.Id
+
+aggregate Note
+  id uuid
+  text string
+
+  @create
+  command(admin) Add(body string)
+    added(body: body)
+
+  event added(body string)
+    text = body
+
+  query(admin) All(pageReq PageRequest) page<Row>
+    return [Note]
+      .page(pageReq)
+      .select(Row(noteId: id))
+
+# notes.test.rr
+let n = new Note.Id
+
+test "A note is listed"
+  given
+    [n].Add(body: "first").as(admin)
+    let all = Note.All().as(admin)
+  then
+    Note.All().as(admin).contains(noteId: n)
 ```
 
 ## E0901 — sensitive data leak
