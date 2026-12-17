@@ -311,6 +311,34 @@ Usage of reasonrd verify:
     	the tenant (default "default")
 ```
 
+## analytics rebuild
+
+```text
+Usage of reasonrd analytics rebuild:
+  -config string
+    	the engine configuration (default "engine.yaml")
+  -model string
+    	the model module directory
+  -tenant string
+    	the tenant (default "default")
+```
+
+## tenant move
+
+```text
+Usage of reasonrd tenant move:
+  -config string
+    	the engine configuration (default "engine.yaml")
+  -drop-old string
+    	after the switch: drop the tenant's rows from this store it left
+  -main string
+    	the main store it moves to: one main_stores names, whose effect stream the engine runs
+  -model string
+    	the model module directory
+  -tenant string
+    	the tenant
+```
+
 ## dispatch
 
 ```text

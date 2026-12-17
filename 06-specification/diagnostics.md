@@ -34,6 +34,8 @@ Every error (E) and warning (W) of the compiler, by code. `reasonr check` prints
 
 **E15xx:** [E1501](#e1501--invalid-feature-flag-date) · [E1502](#e1502--nested-feature-flag) · [E1503](#e1503--two-feature-flags-in-one-condition) · [E1504](#e1504--feature-flag-not-available) · [E1505](#e1505--unknown-feature-flag) · [E1506](#e1506--too-many-feature-flags)
 
+**E17xx:** [E1701](#e1701--not-an-analytics-source) · [E1702](#e1702--not-computed-by-the-store) · [E1703](#e1703--neither-a-key-nor-an-aggregate) · [E1704](#e1704--sensitive-data-in-analytics) · [E1705](#e1705--an-aggregate-searchs-misuse) · [E1706](#e1706--an-aggregate-searchs-shape) · [E1707](#e1707--an-event-field-named-as-a-rows-column)
+
 **W10xx:** [W1001](#w1001--unused-declaration) · [W1002](#w1002--unreachable-code) · [W1003](#w1003--while-without-an-exit) · [W1004](#w1004--commands-in-a-loop-over-a-collection) · [W1005](#w1005--float-for-money) · [W1006](#w1006--notification-without-recipient-from-a-timer) · [W1010](#w1010--public-command-without-access) · [W1011](#w1011--public-methods-without-a-description-for-agents) · [W1020](#w1020--forget-without-sensitive-data) · [W1021](#w1021--non-sensitive-parameter-with-sensitive-data) · [W1030](#w1030--external-system-cannot-answer)
 
 **W11xx:** [W1101](#w1101--command-removed) · [W1102](#w1102--data-will-be-lost) · [W1103](#w1103--new-unique-index) · [W1104](#w1104--index-over-a-new-key)
@@ -7316,6 +7318,370 @@ Fixed:
 ```rr skip
 feature f1 "2026-11-07"
 # … at most 256 flags
+```
+
+## E1701 — not an analytics source
+
+*Error.* An aggregate search reads the analytics rows of an entity's events: `[Type.event]` the rows of one event, `[Type.events]` the rows of every event of the type. A report reads what the events carry, so its source is an event the type raises; a search of records, `[Type]`, does not group.
+
+With the error:
+
+```rr skip
+role admin
+
+value Count
+  rides int
+
+aggregate Ride
+  id uuid
+  done bool
+
+  command(admin) Complete()
+    completed()
+
+  event completed()
+    done = true
+
+  query(admin) Done() Count
+    return [Ride.finished].select(Count(rides: count()))
+```
+
+Fixed:
+
+```rr skip
+role admin
+
+value Count
+  rides int
+
+aggregate Ride
+  id uuid
+  done bool
+
+  command(admin) Complete()
+    completed()
+
+  event completed()
+    done = true
+
+  query(admin) Done() Count
+    return [Ride.completed]
+      .select(Count(rides: count()))
+```
+
+## E1702 — not computed by the store
+
+*Error.* An aggregate search runs in the analytics store: its conditions, its keys and its aggregates' arguments are computed by the database over every row. Over a row the stores compute columns, arithmetic, comparisons, `&&`, `||`, `!`, `??`, `in`, the time buckets (`dateIn`, `hourIn`, `weekIn`, `monthIn`) and `string(x)`. A part that reads no column — a parameter, `from.at(time"00:00", z)` — is computed by the query before the search, whatever it is.
+
+With the error:
+
+```rr skip
+role admin
+
+value ByName
+  name string
+  rides int
+
+aggregate Ride
+  id uuid
+  done bool
+
+  command(admin) Complete(driver string)
+    completed(driver: driver)
+
+  event completed(driver string)
+    done = true
+
+  query(admin) ByDriver(pageReq PageRequest) page<ByName>
+    return [Ride.completed]
+      .group(name: driver.trim())
+      .page(pageReq)
+      .select(ByName(name: name, rides: count()))
+```
+
+Fixed:
+
+```rr skip
+role admin
+
+value ByName
+  name string
+  rides int
+
+aggregate Ride
+  id uuid
+  done bool
+
+  command(admin) Complete(driver string)
+    completed(driver: driver.trim())
+
+  event completed(driver string)
+    done = true
+
+  query(admin) ByDriver(pageReq PageRequest) page<ByName>
+    return [Ride.completed]
+      .group(name: driver)
+      .page(pageReq)
+      .select(ByName(name: name, rides: count()))
+```
+
+## E1703 — neither a key nor an aggregate
+
+*Error.* A group of an aggregate search has its keys and the aggregates of its rows; a row's column alone has no single value in a group. In `.having`, `.sort` and `.select` a name is a key of `.group`, and a column stands inside an aggregate: `sum(amount)`, `max(amount)`, `count(if: amount > 10.0)`.
+
+With the error:
+
+```rr skip
+role admin
+
+value Fare
+  rides int
+  amount decimal
+
+aggregate Ride
+  id uuid
+  done bool
+
+  command(admin) Complete(amount decimal)
+    completed(amount: amount)
+
+  event completed(amount decimal)
+    done = true
+
+  query(admin) Fares() Fare
+    return [Ride.completed].select(Fare(rides: count(), amount: amount))
+```
+
+Fixed:
+
+```rr skip
+role admin
+
+value Fare
+  rides int
+  amount decimal
+
+aggregate Ride
+  id uuid
+  done bool
+
+  command(admin) Complete(amount decimal)
+    completed(amount: amount)
+
+  event completed(amount decimal)
+    done = true
+
+  query(admin) Fares() Fare
+    return [Ride.completed]
+      .select(Fare(rides: count(), amount: sum(amount)))
+```
+
+## E1704 — sensitive data in analytics
+
+*Error.* Sensitive data never enters the analytics rows: a report cannot group, count or filter by a sensitive field, and a tenant's analysts never see it. Count something the event carries in the open instead — the subject's id, a category.
+
+With the error:
+
+```rr skip
+role admin
+
+value Riders
+  riders int
+
+aggregate Ride
+  id uuid
+  done bool
+
+  command(admin) Complete(rider uuid, @sensitive phone string?)
+    completed(rider: rider, phone: phone)
+
+  event completed(rider uuid, @sensitive phone string?)
+    done = true
+
+  query(admin) Count() Riders
+    return [Ride.completed].select(Riders(riders: countDistinct(phone)))
+```
+
+Fixed:
+
+```rr skip
+role admin
+
+value Riders
+  riders int
+
+aggregate Ride
+  id uuid
+  done bool
+
+  command(admin) Complete(rider uuid, @sensitive phone string?)
+    completed(rider: rider, phone: phone)
+
+  event completed(rider uuid, @sensitive phone string?)
+    done = true
+
+  query(admin) Count() Riders
+    return [Ride.completed]
+      .select(Riders(riders: countDistinct(rider)))
+```
+
+## E1705 — an aggregate search's misuse
+
+*Error.* The aggregates are `count()`, `sum(x)`, `avg(x)`, `min(x)`, `max(x)`, `countDistinct(x)` and `quantile(x, q)`, each with an optional condition `if: cond` that counts only the rows it holds for. They stand in `.having`, `.sort` and `.select`, over the rows of a group; their arguments are expressions over a row; `sum`, `avg` and `quantile` take numbers or durations, `min` and `max` values with an order.
+
+With the error:
+
+```rr skip
+role admin
+
+value Late
+  rides int
+
+aggregate Ride
+  id uuid
+  done bool
+
+  command(admin) Complete(minutesLate int)
+    completed(minutesLate: minutesLate)
+
+  event completed(minutesLate int)
+    done = true
+
+  query(admin) LateRides() Late
+    return [Ride.completed].select(Late(rides: count(minutesLate > 5)))
+```
+
+Fixed:
+
+```rr skip
+role admin
+
+value Late
+  rides int
+
+aggregate Ride
+  id uuid
+  done bool
+
+  command(admin) Complete(minutesLate int)
+    completed(minutesLate: minutesLate)
+
+  event completed(minutesLate int)
+    done = true
+
+  query(admin) LateRides() Late
+    return [Ride.completed]
+      .select(Late(rides: count(if: minutesLate > 5)))
+```
+
+## E1706 — an aggregate search's shape
+
+*Error.* An answer holds at most 100 items: a grouped report is read in pages, `.page(pageReq)`, or as a top, `.limit(n)` with n at most 100. Without `.group` an aggregate search is one value, the totals of every row, so it has no `.having`, `.sort`, `.page` or `.limit`; and its value is built with `.select`.
+
+With the error:
+
+```rr skip
+role admin
+
+enum Class
+  economy
+  comfort
+
+value ByClass
+  classCode Class
+  rides int
+
+aggregate Ride
+  id uuid
+  done bool
+
+  command(admin) Complete(classCode Class)
+    completed(classCode: classCode)
+
+  event completed(classCode Class)
+    done = true
+
+  query(admin) Classes() list<ByClass>
+    return [Ride.completed].group(c: classCode).select(ByClass(classCode: c, rides: count()))
+```
+
+Fixed:
+
+```rr skip
+role admin
+
+enum Class
+  economy
+  comfort
+
+value ByClass
+  classCode Class
+  rides int
+
+aggregate Ride
+  id uuid
+  done bool
+
+  command(admin) Complete(classCode Class)
+    completed(classCode: classCode)
+
+  event completed(classCode Class)
+    done = true
+
+  query(admin) Classes() list<ByClass>
+    return [Ride.completed]
+      .group(c: classCode)
+      .limit(10)
+      .select(ByClass(classCode: c, rides: count()))
+```
+
+## E1707 — an event field named as a row's column
+
+*Error.* An analytics row has its own columns: `id`, the entity that raised the event, `event`, its name, and `committedAt`, the time of its unit of work. An event field of one of these names would hide the row's own, so reports cannot read the events that have it: rename the field.
+
+With the error:
+
+```rr skip
+role admin
+
+value Count
+  n int
+
+aggregate Visit
+  id uuid
+  last timestamp?
+
+  command(admin) Record(at timestamp)
+    happened(committedAt: at)
+
+  event happened(committedAt timestamp)
+    last = committedAt
+
+  query(admin) Visits() Count
+    return [Visit.happened].select(Count(n: count()))
+```
+
+Fixed:
+
+```rr skip
+role admin
+
+value Count
+  n int
+
+aggregate Visit
+  id uuid
+  last timestamp?
+
+  command(admin) Record(at timestamp)
+    happened(visitedAt: at)
+
+  event happened(visitedAt timestamp)
+    last = visitedAt
+
+  query(admin) Visits() Count
+    return [Visit.happened]
+      .select(Count(n: count()))
 ```
 
 ## W1001 — unused declaration

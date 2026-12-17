@@ -206,6 +206,56 @@ primitive Chart<Row>(label field<Row>, amount field<Row>)
   binds(list<Row>)
 ```
 
+### LineChart
+
+A line per series over x, a day or another key of a report's rows (plan 0047); the pages of the period the screen shows are all read.
+
+```rr skip
+primitive LineChart<Row>(x field<Row>, y field<Row>, y2 field<Row> = none, y3 field<Row> = none)
+  binds(page<Row> | list<Row>)
+  part Filters(params)
+```
+
+### BarChart
+
+Bars per x, a series per bar or, stacked, the series in one bar (plan 0047).
+
+```rr skip
+primitive BarChart<Row>(x field<Row>, y field<Row>, y2 field<Row> = none, y3 field<Row> = none, stacked bool = false)
+  binds(page<Row> | list<Row>)
+  part Filters(params)
+```
+
+### Funnel
+
+A funnel: a stage per row in the rows' order, its amount and its share of the first stage (plan 0047).
+
+```rr skip
+primitive Funnel<Row>(stage field<Row>, amount field<Row>)
+  binds(page<Row> | list<Row>)
+  part Filters(params)
+```
+
+### PivotTable
+
+A pivot table: a line per rows value, a column per columns value, the amount at their crossing, with the totals of lines and columns (plan 0047).
+
+```rr skip
+primitive PivotTable<Row>(rows field<Row>, columns field<Row>, amount field<Row>)
+  binds(page<Row> | list<Row>)
+  part Filters(params)
+```
+
+### ExportButton
+
+A download of a stream query's rows as a file, CSV or XLSX (plan 0047).
+
+```rr skip
+primitive ExportButton<Row>(format string = "xlsx")
+  binds(stream<Row>)
+  part Filters(params)
+```
+
 ## Showing fields
 
 ### Text
@@ -425,6 +475,15 @@ A date.
 ```rr skip
 primitive DateInput
   binds(input date)
+```
+
+### PeriodInput
+
+A period of dates: a value with the fields from and to, dates, picked or from presets (this week, last month, a quarter) in the user's zone (plan 0047).
+
+```rr skip
+primitive PeriodInput<V value>
+  binds(input V)
 ```
 
 ### TimeInput
