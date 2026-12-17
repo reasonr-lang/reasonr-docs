@@ -40,7 +40,7 @@ aggregate ClinicDay
 
 **A counter that only adds never makes anyone wait.** Since `Count` reads nothing, the engine does not need to load the record first: it adds 1 to the stored number. Ten doctors at once never conflict.
 
-The moment a command also reads or checks something, it becomes an ordinary command again: correct, but one at a time per day. So keep counters plain, and put the checks elsewhere.
+The moment a command also reads or checks something, it becomes an ordinary command again: correct, but one at a time per day. So keep counters plain, and put the checks elsewhere. And keep them for numbers the model itself reads: a count only a report shows — visits by day and doctor — is a [report over the events](8-reports.md), for any period, with nothing counted per visit.
 
 Why: the busiest records of a system are usually counters (visits today, seats left, balance). An ordinary record is the unit of consistency ([lesson 2.5](../2-many-things/5-where-a-rule-lives.md)) and takes one change at a time; a counter does not need that, and the compiler notices it does not.
 
@@ -70,4 +70,4 @@ Nothing fails: a counter that checks, `if visits < 100`, is simply an ordinary c
 
 Count the money too: `Count(price decimal)` adds the price to a field `earned`. Answer: [appendix E, 3.7](../appendix/e-answers.md#37-visits-today-counters).
 
-Next: [part 4, people and access](../4-people/1-roles-and-actors.md).
+Next: [3.8. Visits by day: reports](8-reports.md).

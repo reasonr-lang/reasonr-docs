@@ -29,27 +29,28 @@ A page per feature, in reading order. Each says what the feature is for, shows a
 17. [History, time zones and files](history-time-files.md).
 18. [Fan-out](fanout.md): a command over many records.
 19. [Counters](counters.md): numbers many callers change at once.
+20. [Reports](reports.md): sums and counts over the events, rollups, downloads.
 
 ## Reading and the outside world
 
-20. [prepare](prepare.md): what a command reads before its unit of work.
-21. [External systems](external-systems.md): requests, queries, fakes, the integration contract.
-22. [Native modules](native-modules.md): Go functions the model calls.
+21. [prepare](prepare.md): what a command reads before its unit of work.
+22. [External systems](external-systems.md): requests, queries, fakes, the integration contract.
+23. [Native modules](native-modules.md): Go functions the model calls.
 
 ## People and organizations
 
-23. [Access](access.md): roles, actors, configurable roles, scopes.
-24. [Sensitive data](sensitive-data.md): marking, leak checks, forgetting.
-25. [Tenants and extensions](tenants-and-extensions.md): isolation and per-customer changes.
-26. [Feature flags](feature-flags.md): shipping switched off, rolling out, removing.
+24. [Access](access.md): roles, actors, configurable roles, scopes.
+25. [Sensitive data](sensitive-data.md): marking, leak checks, forgetting.
+26. [Tenants and extensions](tenants-and-extensions.md): isolation and per-customer changes.
+27. [Feature flags](feature-flags.md): shipping switched off, rolling out, removing.
 
 ## The interface
 
-27. [Apps and screens](apps-and-screens.md): layouts, binding, access, the automatic interface.
-28. [Primitives](primitives.md): declaring, implementing, defaults; the [standard catalog](catalog.md).
-29. [Texts and languages](texts.md).
+28. [Apps and screens](apps-and-screens.md): layouts, binding, access, the automatic interface.
+29. [Primitives](primitives.md): declaring, implementing, defaults; the [standard catalog](catalog.md).
+30. [Texts and languages](texts.md).
 
 ## Tests
 
-30. [Tests](tests.md): given, when, then; drivers, coverage, affected tests.
-31. [Demos and load tests](demos-and-load-tests.md).
+31. [Tests](tests.md): given, when, then; drivers, coverage, affected tests.
+32. [Demos and load tests](demos-and-load-tests.md).
