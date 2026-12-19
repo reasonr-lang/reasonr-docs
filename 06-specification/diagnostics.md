@@ -28,7 +28,7 @@ Every error (E) and warning (W) of the compiler, by code. `reasonr check` prints
 
 **E11xx:** [E1101](#e1101--manual-migration-required) · [E1102](#e1102--incompatible-event-change) · [E1103](#e1103--field-became-required) · [E1104](#e1104--api-of-a-version-removed) · [E1105](#e1105--new-required-api-parameter) · [E1106](#e1106--type-in-an-api-version-changed) · [E1107](#e1107--api-contract-names-an-unknown-method) · [E1108](#e1108--permission-of-an-api-version-removed) · [E1109](#e1109--two-step-change) · [E1110](#e1110--a-previous-releases-app-cannot-draw-it)
 
-**E12xx:** [E1201](#e1201--external-system-role) · [E1202](#e1202--timeout-parameter-is-not-a-timer) · [E1203](#e1203--request-deadline-is-a-timer) · [E1204](#e1204--fake-outside-a-fakerr-file) · [E1205](#e1205--non-fake-declaration-in-a-fakerr-file) · [E1206](#e1206--fake-without-an-external-system-with-a-role) · [E1207](#e1207--request-implementation-does-not-match-its-declaration) · [E1208](#e1208--command-not-available-to-the-system-role) · [E1209](#e1209--a-fake-sees-the-model-only-through-the-api) · [E1210](#e1210--fake-command-with-as) · [E1230](#e1230--external-query-outside-a-query) · [E1231](#e1231--invalid-prepare) · [E1232](#e1232--invalid-sorts) · [E1241](#e1241--sensitive-field-in-a-text-index) · [E1250](#e1250--search-in-a-scope) · [E1251](#e1251--invalid-scope-filter) · [E1252](#e1252--invalid-scope-header) · [E1253](#e1253--configurable-actor-without-grants) · [E1254](#e1254--unknown-permission) · [E1255](#e1255--unknown-scope) · [E1260](#e1260--native-function-in-an-event) · [E1261](#e1261--invalid-trait) · [E1270](#e1270--not-a-state-machine-field) · [E1271](#e1271--unknown-state) · [E1272](#e1272--non-exhaustive-match) · [E1273](#e1273--invalid-timeout) · [E1274](#e1274--invalid-guard) · [E1275](#e1275--history-outside-a-query-of-its-type) · [E1276](#e1276--invalid-history-row) · [E1280](#e1280--invalid-fanout) · [E1290](#e1290--arguments-of-a-standard-annotation) · [E1291](#e1291--arguments-of-a-declared-annotation)
+**E12xx:** [E1201](#e1201--external-system-role) · [E1202](#e1202--timeout-parameter-is-not-a-timer) · [E1203](#e1203--request-deadline-is-a-timer) · [E1204](#e1204--fake-outside-a-fakerr-file) · [E1205](#e1205--non-fake-declaration-in-a-fakerr-file) · [E1206](#e1206--fake-without-an-external-system-with-a-role) · [E1207](#e1207--request-implementation-does-not-match-its-declaration) · [E1208](#e1208--command-not-available-to-the-system-role) · [E1209](#e1209--a-fake-sees-the-model-only-through-the-api) · [E1210](#e1210--fake-command-with-as) · [E1230](#e1230--external-query-outside-a-query) · [E1231](#e1231--invalid-prepare) · [E1232](#e1232--invalid-sorts) · [E1241](#e1241--sensitive-field-in-a-text-index) · [E1242](#e1242--text-index-over-a-field-that-is-not-a-string) · [E1243](#e1243--invalid-file-limits) · [E1250](#e1250--search-in-a-scope) · [E1251](#e1251--invalid-scope-filter) · [E1252](#e1252--invalid-scope-header) · [E1253](#e1253--configurable-actor-without-grants) · [E1254](#e1254--unknown-permission) · [E1255](#e1255--unknown-scope) · [E1260](#e1260--native-function-in-an-event) · [E1261](#e1261--invalid-trait) · [E1270](#e1270--not-a-state-machine-field) · [E1271](#e1271--unknown-state) · [E1272](#e1272--non-exhaustive-match) · [E1273](#e1273--invalid-timeout) · [E1274](#e1274--invalid-guard) · [E1275](#e1275--history-outside-a-query-of-its-type) · [E1276](#e1276--invalid-history-row) · [E1280](#e1280--invalid-fanout) · [E1281](#e1281--invalid-sharded-counter) · [E1290](#e1290--arguments-of-a-standard-annotation) · [E1291](#e1291--arguments-of-a-declared-annotation)
 
 **E14xx:** [E1401](#e1401--file-outside-project-parts) · [E1402](#e1402--context-directory-name) · [E1403](#e1403--app-of-an-apps-directory) · [E1404](#e1404--declaration-outside-its-project-part) · [E1406](#e1406--type-named-like-a-context) · [E1407](#e1407--not-accessible-from-another-context) · [E1412](#e1412--acl-outside-an-aclrr-file) · [E1413](#e1413--not-an-acl-in-an-aclrr-file) · [E1414](#e1414--acl-source-is-not-another-context) · [E1415](#e1415--reaction-to-another-contexts-event-outside-an-acl) · [E1416](#e1416--acl-event-is-not-a-source-event) · [E1417](#e1417--invalid-actor-translation) · [E1418](#e1418--enum-cannot-be-translated) · [E1419](#e1419--top-level-entity) · [E1420](#e1420--no-aggregate-for-the-inner-entity) · [E1421](#e1421--inner-entity-member) · [E1422](#e1422--inner-entity-outside-its-aggregate) · [E1423](#e1423--inner-entity-id-outside-its-aggregate) · [E1424](#e1424--invalid-create-command) · [E1425](#e1425--shared-primitive-with-a-contexts-type)
 
@@ -40,7 +40,7 @@ Every error (E) and warning (W) of the compiler, by code. `reasonr check` prints
 
 **W11xx:** [W1101](#w1101--command-removed) · [W1102](#w1102--data-will-be-lost) · [W1103](#w1103--new-unique-index) · [W1104](#w1104--index-over-a-new-key)
 
-**W12xx:** [W1240](#w1240--no-index-covers-the-search) · [W1270](#w1270--unreachable-state) · [W1290](#w1290--unknown-annotation)
+**W12xx:** [W1240](#w1240--no-index-covers-the-search) · [W1270](#w1270--unreachable-state) · [W1280](#w1280--a-counter-that-reads) · [W1290](#w1290--unknown-annotation)
 
 **W13xx:** [W1301](#w1301--node-is-not-available-to-anyone-in-the-app) · [W1302](#w1302--unreachable-screen) · [W1303](#w1303--missing-text-translation)
 
@@ -5688,6 +5688,65 @@ aggregate Patient
   index byName(name)
 ```
 
+## E1242 — text index over a field that is not a string
+
+*Error.* A text index searches the words of string fields: a key of another type has no words. Several string fields may share one text index — a term's words then match any of them — and another field goes in an index of its own.
+
+With the error:
+
+```rr skip
+role admin
+
+aggregate Visitor
+  id uuid
+  person string
+  visits int
+
+  @text
+  index lookup(person, visits)
+```
+
+Fixed:
+
+```rr skip
+role admin
+
+aggregate Visitor
+  id uuid
+  person string
+  phone string
+  visits int
+
+  @text
+  index lookup(person, phone)
+  index byVisits(visits)
+```
+
+## E1243 — invalid file limits
+
+*Error.* `@file(kind: image|pdf|any, max: 10MB)` limits a file: the kind of its media type and its largest size in `KB`, `MB` or `GB`. It stands on a `file` field or parameter, or on a list or a set of files; the engine checks it when a file is uploaded for the parameter (`?for=Type.Method.param`) and when a command takes it (`invalidArgument(path, "limits")`). A size literal is only the `max` of `@file`.
+
+With the error:
+
+```rr skip
+role clerk
+
+aggregate Claim
+  id uuid
+  @file(max: 10MB) note string
+```
+
+Fixed:
+
+```rr skip
+role clerk
+
+aggregate Claim
+  id uuid
+  note string
+  @file(kind: image, max: 10MB) photo file?
+```
+
 ## E1250 — search in a scope
 
 *Error.* A scope runs before every call of its actor, so it reads by identifier only: [x], queries and ACL queries. A search reads many records; keep the answer materialized instead, for example an employee's bases in a query of the employee.
@@ -6313,6 +6372,48 @@ aggregate Announcement
 
   command(admin) Publish(body string)
     fanout(over: Unit.all(), run: deliver(text: body))
+```
+
+## E1281 — invalid sharded counter
+
+*Error.* `@sharded(n)` spreads a hot counter over `n` rows (2 to 64): each blind write adds to one of them, and a read sums them, so concurrent writes do not even wait for one row's lock. A read that sums the rows cannot be written back, so only events that add their parameters change a sharded counter, only commands that add their parameters and read nothing raise them, and the counter is no index key and not sensitive.
+
+With the error:
+
+```rr skip
+role clerk
+
+aggregate Visits
+  id uuid
+  @sharded(8) count int
+
+  command(clerk) Add(n int)
+    added(n: n)
+
+  command(clerk) Clear()
+    cleared()
+
+  event added(n int)
+    count = count + n
+
+  event cleared()
+    count = 0
+```
+
+Fixed:
+
+```rr skip
+role clerk
+
+aggregate Visits
+  id uuid
+  @sharded(8) count int
+
+  command(clerk) Add(n int)
+    added(n: n)
+
+  event added(n int)
+    count = count + n
 ```
 
 ## E1290 — arguments of a standard annotation
@@ -8407,6 +8508,43 @@ aggregate Job
   machine(status, [
     searching: [lost, done],
   ])
+```
+
+## W1280 — a counter that reads
+
+*Warning.* A command that only raises events adding its parameters to numeric fields (`count = count + n`) is a blind write: the engine does not load the record and the store adds the increments, so concurrent calls do not conflict (plan 0032). One that also reads the counter it adds to — a cap, `if count + n <= 100` — loads the record, and its concurrent calls conflict on its version and repeat. Keep the cap in another record, or let a command that reads apply it, and add with a command that only adds.
+
+With the error:
+
+```rr skip
+role clerk
+
+aggregate Visits
+  id uuid
+  count int
+
+  command(clerk) Add(n int)
+    if count + n <= 100
+      added(n: n)
+
+  event added(n int)
+    count = count + n
+```
+
+Fixed:
+
+```rr skip
+role clerk
+
+aggregate Visits
+  id uuid
+  count int
+
+  command(clerk) Add(n int)
+    added(n: n)
+
+  event added(n int)
+    count = count + n
 ```
 
 ## W1290 — unknown annotation

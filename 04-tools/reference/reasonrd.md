@@ -79,7 +79,7 @@ Usage of test:
   -config string
     	the configuration of the server in process (engine.yaml); by default everything is in memory
   -coverage string
-    	comma-separated coverage reports: ui — the app places no step went through (--driver web or mobile), transitions — the state machine transitions no test went through (--driver memory), model — the public commands and queries no test calls, the events no test raises, the errors no test expects (--driver memory)
+    	comma-separated coverage reports: ui — the app places no step went through (--driver web or mobile), transitions — the state machine transitions no test went through (--driver memory), model — the public commands and queries no test calls, the events no test raises, the errors no test expects (--driver memory), branches — the arms of the model's ifs, matches, loops, && and || no test took (--driver memory)
   -device string
     	--driver mobile: the emulator's AVD or the simulator's name; by default the running one
   -driver string

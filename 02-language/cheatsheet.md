@@ -16,7 +16,8 @@ A cheat sheet of the language for writing a model: the syntax, the catalog and w
 
 | Annotation | On |
 |---|---|
-| `@sensitive`, `@sensitive(subject)` | fields, parameters (sensitive data: personal data, tokens, secrets, §20) |
+| `@sensitive`, `@sensitive(subject)` | fields, parameters (sensitive data: personal data, tokens, secrets, §20); a sensitive field's file is sealed with the subject's key and forgotten with it |
+| `@file(kind: image\|pdf\|any, max: 10MB)` | a `file`, `list<file>` or `set<file>` field or parameter: its media kind and largest size (KB, MB, GB), checked on upload (`?for=Type.Method.param`) and by the command — `invalidArgument(path:, rule: "limits")` (E1243, plan 0049) |
 | `@unique(error)`, `@text`, `@recent` | indexes |
 | `@create` | a command whose id the engine issues (`id uuid`/`sequence`) |
 | `@when(state, …)`, `@when(field: [a, b])` | a command allowed only in those states of a machine |
@@ -24,6 +25,7 @@ A cheat sheet of the language for writing a model: the syntax, the catalog and w
 | `@mcp("…")`, `@mcp(hidden)` | public commands, queries and their parameters: the description for an agent, or kept from agents (§31.3.2) |
 | `@sorts(name: [keys], …)` | a query: the orders a caller picks |
 | `@cache(1h)` | an external query |
+| `@slo(p99: 10ms)` | a command or a query: its objective by percentile (p50, p80, p95, p99); its alert fires over it, `reasonr check --slo` lists the calls without one (plan 0048) |
 | `@was(old)` | a renamed published name (§31.3.1) |
 | `@default` | a scope applied to every caller |
 | `@configurable` | an actor whose permissions are data |
@@ -31,6 +33,7 @@ A cheat sheet of the language for writing a model: the syntax, the catalog and w
 | `@feature(flag)` | tests |
 | `@lesson("…")` | tests: a lesson for a trainee, its steps' `##` the hints (plan 0045) |
 | `@recent`, `@append`, `@large` | aggregates: hints for the store |
+| `@sharded(8)` | a counter only blind writes add to (`count = count + n` from the parameters): spread over n rows, summed on read (E1281, plan 0049); a command that reads the counter it adds to is no blind write (W1280) |
 
 ## 2. Types and expressions
 
@@ -43,7 +46,7 @@ A cheat sheet of the language for writing a model: the syntax, the catalog and w
 | `list<T>`, `set<T>`, `map<K, V>` | immutable; `set` and `map` keep insertion order |
 | `Order.Id`, `Timer.Id`, `Fanout.Id` | nominal ids; no default, so an id field is `T?` |
 | `page<T>`, `PageRequest` | `page.items`, `.next`, `.total`, `.totals`; `PageRequest` is `size 20` by default; `pageOf(items: rows, next: cursor)` — a page a query builds of rows it computed |
-| `file` | `id`, `name`, `media`, `size`; tests make one with `file(name:, media:, size:)` |
+| `file` | `id`, `name`, `media`, `size`; tests make one with `file(name:, media:, size:)`; a file no row references is removed a day later |
 | `Permission`, `Scope` | strings at run time: `Driver.Suspend`, a scope name |
 
 - Operators by precedence: `.` `?.` `()` `[]` → `-x` `!x` → `*` `/` `%` → `+` `-` → `??` → comparisons, `in`, `!in` → `&&` → `||`.
@@ -454,7 +457,7 @@ test "A ride nobody takes is cancelled after 10 minutes"
 ```
 
 - `given`: public commands, `clock(±d)`, `let`, `for`, `while`, `if`; `when`: one command, one query or `clock`; `then`: `error(e(...))` (the set must match exactly), `notification(n(...), to: x)`, `request(System.req(...))` (contains), `Query(...).as(who).matches(field: v)`, `.contains(…)` / `.excludes(…)` over rows (a page, a list, a stream's items); after a `when` query — bare `matches`/`contains`. A query in an expression is a step with its caller: `let all = Ride.All().as(admin)` (E0808 without `.as`).
-- `.as(role | actorIdVariable)`; a fake is set up without `.as`: `Matching.Setup(…)`. A create command's id is the test's: `[r1].Book(…)`.
+- `.as(role | actorIdVariable)`, `.as(e1, role: dispatcher)` — an actor with a role besides its own (plan 0049); a fake is set up without `.as`: `Matching.Setup(…)`. A create command's id is the test's: `[r1].Book(…)`.
 - Top-level `let`s are shared by the module's test files, which load in path order: a fixture can use only lets of earlier files (E0201) — put shared ones in an early file.
 - Helpers: `file(name: "a.jpg", media: "image/jpeg", size: 1000)`, `faker.name()`, `.phone()`, `.pick(list)`, `.int(a, b)`, `.date(from, to)`; `range(n)`.
 - `@invariant` above an error: it guards an invariant no public calls break; `--coverage model` asks no test for it (and lists it if a test gets it).
