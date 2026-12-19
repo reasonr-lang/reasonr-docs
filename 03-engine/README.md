@@ -14,7 +14,8 @@ The engine runs a model: it stores its state, runs its calls as units of work, s
 10. [The interface](interface.md): the app API, the web runtime, catalogs, receipts.
 11. [Sensitive data](sensitive-data.md): keys, the KMS, forgetting, backups, rotation.
 12. [Operations](operations.md): migrations, timers and dead letters, feature flags, demo tenants, telemetry, health.
-13. [Plugins and distributions](plugins.md): ports and adapters, `reasonr-build`, binary plugins, the standard `reasonrd`.
-14. [Performance and scale](scale.md): what the engine was measured at, and how it scales.
+13. [Observability](observability.md): metrics, logs, traces, the run-time switches, service levels, alerts, dashboards, the monitoring stack; the [runbooks](runbooks.md).
+14. [Plugins and distributions](plugins.md): ports and adapters, `reasonr-build`, binary plugins, the standard `reasonrd`.
+15. [Performance and scale](scale.md): what the engine was measured at, and how it scales.
 
 The exact behavior is the RFC's [§29–§32](../06-specification/rfc/29-go-runtime.md#29-go-runtime) and [§31](../06-specification/rfc/31-the-default-engine-implementation.md#31-the-default-engine-implementation).

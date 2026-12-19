@@ -101,6 +101,7 @@ actor Customer
 | `@mcp("…")`, `@mcp(hidden)` | public commands, queries, their parameters | [commands](commands.md#descriptions-for-agents) |
 | `@sorts(…)` | queries | [queries](queries.md) |
 | `@cache(duration)` | external queries | [external systems](external-systems.md) |
+| `@slo(p99: 10ms)` | commands, queries | [observability](../03-engine/observability.md#service-levels-alerts-and-dashboards) |
 | `@was(old)` | published names | [the API contract](../03-engine/README.md) |
 | `@default`, `@configurable` | scopes, actors | [access](access.md) |
 | `@language`, `@platforms`, `@auto` | apps | [apps and screens](apps-and-screens.md) |

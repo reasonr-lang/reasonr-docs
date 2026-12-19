@@ -54,6 +54,10 @@ The decisions behind the engine's abstraction, its stores, its kinds, its plugin
 
 **Chosen:** a kernel without external dependencies (its own WebSocket, the Prometheus format, `slog`); adapters with drivers as separate modules; telemetry through minimal ports. **Instead of** one module with every driver, or the OpenTelemetry API in the kernel. (Plan 0003, decisions 6 and 15.)
 
+## Metrics for incidents, not for analytics
+
+A metric counts what the application and the engine do, by the model's names and the outcome, and every one is read by an alert, a runbook or a dashboard; a business value or dimension (an amount, a city) is a report of the analytics store. Two answers to one question would disagree, and a label from the business's values would grow without bound. Logs are at `critical` and `fatal` by default and traces off, because the first occurrence of a problem is counted by its code and named by an alert, and a switch turns detail on for that tenant or method within seconds, kept in the main store so that every process and a restart see it, and expiring by itself so that a forgotten `debug` does not fill the log store. Plan [0048](https://github.com/tycheg/reasonr-compiler/blob/main/docs/plans/0048-observability.md).
+
 ## The engine assembled at compile time
 
 **Chosen:** adapters register by `type`, like `database/sql` drivers, and a binary links a set from a manifest (`reasonr-build`, as xcaddy and the OpenTelemetry Collector Builder). **Instead of** Go plugins from the start (fragile) or adapters over RPC (a network hop on every call). (Plan 0003, decision 5; plan 0022, decisions 1, 7.)
