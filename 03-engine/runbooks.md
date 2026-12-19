@@ -134,6 +134,12 @@ The outbox is trimmed once every consumer has processed a unit (`reasonr_outbox_
 - **Look:** *Processes*; the log at `critical` and `fatal` (on by default).
 - **Do:** restart a stuck process; give memory or CPU; a leak of goroutines shows in *Goroutines*.
 
+## Memory
+
+The engine kind that keeps the state in memory. **ReasonrStateMemoryHigh**: the state takes over 80% of the memory limit. **ReasonrMemoryForecast**: at the last day's growth the memory runs out within 7 days (warning) or 24 hours (critical). **ReasonrMemoryFloor**: what stays after each eviction (the hot set) reaches the limit within 7 days — eviction no longer helps: grow or split the shard (a tenant's move, a bounded context's move). **ReasonrMemoryPeak**: before an eviction the memory is over 95% of the limit. **ReasonrEvictionInterval**: `evict.every` is longer than the interval that keeps the peak under 80% of the limit: shorten it or set `evict.memory`. **ReasonrEvictionPause**: an eviction stops the commands longer than their objective (p99): lower `evict.budget`, so that it goes in batches. **ReasonrRehydrations**: over 10% of the evicted rows come back before the next eviction — it evicts too often. **ReasonrEvictionFailed**: an eviction was not written. **ReasonrMemoryDrift**: the Go heap drifted from the accounted bytes by over half — the forecasts are off.
+
+- **Look:** the *Memory* dashboard: the state by bounded context and aggregate, the accounted bytes and the limit with the forecast, the floor and the peak, the intervals, the pauses, the misses and rehydrations, the bytes per row.
+
 ## Disk
 
 **ReasonrDiskFull**: a file system has under 10% of its space or inodes (from the node exporter). The stores', the logs' and the monitoring's own volumes fill first: shorten a retention (`dependencies.monitoring.retention`) or grow the disk.
