@@ -52,6 +52,8 @@ aggregate Base
 
 After the command commits, the engine reads the query page by page (100 rows), as the system, and runs `run` on each row's record in its own unit of work, through a timer. So rows run in parallel, a failed row does not stop the others (it is a failed timer, kept by the timers' dead letters), and a crash resumes from the timers. `pageRequest(size: n, cursor: c)` builds a page request in code.
 
+`fanout.rate` in `engine.yaml` paces each tenant's fan-outs, in rows a second: the next page's timer is set when the tenant's rate allows its 100 rows, so a fan-out over a million rows takes neither every timer of the environment nor another tenant's turn ([configuration](../03-engine/configuration.md)).
+
 In tests a fan-out runs when the clock moves: `when clock(+1s)`.
 
 ## Why
