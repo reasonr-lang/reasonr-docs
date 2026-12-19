@@ -2,7 +2,7 @@
 
 ReasonR is a language for business logic and an engine that runs it. A **model** says what a system does: its entities, commands, events, queries, timers, integrations and screens. The **engine** does the rest: storage, transactions, the API, the user interface, calls to other systems, encryption and tenants. Product engineers write the model, often together with an AI agent. Developers write what the model orders from them: the engine's adapters, the integrations and the interface's primitives.
 
-This documentation describes the release the [Makefile](Makefile) names (`COMPILER`, `REASONR`); `main` is that release with what is coming. A version's documentation is its tag, `vX.Y.Z`. The Russian translation is the repository `reasonr-docs-ru`, page for page.
+This documentation describes the release the [Makefile](Makefile) names (`COMPILER`, `REASONR`); `main` is that release with what is coming. A version's documentation is its tag, `vX.Y.Z`. A translation is a repository of its own, page for page.
 
 ## The parts
 

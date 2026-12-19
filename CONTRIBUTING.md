@@ -52,9 +52,9 @@ The engine's configuration has no schema to generate from, so the check goes the
 
 The RFC ([06-specification/rfc](06-specification/rfc/README.md)) is a file per section and the source of the language's rules: a change of the language changes its section here, with the compiler's change. Its example models stay in the compiler, which builds and tests them: a block that starts with a model's path (`# taxi/contexts/Ordering/order.rr`) is that file, `rr from=compiler:examples/…`, and changes in the compiler first.
 
-## The Russian translation
+## Translations
 
-`reasonr-docs-ru` has the same paths. Its page names the English page and the commit it translates on its first line, `<!-- en: 02-language/commands.md@1a2b3c4 -->`; its check lists the pages whose English source changed since that commit. Its `glossary.md` fixes the terms, and the check finds a word the glossary bans. Code is not translated: the samples are the English ones.
+A translation is a repository with the same paths. Its page names the English page and the commit it translates on its first line, `<!-- en: 02-language/commands.md@1a2b3c4 -->`; its check lists the pages whose English source changed since that commit. Its `glossary.md` fixes the terms, and the check finds a word the glossary bans. Code is not translated: the samples are the English ones. Its `marks.txt` gives the lessons' marks in its language, a line each: `Check it = …`, `When it goes wrong = …`, `**Ask the agent:** = …`, `**In the terminal:** = …`.
 
 ## A release
 
@@ -62,8 +62,8 @@ The release of the framework (plan 0020 §3) updates the documentation before it
 
 1. The pages of every feature the release changed, in English.
 2. `COMPILER` and `REASONR` in the [Makefile](Makefile) and `go.mod`'s compiler set to the release; `make deps refs check`.
-3. The Russian pages: `make check-ru` in `reasonr-docs-ru` lists the stale ones; they are translated, or listed in the release notes.
-4. The tag `vX.Y.Z` in this repository, `reasonr-docs-ru` and `pilot-docs`.
+3. The translated pages: each translation's `make check` lists the stale ones; they are translated, or listed in the release notes.
+4. The tag `vX.Y.Z` in this repository, the translations and `pilot-docs`.
 
 ## Checks
 

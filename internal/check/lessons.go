@@ -1,6 +1,8 @@
 package check
 
 import (
+	"fmt"
+	"os"
 	"regexp"
 	"strings"
 )
@@ -11,11 +13,29 @@ type Marks struct {
 	Ask, Terminal string // what to ask the agent, then the command
 }
 
-// English and Russian are the marks of the two documentations.
-var (
-	English = Marks{Check: "Check it", Wrong: "When it goes wrong", Ask: "**Ask the agent:**", Terminal: "**In the terminal:**"}
-	Russian = Marks{Check: "Проверяем", Wrong: "Когда что-то не так", Ask: "**Попросите агента:**", Terminal: "**В терминале:**"}
-)
+// English is the marks of the English documentation; a translation gives its
+// own in marks.txt (ReadMarks).
+var English = Marks{Check: "Check it", Wrong: "When it goes wrong", Ask: "**Ask the agent:**", Terminal: "**In the terminal:**"}
+
+// ReadMarks reads a translation's marks: a line each, the English mark, " = "
+// and its translation.
+func ReadMarks(path string) (Marks, error) {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return Marks{}, err
+	}
+	tr := map[string]string{}
+	for _, l := range strings.Split(string(data), "\n") {
+		if k, v, ok := strings.Cut(l, " = "); ok {
+			tr[strings.TrimSpace(k)] = strings.TrimSpace(v)
+		}
+	}
+	m := Marks{Check: tr[English.Check], Wrong: tr[English.Wrong], Ask: tr[English.Ask], Terminal: tr[English.Terminal]}
+	if m.Check == "" || m.Wrong == "" || m.Ask == "" || m.Terminal == "" {
+		return Marks{}, fmt.Errorf("%s: a mark is missing: %q, %q, %q and %q each need a line", path, English.Check, English.Wrong, English.Ask, English.Terminal)
+	}
+	return m, nil
+}
 
 // lesson is a lesson of the guide's parts 1–8.
 var lesson = regexp.MustCompile(`^08-guide/[1-8]-[^/]+/\d+-[^/]+\.md$`)

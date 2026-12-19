@@ -1,5 +1,5 @@
 // Command doccheck checks a documentation repository (CONTRIBUTING.md):
-// the links, the pages nothing links to, the samples, and for the Russian
+// the links, the pages nothing links to, the samples, and for a translation's
 // repository the freshness of its pages and the glossary's terms, for the
 // pilot's the excerpts of its model.
 //
@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"strings"
 
 	"github.com/tycheg/reasonr-docs/internal/check"
@@ -32,7 +33,7 @@ func (r repos) Set(v string) error {
 func main() {
 	reasonrd := flag.String("reasonrd", "", "reasonrd for the samples marked test: REASONRD or PATH by default; none skips them")
 	reasonrBin := flag.String("reasonr", "", "reasonr for the fragments: REASONR or PATH by default; none skips them")
-	en := flag.String("en", "", "the English repository's checkout: check this one as its Russian translation")
+	en := flag.String("en", "", "the English repository's checkout: check this one as its translation (its marks in marks.txt)")
 	strict := flag.Bool("strict", false, "with -en: stale and untranslated pages fail the check (a release)")
 	from := repos{}
 	flag.Var(from, "from", "name=dir: a checkout for the excerpts from=name:path (repeated)")
@@ -81,7 +82,11 @@ func main() {
 	problems = append(problems, fragProblems...)
 	marks := check.English
 	if *en != "" {
-		marks = check.Russian
+		m, err := check.ReadMarks(filepath.Join(root, "marks.txt"))
+		if err != nil {
+			fail(err)
+		}
+		marks = m
 	}
 	problems = append(problems, site.AgentFirst(marks)...)
 	var stale, missing int

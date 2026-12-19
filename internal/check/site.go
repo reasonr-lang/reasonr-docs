@@ -1,5 +1,5 @@
 // Package check holds the documentation's checks: the links and the pages
-// nothing links to, the samples, the Russian pages' freshness and terms,
+// nothing links to, the samples, a translation's freshness and terms,
 // the pilot's excerpts of its model.
 package check
 

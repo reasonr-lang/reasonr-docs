@@ -1,12 +1,15 @@
 package check
 
 import (
+	"os"
 	"os/exec"
 	"regexp"
 	"strings"
+	"unicode"
+	"unicode/utf8"
 )
 
-// A Russian page names the English page and the commit it translates on a
+// A translated page names the English page and the commit it translates on a
 // line of its own:
 //
 //	<!-- en: 02-language/commands.md@1a2b3c4 -->
@@ -22,15 +25,15 @@ func (s *Site) Source(p string) (page, commit string, line int) {
 	return "", "", 0
 }
 
-// Translation is the state of a Russian repository against the English
+// Translation is the state of a translation's repository against the English
 // one.
 type Translation struct {
 	Problems []Problem // a page without its source mark, a mark naming no page
 	Stale    []Problem // the English page changed since the commit
-	Missing  []string  // English pages without a Russian one, generated ones aside
+	Missing  []string  // English pages without a translated one, generated ones aside
 }
 
-// Fresh compares the Russian pages (s) with the English repository's
+// Fresh compares the translated pages (s) with the English repository's
 // checkout en (a git work tree with its history).
 func (s *Site) Fresh(en *Site) (Translation, error) {
 	var res Translation
@@ -51,7 +54,9 @@ func (s *Site) Fresh(en *Site) (Translation, error) {
 			continue
 		}
 		translated[page] = true
-		out, err := exec.Command("git", "-C", en.Root, "log", "--format=%h %s", commit+"..HEAD", "--", page).Output()
+		cmd := exec.Command("git", "-C", en.Root, "log", "--format=%h %s", commit+"..HEAD", "--", page)
+		cmd.Env = ownGit()
+		out, err := cmd.Output()
 		if err != nil {
 			res.Problems = append(res.Problems, Problem{p, line, "git log " + commit + ": " + err.Error()})
 			continue
@@ -61,7 +66,7 @@ func (s *Site) Fresh(en *Site) (Translation, error) {
 		}
 	}
 	for _, p := range en.Paths() {
-		// A generated page is the tools' output: the Russian pages link it.
+		// A generated page is the tools' output: the translated pages link it.
 		if !translated[p] && !en.Copied(p) {
 			res.Missing = append(res.Missing, p)
 		}
@@ -69,7 +74,7 @@ func (s *Site) Fresh(en *Site) (Translation, error) {
 	return res, nil
 }
 
-// Glossary is the Russian terms: for each, the words the pages must not use
+// Glossary is a translation's terms: for each, the words the pages must not use
 // instead (glossary.md, the table's third column, comma-separated stems).
 type Glossary struct {
 	Banned map[string]string // a banned stem → the term to write
@@ -77,7 +82,7 @@ type Glossary struct {
 
 var rowRE = regexp.MustCompile(`^\|([^|]*)\|([^|]*)\|([^|]*)\|`)
 
-// ReadGlossary reads the glossary page's table: English | Russian | not.
+// ReadGlossary reads the glossary page's table: English | the translation | not.
 func (s *Site) ReadGlossary(p string) Glossary {
 	g := Glossary{Banned: map[string]string{}}
 	d := s.Docs[p]
@@ -140,7 +145,19 @@ func wordAt(line, stem string) bool {
 
 // isLetter reports whether the text ends with a letter.
 func isLetter(text string) bool {
-	r := []rune(text)
-	c := r[len(r)-1]
-	return c >= 'a' && c <= 'z' || c >= 'а' && c <= 'я' || c == 'ё'
+	r, _ := utf8.DecodeLastRuneInString(text)
+	return unicode.IsLetter(r)
+}
+
+// ownGit is the environment without a hook's GIT_DIR and GIT_INDEX_FILE, so
+// that git reads the English repository even when a translation's commit hook
+// runs the check.
+func ownGit() []string {
+	var env []string
+	for _, kv := range os.Environ() {
+		if !strings.HasPrefix(kv, "GIT_DIR=") && !strings.HasPrefix(kv, "GIT_INDEX_FILE=") && !strings.HasPrefix(kv, "GIT_WORK_TREE=") {
+			env = append(env, kv)
+		}
+	}
+	return env
 }

@@ -8,7 +8,7 @@ func TestSlug(t *testing.T) {
 		"25.4. Driver and matching: bounded context Dispatch": "254-driver-and-matching-bounded-context-dispatch",
 		"`@when` and `wrongState`":                            "when-and-wrongstate",
 		"[Commands](commands.md) in short":                    "commands-in-short",
-		"Команды и события":                                   "команды-и-события",
+		"Befehle und Ereignisse ändern":                       "befehle-und-ereignisse-ändern",
 		"snake_case stays":                                    "snake_case-stays",
 	} {
 		if got := Slug(text); got != want {

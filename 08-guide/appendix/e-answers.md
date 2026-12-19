@@ -1246,8 +1246,8 @@ aggregate Schedule
 
   error slotTaken
 
-texts ru
-  Schedule.slotTaken "Это время занято"
+texts de
+  Schedule.slotTaken "Diese Zeit ist belegt"
 ```
 
 ## 5.4. When the block you need does not exist

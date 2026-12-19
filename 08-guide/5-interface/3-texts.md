@@ -2,7 +2,7 @@
 
 ## The task
 
-The reception works in English, and some patients want the app in Russian. The status `noShow` should read "Did not come", not "No show".
+The reception works in English, and some patients want the app in German. The status `noShow` should read "Did not come", not "No show".
 
 ## The tool
 
@@ -53,14 +53,14 @@ app(receptionist) Reception
 texts en
   VisitStatus.noShow "Did not come"
 
-texts ru
-  Reception "Регистратура"
-  Visits "Приёмы"
-  Appointment.Cancel "Отменить приём"
-  VisitStatus.booked "Записан"
-  VisitStatus.noShow "Не пришёл"
-  VisitRow.appointmentId "Приём"
-  VisitRow.status "Статус"
+texts de
+  Reception "Empfang"
+  Visits "Termine"
+  Appointment.Cancel "Termin absagen"
+  VisitStatus.booked "Gebucht"
+  VisitStatus.noShow "Nicht erschienen"
+  VisitRow.appointmentId "Termin"
+  VisitRow.status "Status"
 ```
 
 ## Read it
@@ -68,8 +68,8 @@ texts ru
 - `@language(en)`: the app's base language is English.
 - `@title("Cancel the visit")`: the command's text in the base language.
 - `texts en` / `VisitStatus.noShow "Did not come"`: a better English text than the name in words.
-- `texts ru`: the Russian texts. A key is the name in the model (`Appointment.Cancel`, `VisitStatus.booked`) or a screen (`Visits`).
-- A Russian-speaking user sees Russian where a text exists, and the base language elsewhere.
+- `texts de`: the German texts. A key is the name in the model (`Appointment.Cancel`, `VisitStatus.booked`) or a screen (`Visits`).
+- A German-speaking user sees German where a text exists, and the base language elsewhere.
 
 ## The limit and why
 
@@ -81,7 +81,7 @@ Why: an app works from the first day, before anyone writes a text, and a forgott
 
 **Ask the agent:** "check the model, then start it so I can look" (the [`check`](../../04-tools/mcp-tools.md#the-tools), [`dev_start`](../../04-tools/mcp-tools.md#the-tools) tools). **In the terminal:** `reasonr check .`, `reasonrd dev .` ([the loop](../0-start/3-install-and-loop.md#in-the-terminal)).
 
-The check warns about each missing Russian text (W1303). In the running model, the browser's language chooses the texts.
+The check warns about each missing German text (W1303). In the running model, the browser's language chooses the texts.
 
 ## When it goes wrong
 
@@ -101,6 +101,6 @@ Keys are checked: a typo is an error, not a text that never shows.
 
 ## Try it
 
-Translate the error `slotTaken` of [lesson 2.5](../2-many-things/5-where-a-rule-lives.md) into Russian, "Это время занято". Answer: [appendix E, 5.3](../appendix/e-answers.md#53-words-on-the-screen).
+Translate the error `slotTaken` of [lesson 2.5](../2-many-things/5-where-a-rule-lives.md) into German, "Diese Zeit ist belegt". Answer: [appendix E, 5.3](../appendix/e-answers.md#53-words-on-the-screen).
 
 Next: [when the block you need does not exist](4-ordering-a-primitive.md).

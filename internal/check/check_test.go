@@ -129,12 +129,12 @@ func TestFresh(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	ru := load(t, map[string]string{
-		"README.md":   "<!-- en: README.md@" + first + " -->\n# Документация\n\nАгрегат, а не совокупность.\n",
-		"a.md":        "<!-- en: a.md@" + first + " -->\n# А\n",
-		"glossary.md": "# Глоссарий\n\n| English | Русский | Не писать |\n|---|---|---|\n| aggregate | агрегат | совокупност |\n",
+	tr0 := load(t, map[string]string{
+		"README.md":   "<!-- en: README.md@" + first + " -->\n# Dokumentation\n\nEin Aggregat, kein Verbund.\n",
+		"a.md":        "<!-- en: a.md@" + first + " -->\n# A\n",
+		"glossary.md": "# Glossar\n\n| English | Deutsch | Nicht |\n|---|---|---|\n| aggregate | Aggregat | verbund |\n",
 	})
-	tr, err := ru.Fresh(source)
+	tr, err := tr0.Fresh(source)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -144,7 +144,7 @@ func TestFresh(t *testing.T) {
 	if strings.Join(tr.Missing, " ") != "b.md" || len(tr.Problems) != 0 {
 		t.Errorf("missing %v, problems %s", tr.Missing, msgs(tr.Problems))
 	}
-	terms := ru.Terms(ru.ReadGlossary("glossary.md"), "glossary.md")
+	terms := tr0.Terms(tr0.ReadGlossary("glossary.md"), "glossary.md")
 	if len(terms) != 1 || terms[0].Line != 4 {
 		t.Errorf("terms: %s", msgs(terms))
 	}
