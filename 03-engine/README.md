@@ -18,5 +18,6 @@ The engine runs a model: it stores its state, runs its calls as units of work, s
 14. [Plugins and distributions](plugins.md): ports and adapters, `reasonr-build`, binary plugins, the standard `reasonrd`.
 15. [Performance and scale](scale.md): what the engine was measured at, and how it scales.
 16. [Framework flags](framework-flags.md): a breaking change shipped switched off, the flags at run and build time, the API checks of the repositories and the release.
+17. [Compiled programs](compiled.md): a model's program compiled to Go and linked into the engine, the stripped model file, the differential run.
 
 The exact behavior is the RFC's [§29–§32](../06-specification/rfc/29-go-runtime.md#29-go-runtime) and [§31](../06-specification/rfc/31-the-default-engine-implementation.md#31-the-default-engine-implementation).
