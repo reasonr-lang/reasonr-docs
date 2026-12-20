@@ -18,7 +18,7 @@ A **store** keeps what the engine must not lose. `stores:` names them, each with
 | `memory` | tests, local work | none |
 | `postgres` | production: every role above | `dsn` or `dsn_env`, `tenancy` (`column`, the default, or `rls`), `max_conns`, `plans` |
 | `mongodb` | production: every role above | `uri` or `uri_env` (a replica set), `database`, `plans` (accepted, not applied yet) |
-| `clickhouse` | production: the analytics only (`reasonr-clickhouse`) | `addr` or `addr_env` (the native protocol's addresses), `user`, `password` or `password_env`; on a cluster `cluster` |
+| `clickhouse` | production: the analytics only (`reasonr-clickhouse`) | `addr` or `addr_env` (the native protocol's addresses), `user`, `password` or `password_env`; on a cluster `cluster`; `compression`: `lz4` (the default) or `zstd(1)`…`zstd(9)` — a codec by the column's kind |
 
 The engine lays the model out and the adapter stores what it is given; a platform may add its own adapter ([plugins](plugins.md)).
 
@@ -131,7 +131,7 @@ The outbox carries the effects that leave after commit, the effect stream: async
 
 ## Analytics
 
-`analytics:` names the store that keeps a row per event for the [reports](../02-language/reports.md) (compiler plan 0047): a `postgres` store — a schema per tenant (`an_<tenant>`), a table per type — or a `clickhouse` one — a database per tenant, one wide table of every event. A main store in memory keeps them without the key (tests). The effect stream's `analytics` consumer writes them after commit, a batch applied once by its positions; a query that passes `after` sees them. A tenant's tables are made with its first rows of a type. `reasonrd analytics rebuild [--tenant t]` takes the rows and the rollups anew from the event store, `reasonrd analytics check` compares each rollup with its search over the rows, `reasonrd analytics bi --tenant t` gives a tenant's BI tool a read-only user of its own rows. The store keeps no backups of its own: a restore is a rebuild.
+`analytics:` names the store that keeps a row per event for the [reports](../02-language/reports.md) (compiler plan 0047): a `postgres` store — a schema per tenant (`an_<tenant>`), a table per type — or a `clickhouse` one — a database per tenant, one wide table of every event. A main store in memory keeps them without the key (tests). The effect stream's `analytics` consumer writes them after commit, a batch applied once by its positions; a query that passes `after` sees them. A tenant's tables are made with its first rows of a type. `reasonrd analytics rebuild [--tenant t]` takes the rows and the rollups anew from the event store, `reasonrd analytics check` compares each rollup with its search over the rows, `reasonrd analytics bi --tenant t` gives a tenant's BI tool a read-only user of its own rows. The store keeps no backups of its own: a restore is a rebuild. On 100 million events (12 cores, 16 GB) a year's page by day, class and zone reads in about 1 s with LZ4; `compression: zstd(1)` gives the columns codecs by kind — T64, Gorilla, Delta and ZSTD — which inserts faster but saved no disk on such rows (a unique id is most of a row) and read 6–10 % slower, so LZ4 stays the default. A table made before keeps its columns' codecs.
 
 ```yaml
 stores:

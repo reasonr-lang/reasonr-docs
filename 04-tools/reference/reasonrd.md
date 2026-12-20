@@ -72,6 +72,12 @@ Usage of test:
     	--driver web: the directory of failure screenshots
   -base string
     	the base version in git for --affected (default "origin/main")
+  -baseline string
+    	--bench: a previous --format json report: a step 20 % slower fails
+  -bench
+    	microbenchmarks: the when step of each test again and again in memory, ns/op and allocs/op
+  -bench-time duration
+    	--bench: how long each test's step runs (default 1s)
   -check-determinism
     	run each command twice and compare the units of work (the memory driver)
   -checklist string
@@ -250,7 +256,7 @@ reasonrd demo list [module] | demo load "<scenario>" --tenant demo (--url addres
 ## perf
 
 ```text
-reasonrd perf: mode "-h" — smoke, load or capacity
+reasonrd perf: mode "-h" — smoke, load, capacity, stress, spike, soak or scalability
 ```
 
 ## test-worker

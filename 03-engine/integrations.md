@@ -62,7 +62,7 @@ If the answering command fails, the service gets its errors, as any client.
 
 ## Fakes on a test server
 
-In test mode `integrations: { default: { type: fake } }` runs the model's fakes in ordinary tenants too (C0010 elsewhere), to try scenarios by hand. A fake is set up through the test API, `POST /_test/{tenant}/fakes/Matching/Setup`. Until it exists, requests are only logged.
+In test mode `integrations: { default: { type: fake } }` runs the model's fakes in ordinary tenants too (C0010 elsewhere), to try scenarios by hand. `delay: 50ms..200ms` makes a fake answer after a pause in the range, as the real system would, for a load test (compiler plan 0052). A fake is set up through the test API, `POST /_test/{tenant}/fakes/Matching/Setup`. Until it exists, requests are only logged.
 
 ## Why
 

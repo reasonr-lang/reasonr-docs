@@ -9,6 +9,7 @@ reasonr fmt --check && reasonr check                        # the model
 reasonrd test --affected --base origin/main                 # a pull request: the affected tests, in memory
 reasonrd test --driver api,web --coverage ui,transitions,model   # main: everything, through the API and the apps
 reasonrd perf smoke                                         # the load tests, briefly
+reasonrd test --bench --baseline bench.json                 # each test's when step: ns/op and allocs/op
 ```
 
 In a project, `reasonr test` with the same flags runs on the platform's engine.

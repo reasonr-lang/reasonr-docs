@@ -65,7 +65,7 @@ test "Peak hour"
 ```
 
 - A **performance test** is a `test` in a `*.perf.rr` file. `given` fills the system once. `when` is one user's path of several steps (commands, queries, `let`), which the runner runs with many virtual users, each with its own `let`, `new` and `faker`.
-- **`then` holds conditions over `stats`** and the baseline run `baseline`: `p50`, `p90`, `p95`, `p99`, `max` (latencies), `rate` (paths a second), `calls`, `errors` (faults), `rejected` (business errors), and `stats.of(Ride.Book).p99` for one method. A check with `baseline` is skipped without one; a 10 % regression is `stats.p95 * 10 <= baseline.p95 * 11`.
+- **`then` holds conditions over `stats`** and the baseline run `baseline`: `p50`, `p90`, `p95`, `p99`, `max` (latencies), `rate` (paths a second), `calls`, `errors` (faults), `rejected` (business errors), `cpu` (the engine's cores), `memory` (its heap, MB), `recovery` (after a spike) — the last three when the test server runs in the runner's process — and `stats.of(Ride.Book).p99` for one method. A check with `baseline` is skipped without one; a 10 % regression is `stats.p95 <= baseline.p95 * 1.1` (a duration times a fraction).
 - `reasonrd test` runs a performance test once (`given` and one path) without its checks, so it stays a working test.
 
 The load's shape is the runner's flags, not the language:
@@ -75,6 +75,12 @@ The load's shape is the runner's flags, not the language:
 | `reasonrd perf smoke` | 20 paths a second for a minute: a check on every change |
 | `reasonrd perf load --rate 300/s --duration 15m --ramp 2m` | the expected load: does the system hold it |
 | `reasonrd perf capacity` | the rate in steps of ×1.5: the highest at which `then` holds |
+| `reasonrd perf stress` | steps of ×1.5 on until something breaks — a `then` check, the faults, the throughput or the latency — and the report names what broke first |
+| `reasonrd perf spike --rate 50/s --spike 10` | the rate, ten times the rate for a third of the time, the rate again: `stats.recovery` is how long the latency took to come back |
+| `reasonrd perf soak --rate 50/s --duration 4h --window 10m` | the `then` checks in every window: a leak or a slowdown fails the window it shows in |
+| `reasonrd perf scalability --configs one.yaml,three.yaml` | the capacity of each configuration, each server in process |
+
+A fake answers as fast as the test server runs it; `integrations: { Matching: { type: fake, delay: 50ms..200ms } }` makes it answer after a pause in the range, as the real system would. `reasonrd test --bench` measures the `when` step of every acceptance test in memory — ns/op and allocs/op, `--baseline` failing a step 20 % slower.
 
 The load is an open model: paths start on schedule at the rate, so a slow server neither lowers the load nor hides its latency. The server is a test-mode server on the `--config` stores, or `--url`, with an ephemeral tenant per test. The report (`--format json`) is also the next run's `--baseline`; exit code 1 means a `then` check failed.
 

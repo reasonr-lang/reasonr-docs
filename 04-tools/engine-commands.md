@@ -24,7 +24,7 @@ reasonrd test --serve --listen :7070 src            # a coordinator for workers
 reasonrd test-worker --coordinator http://ci:7070   # a worker
 reasonrd demo list src
 reasonrd demo load "A week of rides" --tenant demo --config engine.yaml src
-reasonrd perf smoke|load|capacity src
+reasonrd perf smoke|load|capacity|stress|spike|soak|scalability src
 reasonrd web install --with-deps                    # Chromium for --driver web
 reasonrd mobile install --platform all              # Appium with its Android and iOS drivers for --driver mobile
 ```
