@@ -12,6 +12,8 @@ Usage of reasonrd serve:
     	the engine configuration engine.yaml (by default everything is in memory, HTTP on :8080)
   -listen string
     	the http ingress address instead of the configuration's, for example 127.0.0.1:8081
+  -metrics-listen string
+    	the metrics listener's address instead of telemetry.metrics.listen, for example :9101 (several processes on one host)
   -model string
     	the model module directory
   -roles string
@@ -54,6 +56,8 @@ Usage of reasonrd migrate:
     	with --plan: exit 1 when a statement makes writes wait, until the migration commits, on a table of more rows than this (the pipeline's limit, compiler plan 0046) (default -1)
   -run string
     	a manual migration of the model
+  -stopped
+    	every process of the previous release is stopped (an update with downtime, no rollout): a renamed field, a field that became or stopped being @sensitive, is changed at once (E1109)
   -tenant string
     	a data tenant; by default — all with this migration
 ```
@@ -98,6 +102,8 @@ Usage of test:
     	--exam --training: the share of right answers that passes the questions, in percent (default 80)
   -exam-time duration
     	--exam: a lesson's time (default 15m0s)
+  -execution string
+    	how the models run (the memory driver): interpreted; compiled — their compiled code linked into this binary (reasonr build --go, reasonr-build --compiled); differential — every call on both, their results compared (default "interpreted")
   -extension string
     	only the tests of the model with the extension (the base ones except exclude test, and the extension's) or base — only the base one; by default — every model
   -format string

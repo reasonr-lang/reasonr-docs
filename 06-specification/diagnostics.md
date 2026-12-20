@@ -28,7 +28,7 @@ Every error (E) and warning (W) of the compiler, by code. `reasonr check` prints
 
 **E11xx:** [E1101](#e1101--manual-migration-required) · [E1102](#e1102--incompatible-event-change) · [E1103](#e1103--field-became-required) · [E1104](#e1104--api-of-a-version-removed) · [E1105](#e1105--new-required-api-parameter) · [E1106](#e1106--type-in-an-api-version-changed) · [E1107](#e1107--api-contract-names-an-unknown-method) · [E1108](#e1108--permission-of-an-api-version-removed) · [E1109](#e1109--two-step-change) · [E1110](#e1110--a-previous-releases-app-cannot-draw-it)
 
-**E12xx:** [E1201](#e1201--external-system-role) · [E1202](#e1202--timeout-parameter-is-not-a-timer) · [E1203](#e1203--request-deadline-is-a-timer) · [E1204](#e1204--fake-outside-a-fakerr-file) · [E1205](#e1205--non-fake-declaration-in-a-fakerr-file) · [E1206](#e1206--fake-without-an-external-system-with-a-role) · [E1207](#e1207--request-implementation-does-not-match-its-declaration) · [E1208](#e1208--command-not-available-to-the-system-role) · [E1209](#e1209--a-fake-sees-the-model-only-through-the-api) · [E1210](#e1210--fake-command-with-as) · [E1230](#e1230--external-query-outside-a-query) · [E1231](#e1231--invalid-prepare) · [E1232](#e1232--invalid-sorts) · [E1241](#e1241--sensitive-field-in-a-text-index) · [E1242](#e1242--text-index-over-a-field-that-is-not-a-string) · [E1243](#e1243--invalid-file-limits) · [E1244](#e1244--invalid-free-text-mark) · [E1250](#e1250--search-in-a-scope) · [E1251](#e1251--invalid-scope-filter) · [E1252](#e1252--invalid-scope-header) · [E1253](#e1253--configurable-actor-without-grants) · [E1254](#e1254--unknown-permission) · [E1255](#e1255--unknown-scope) · [E1260](#e1260--native-function-in-an-event) · [E1261](#e1261--invalid-trait) · [E1270](#e1270--not-a-state-machine-field) · [E1271](#e1271--unknown-state) · [E1272](#e1272--non-exhaustive-match) · [E1273](#e1273--invalid-timeout) · [E1274](#e1274--invalid-guard) · [E1275](#e1275--history-outside-a-query-of-its-type) · [E1276](#e1276--invalid-history-row) · [E1280](#e1280--invalid-fanout) · [E1281](#e1281--invalid-sharded-counter) · [E1290](#e1290--arguments-of-a-standard-annotation) · [E1291](#e1291--arguments-of-a-declared-annotation)
+**E12xx:** [E1201](#e1201--external-system-role) · [E1202](#e1202--timeout-parameter-is-not-a-timer) · [E1203](#e1203--request-deadline-is-a-timer) · [E1204](#e1204--fake-outside-a-fakerr-file) · [E1205](#e1205--non-fake-declaration-in-a-fakerr-file) · [E1206](#e1206--fake-without-an-external-system-with-a-role) · [E1207](#e1207--request-implementation-does-not-match-its-declaration) · [E1208](#e1208--command-not-available-to-the-system-role) · [E1209](#e1209--a-fake-sees-the-model-only-through-the-api) · [E1210](#e1210--fake-command-with-as) · [E1230](#e1230--external-query-outside-a-query) · [E1231](#e1231--invalid-prepare) · [E1232](#e1232--invalid-sorts) · [E1241](#e1241--sensitive-and-other-fields-in-a-text-index) · [E1242](#e1242--text-index-over-a-field-that-is-not-a-string) · [E1243](#e1243--invalid-file-limits) · [E1244](#e1244--invalid-free-text-mark) · [E1250](#e1250--search-in-a-scope) · [E1251](#e1251--invalid-scope-filter) · [E1252](#e1252--invalid-scope-header) · [E1253](#e1253--configurable-actor-without-grants) · [E1254](#e1254--unknown-permission) · [E1255](#e1255--unknown-scope) · [E1260](#e1260--native-function-in-an-event) · [E1261](#e1261--invalid-trait) · [E1270](#e1270--not-a-state-machine-field) · [E1271](#e1271--unknown-state) · [E1272](#e1272--non-exhaustive-match) · [E1273](#e1273--invalid-timeout) · [E1274](#e1274--invalid-guard) · [E1275](#e1275--history-outside-a-query-of-its-type) · [E1276](#e1276--invalid-history-row) · [E1280](#e1280--invalid-fanout) · [E1281](#e1281--invalid-sharded-counter) · [E1290](#e1290--arguments-of-a-standard-annotation) · [E1291](#e1291--arguments-of-a-declared-annotation)
 
 **E14xx:** [E1401](#e1401--file-outside-project-parts) · [E1402](#e1402--context-directory-name) · [E1403](#e1403--app-of-an-apps-directory) · [E1404](#e1404--declaration-outside-its-project-part) · [E1406](#e1406--type-named-like-a-context) · [E1407](#e1407--not-accessible-from-another-context) · [E1412](#e1412--acl-outside-an-aclrr-file) · [E1413](#e1413--not-an-acl-in-an-aclrr-file) · [E1414](#e1414--acl-source-is-not-another-context) · [E1415](#e1415--reaction-to-another-contexts-event-outside-an-acl) · [E1416](#e1416--acl-event-is-not-a-source-event) · [E1417](#e1417--invalid-actor-translation) · [E1418](#e1418--enum-cannot-be-translated) · [E1419](#e1419--top-level-entity) · [E1420](#e1420--no-aggregate-for-the-inner-entity) · [E1421](#e1421--inner-entity-member) · [E1422](#e1422--inner-entity-outside-its-aggregate) · [E1423](#e1423--inner-entity-id-outside-its-aggregate) · [E1424](#e1424--invalid-create-command) · [E1425](#e1425--shared-primitive-with-a-contexts-type) · [E1426](#e1426--invalid-actor-field)
 
@@ -5659,9 +5659,9 @@ aggregate Ride
     return Head(first: rides.first?.rider ?? "")
 ```
 
-## E1241 — sensitive field in a text index
+## E1241 — sensitive and other fields in a text index
 
-*Error.* A sensitive field is stored encrypted and found only by blind equality, so a text index, which searches by words, cannot hold it. Search it by equality, or index a field that is not sensitive.
+*Error.* A sensitive field is stored encrypted, so a text index over it matches a field's whole text by a blind token — `Rider.Find(text: "Emma Wilson")` finds Emma Wilson, `"Emma"` does not — while a text index over other fields matches their words by their beginnings. One index cannot do both: split it in two, one of the sensitive fields and one of the others.
 
 With the error:
 
@@ -5671,9 +5671,10 @@ role admin
 aggregate Patient
   id uuid
   @sensitive name string?
+  note string
 
   @text
-  index byName(name)
+  index byWords(name, note)
 ```
 
 Fixed:
@@ -5684,8 +5685,13 @@ role admin
 aggregate Patient
   id uuid
   @sensitive name string?
+  note string
 
+  @text
   index byName(name)
+
+  @text
+  index byNote(note)
 ```
 
 ## E1242 — text index over a field that is not a string
@@ -8247,7 +8253,7 @@ actor Customer
 
 ## W1021 — non-sensitive parameter with sensitive data
 
-*Warning.* A command parameter that is not sensitive flows into a sensitive place. The value is encrypted in storage, but as a command argument it stays in engine logs. Mark the parameter @sensitive.
+*Warning.* A command parameter that is not sensitive flows into a sensitive place. The value is encrypted in storage, but as a command argument it stays in engine logs. Mark the parameter @sensitive. A sensitive field of a value object is not such a flow: a parameter `contact Contact` keeps `contact.phone` encrypted wherever the value goes, because the field is @sensitive in `Contact`.
 
 With the error:
 
