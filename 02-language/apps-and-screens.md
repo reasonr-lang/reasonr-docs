@@ -102,6 +102,20 @@ An **app** is a frontend: who signs in, its menu, its screens. A model has any n
 
 An app lives in `src/apps/<App>/app.rr`; its screens live in the contexts whose methods they bind.
 
+**An actor the user is by a field.** An actor with an id of its own that a user acts as by a field of it (`actor Owner = Auth.User by account`, [contexts and ACLs](contexts-and-acl.md)) is not `me` in a layout: the layout does not know its id. Its app is entered by the user (`app(Auth.User, Fleet.Account) Partner`); its screens read it through its own queries (`Card(Owner.Profile)`, `List(Vehicle.Owned)`), and the engine finds the owner whose `account` is the user. A command on it takes the id from such a query's data (`Edit([ownerId].Rename)`). The pilot's Partner app is one: a partner claims their owner with the office's code (`Account.ClaimOwner`), then sees their vehicles.
+
+### How to check
+
+**Ask the agent:** "Add an app for the owners of the vehicles and show that a partner sees only their own after claiming the owner."
+
+**In the terminal:**
+
+```sh
+reasonr check src                                  # W1301 if the app's users cannot see a node
+reasonrd test --driver web src                     # the owner's tests run through the Partner app
+curl -H 'Authorization: Test actor=Auth.User:<user>' localhost:8080/app/Partner/Fleet.PartnerHome
+```
+
 ## Screens
 
 A **screen** is a tree of layout lines, with parameters as a command has (`screen RidePage(rideId Ride.Id)`). A line is:

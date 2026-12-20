@@ -71,6 +71,25 @@ Free text no recognizer could scan — none configured, or the analyzer down —
 
 When a field becomes or stops being `@sensitive`, `reasonrd migrate` (and the server's start) encrypts or decrypts its values in rows and rebuilds the blind indexes. Events already in the outbox and the event store stay as they were: the subject of an old parameter cannot be recovered, so `forget` does not reach those values. If they must go, the journal is cleaned with the database's tools.
 
+During a rollout the previous release still runs on the migrated database and cannot read the new marking, so such a change takes two releases (E1109). An update with downtime makes it in one: every process of the previous release is stopped first, then `reasonrd migrate --stopped --config engine.yaml --model src` changes the marking at once, and the new release starts.
+
+### Finding by a sensitive text
+
+A `@text` index over sensitive fields alone (a person's name, a phone) finds by the **whole text**: the engine keeps a keyed hash of the normalized value — trimmed, lowercased, spaces collapsed — and `byWords.matches(search)` finds the records whose field equals the search the same way. Words of the value are not searchable: a word index of a name would reveal it. A text index that mixes sensitive and ordinary fields is E1241.
+
+### How to check
+
+**Ask the agent:** "Mark the rider's name `@sensitive` with a text index, and show that a search finds them by the whole name and not by a part."
+
+**In the terminal:**
+
+```sh
+reasonr check src                                  # E1241 for a text index over sensitive and plain fields
+reasonrd test src                                  # the search tests: the whole name finds, a word does not
+```
+
+In the database the name is ciphertext, and the index's words column holds one token `x<hex>` per record instead of words.
+
 ## Why
 
 - [Crypto-shredding](../07-why/sensitive-data.md#crypto-shredding): forgetting that reaches the backups.

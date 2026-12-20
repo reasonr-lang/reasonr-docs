@@ -21,7 +21,28 @@ A live query with `?diffs=rows` sends a page's or a list's rows as patches after
 
 ## The model's size
 
-The tools are measured on generated models of up to ten million lines (about 2,000 bounded contexts): the compiler's phases run in parallel, and the quadratic spots the measurements found are gone. `reasonrd test` runs tests in parallel (`--parallel`, the number of cores by default, each test on its own engine), and workers spread a large suite over machines ([tests](../02-language/tests.md#drivers)). The engine's own budgets for such a model (loading a built program, memory) are partly met; the compiler's plan 0015 has the numbers.
+The tools are measured on generated models of up to ten million lines (about 2,000 bounded contexts): the compiler's phases run in parallel — the bodies by chunks, each checked by a fork of the checker, the analyzers each after those it requires — and the quadratic spots the measurements found are gone. `reasonrd test` runs tests in parallel (`--parallel`, the number of cores by default, each test on its own engine), and workers spread a large suite over machines ([tests](../02-language/tests.md#drivers)).
+
+**A built program.** `reasonr build -o model.rrm` builds the model once and in parts: what the file says about the sources, the interface program, the schema and the IR come from the checked sources, each declaration's bodies go once their functions are made, the sources go before the bytecode, and the program is written after the file's header without a copy. The engine starts from the file without compiling (`reasonrd --model model.rrm`), and `reasonr-deploy image` puts it in an environment's image instead of the sources when all its tenants use one model. Without `GOMEMLIMIT`, `reasonr` keeps a soft limit at 60 % of the machine's memory, so that a large model's build collects more often instead of swapping.
+
+| Lines | A repeated check | `build -o` | Its memory |
+|---|---|---|---|
+| 1 million | 0.51 s | | |
+| 3 million | 2.0 s | 7 s | 4.4–5.6 GB at the peak |
+| 10 million | about 7 s (a budget of 3 s: the cache by bounded context is to come) | | about 15 GB by the 3 million's: a 16 GB machine builds it only with little else running |
+
+The compiler's plans 0015 and 0052 have the measurements.
+
+### How to check
+
+**Ask the agent:** "Build the model's program and start the engine from it."
+
+**In the terminal:**
+
+```sh
+/usr/bin/time -l reasonr build -o model.rrm src    # the time and the peak memory (-v on Linux)
+reasonrd serve --config engine.yaml --model model.rrm
+```
 
 ## Measuring a model
 

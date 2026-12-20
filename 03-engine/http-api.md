@@ -34,6 +34,7 @@ Content-Type: application/json
 | no credentials | 401 | |
 | no type, method or route | 404 | |
 | an asynchronous projection has not caught up with `after` | 503 and `Retry-After` | the error `notReady` |
+| a store or a broker does not answer within `limits.call_timeout` (15 s an attempt) or is down | 503 and `Retry-After` | the error `unavailable`: the apps repeat it |
 | a fault | 500 | `{"status": "failed", "error": "internalError", "incident": "<id>"}` |
 
 A command returns no data. Its answer carries the notifications to its initiator, and `id` for a create command.

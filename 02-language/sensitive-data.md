@@ -58,7 +58,7 @@ A value is marked as a whole: `@sensitive(customer) route Route?`.
 
 1. **Sensitive fields and event parameters are optional.** After forgetting they read as `none`, and the model handles that.
 2. **Data does not leak.** A sensitive value may be written only to a sensitive place of the same kind of subject: a sensitive field, event parameter, projection field or request parameter. Writing `phone` to an ordinary field or request is a compile error (E0901–E0905). Queries and notifications may return sensitive data: they go to authorized clients. An error never takes a sensitive value, not even one made from it (E0908): it goes back to the caller as it is, so it says what is wrong without the value. Only explicit flows (assignments and arguments) are tracked; `if phone == "…"` is not.
-3. **A command parameter** that reaches a sensitive place is marked too, or the compiler warns: the engine must not log such an argument.
+3. **A command or an event parameter** that reaches a sensitive place is marked too, or the compiler warns (W1021): the engine must not log such an argument, and an event keeps its parameters in the journal.
 4. **Indexes on a sensitive field are equality only**, unique ones included: the engine searches by a blind index, a keyed hash, which has no order.
 5. A projection's write that sets a sensitive field also sets its subject's field (E0906).
 6. **A value a query answers names its subject** when its sensitive field goes to an external request: it holds the subject's id, `@sensitive(member) email` with `member Member.Id`, or the compiler cannot tell whose key encrypts it (E0909).

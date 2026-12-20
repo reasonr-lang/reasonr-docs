@@ -81,7 +81,21 @@ telemetry:
 
 The metrics, the logs and their levels, the traces, the run-time switches (`reasonrd telemetry set`), the service levels, the alerts and the dashboards are on the [observability](observability.md) page; what to do when an alert fires, in the [runbooks](runbooks.md).
 
-- **Health:** `/healthz` (the process is alive) and `/readyz` (it serves).
+- **Health:** `/healthz` (the process is alive) and `/readyz` (it serves). `/readyz` also asks the main stores, at most once a second: a store that does not answer makes it 503, so a balancer stops sending calls to a process that cannot run them. A call that reaches a store which does not answer waits `limits.call_timeout` (15 s) an attempt and answers 503 `unavailable` — never 500: the apps repeat it.
+
+### How to check
+
+**Ask the agent:** "Pause the database of the local engine and tell me what `/readyz` and a command answer."
+
+**In the terminal:**
+
+```sh
+docker compose pause postgres
+curl -i localhost:8080/readyz                      # 503 within a second
+curl -i -X POST localhost:8080/api/Ride/…/Book …   # 503 unavailable after 15 s, not 500
+docker compose unpause postgres
+curl -i localhost:8080/readyz                      # 200 again
+```
 
 ## Checking a configuration
 

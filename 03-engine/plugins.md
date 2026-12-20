@@ -27,6 +27,9 @@ func init() {
 
 Its tests run the byte-level suites of `port/porttest` against a live store, bus, hub link or key service: the engine lays a model out, encrypts and computes the keys; the adapter only writes, reads and searches what it is given.
 
+- **Readiness.** A store that implements `port.Pinger` (`Ping(ctx) error`, one round trip) is asked by `/readyz`, at most once a second: a main store that does not answer takes the process out of the balancer ([operations](operations.md)). A store without it is taken as ready.
+- **An engine kind's metrics.** The `kind` package exposes only what a kind needs: the `Host` gives a metric of the engine's catalog by its name (`h.Counter("reasonr_commands_total")`, `h.Gauge(…)`, `h.Histogram(…)`), and a kind declares its own once with `kind.RegisterMetrics(kind.Metric{Name, Kind, Help, Labels, ReadBy})`; they join `reasonrd telemetry metrics` and the dashboards. The engine's telemetry itself stays inside it.
+
 ## Building a binary
 
 ```yaml
