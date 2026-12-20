@@ -59,7 +59,7 @@ actor Customer
 - In the same transaction the engine erases the subject's sensitive fields in rows and its blind values: unique values (a phone number) are free for others at once. All sensitive fields and event parameters of the subject, wherever they are (the outbox, the event store, asynchronous projections, timers, responses stored by retry key), read as `none`.
 - After `forget` the subject may get data again — under a key of a new version; the old data stays unreadable.
 - An external request, a timer or a command retry still carrying data of a forgotten subject gets `none`. A request with a non-optional sensitive parameter is not sent; a timer command with such an argument does not run.
-- The event bus gets events without sensitive arguments: its consumers have no keys.
+- The event bus gets events with their sensitive arguments `null`: its consumers have no keys. Beside them the message carries their ciphertexts and an envelope of the subject keys that sealed them, wrapped by the tenant's transport key, which the KMS master key wraps: a process of the same deployment (a bounded context in another process) opens them with the KMS, a consumer without it reads nothing more. A forgotten subject's key goes into no later envelope; messages the bus still retains stay readable to a holder of the KMS until their retention ends.
 - A backup of the main database holds the keys of subjects forgotten after it. So the engine keeps a `forget` journal in a separate store. After restoring from a backup, `reasonrd sensitive replay --since <backup time>` repeats the `forget`s from it (§33).
 - The non-sensitive part of history (statuses, amounts, dates) stays for audit and analytics.
 

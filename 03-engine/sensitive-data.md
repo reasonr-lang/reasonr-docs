@@ -55,7 +55,7 @@ egress:
   mode: mask                     # mask (the default), block, allow
   kinds: [phone, email, card, iban, person, location, document, ip]
   threshold: 0.35                # a finding below it is not masked
-  recognizer: { type: presidio, url: "http://presidio:3000", languages: [en, de] }
+  recognizer: { type: presidio, url: "http://presidio:5002", languages: [en, de] }   # reasonr-deploy publishes it at 5002
 ```
 
 | `egress` | |
@@ -67,9 +67,45 @@ egress:
 
 Free text no recognizer could scan — none configured, or the analyzer down — is never sent as it is: `mask` replaces it whole with `⟨text, not scanned⟩`, `block` refuses the call. [The delivery](../04-tools/delivery.md) places Presidio's analyzer as the dependency `presidio`.
 
+## A value's sensitive fields
+
+A field that is `@sensitive` in a value object stays encrypted wherever the value goes. A parameter `profile Profile` whose type marks `email` and `phone` keeps those two encrypted in the event store, the calls' journal and the outbox, under the key of the event's or the command's entity, and the profile's other fields plain. The parameter itself needs no mark. After `forget` the two read `none` and the rest of the value stays. The engine looks through value objects nested in values, not through lists of them: a `list<Contact>` parameter is marked `@sensitive` as a whole.
+
+### How to check
+
+**Ask the agent:** "Pass a value with a sensitive field in a plain command parameter, raise an event with it, and show that the store holds the field encrypted and that forgetting erases it."
+
+**In the terminal:**
+
+```sh
+reasonr check src            # no W1021 for profile.email: the field is sensitive in Profile
+reasonrd test src
+```
+
+In PostgreSQL the event's row in `ev_events` holds the profile with `email: null` and a ciphertext named `profile.email` beside it.
+
 ## When the marking changes
 
 When a field becomes or stops being `@sensitive`, `reasonrd migrate` (and the server's start) encrypts or decrypts its values in rows and rebuilds the blind indexes. Events already in the outbox and the event store stay as they were: the subject of an old parameter cannot be recovered, so `forget` does not reach those values. If they must go, the journal is cleaned with the database's tools.
+
+During a rollout the previous release still runs on the migrated database and cannot read the new marking, so such a change takes two releases (E1109). An update with downtime makes it in one: every process of the previous release is stopped first, then `reasonrd migrate --stopped --config engine.yaml --model src` changes the marking at once, and the new release starts.
+
+### Finding by a sensitive text
+
+A `@text` index over sensitive fields alone (a person's name, a phone) finds by the **whole text**: the engine keeps a keyed hash of the normalized value — trimmed, lowercased, spaces collapsed — and `byWords.matches(search)` finds the records whose field equals the search the same way. Words of the value are not searchable: a word index of a name would reveal it. A text index that mixes sensitive and ordinary fields is E1241.
+
+### How to check
+
+**Ask the agent:** "Mark the rider's name `@sensitive` with a text index, and show that a search finds them by the whole name and not by a part."
+
+**In the terminal:**
+
+```sh
+reasonr check src                                  # E1241 for a text index over sensitive and plain fields
+reasonrd test src                                  # the search tests: the whole name finds, a word does not
+```
+
+In the database the name is ciphertext, and the index's words column holds one token `x<hex>` per record instead of words.
 
 ## Why
 

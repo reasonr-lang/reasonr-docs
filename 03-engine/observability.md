@@ -117,6 +117,18 @@ dependencies:
 
 Prometheus scrapes the engine's processes (in Compose it finds them by their containers' labels), evaluates the rules and sends the alerts to Alertmanager; Grafana shows the dashboards over Prometheus and OpenSearch; the OpenTelemetry collector takes the traces by OTLP (`${connections.monitoring}`) and the processes' logs, and writes both into OpenSearch, an index a day, deleted past their retention. `alerts` is Alertmanager's configuration with the operator's receivers; without it the alerts are only shown.
 
+**On Linux services** each engine process of a host listens for its metrics at the configured port plus its number (`reasonrd serve --metrics-listen`), and Prometheus scrapes each. Every engine host gets an **agent**, an OpenTelemetry collector that reads the engine's units from its own journald and sends them by OTLP to the monitoring's collector: a host's journal is its own. On a PostgreSQL host by autobase, whose overcommit is strict, the monitoring raises `vm.overcommit_ratio` to 80 so its programs start.
+
+### How to check
+
+```sh
+curl -s http://<monitoring host>:9090/api/v1/targets | jq '.data.activeTargets[] | {instance: .labels.instance, health}'   # each engine process, up
+curl -s 'http://<monitoring host>:9200/_cat/indices/reasonr-*'                                                              # reasonr-logs-*, reasonr-traces-*
+systemctl is-active reasonr-monitoring-agent                                                                               # on an engine host
+```
+
+A call with `traceparent: 00-<trace id>-<span id>-01` is sampled whatever `sample` says: its spans are in `reasonr-traces-*` under that trace id. Stopping the main store fires `ReasonrNotReady` for every process in Alertmanager.
+
 ## Why
 
 - [Metrics for incidents, not for analytics](../07-why/engine.md#metrics-for-incidents-not-for-analytics): one answer to each question.

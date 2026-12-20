@@ -95,12 +95,29 @@ contexts:
   Billing: { main: billing }
 ```
 
-The contexts may run in processes of their own too: `serve: false` leaves a context to another process; `bus: true` reads that process's events from the bus, when the stores are not shared (a Kafka consumer group of this process's contexts, a reaction run once per target store); `at: http://billing:8080` forwards the API's calls of that context there. The test runner waits after each step for the reactions to cross the stores and processes.
+The contexts may run in processes of their own too: `serve: false` leaves a context to another process; `bus: true` reads that process's events from the bus, when the stores are not shared (a Kafka consumer group of this process's contexts, a reaction run once per target store); `at: https://billing:8443` forwards the API's calls of that context there. The test runner waits after each step for the reactions to cross the stores and processes.
 
 ```yaml
 contexts:                         # the process of every context but Billing
-  Billing: { serve: false, bus: true, at: "http://billing:8080" }
+  Billing: { serve: false, bus: true, at: "https://billing:8443", ca: /etc/reasonr/peers-ca.pem }
+ingress:
+  - { type: http, listen: ":8443", tls: { cert: /etc/reasonr/tls.crt, key: /etc/reasonr/tls.key } }
 ```
+
+**What crosses the network is encrypted.** An event's sensitive arguments go over the bus as their ciphertexts with an envelope of their keys, which only a process of the same deployment opens, through the KMS they share ([sensitive data](../02-language/sensitive-data.md)); what the receiving context copies is kept as its model marks it, sealed under its own store's keys where its field is `@sensitive`. The calls forwarded to another process go over HTTPS when its address is `https://`: its ingress has `tls`, its certificate is checked by the system's authorities or `ca`. A peer at plain `http://` on another machine is a warning at start; a service mesh's mTLS is the other way.
+
+#### How to check
+
+**Ask the agent:** "Run two processes with a context each, a sensitive field copied from one to the other by an ACL, and show that the copy arrives and that the bus and the database hold no plaintext."
+
+**In the terminal** (reasonr-dist, with PostgreSQL and Kafka: `make pg-up kafka-up`):
+
+```sh
+REASONR_TEST_POSTGRES=postgres://reasonr:reasonr@localhost:55432/reasonr REASONR_TEST_KAFKA=localhost:19092 \
+  go test -run TestContextsApartSensitive -v ./e2e/
+```
+
+The Calls process answers the phone People registered; its `ev_events` hold no phone in plaintext. A process with another `crypto.kms` key cannot open the values: its ACL consumer stops at that event with `the transport key` in the error, and goes on once the key is the deployment's.
 
 **Moving a context** while it works: name the new store in `context_stores` in every process's `engine.yaml`, roll the engine, then
 

@@ -18,7 +18,7 @@ bus:
 
 ## The bus
 
-The bus publishes every event from the event store (`events:` is required, C0013), in position order, at least once, ordered within an entity. While the broker is down the bus's cursor waits, and nothing is lost. With `notifications: true`, notifications are published right after commit to their own topics, without delivery guarantees. Personal arguments are `null` on the bus: its consumers have no keys.
+The bus publishes every event from the event store (`events:` is required, C0013), in position order, at least once, ordered within an entity. While the broker is down the bus's cursor waits, and nothing is lost. With `notifications: true`, notifications are published right after commit to their own topics, without delivery guarantees. Personal arguments are `null` on the bus: its consumers have no keys. The extension `reasonrsealed` carries their ciphertexts with an envelope of their keys for the framework's own processes ([stores](stores.md#a-bounded-contexts-own-main-store)); other consumers ignore it.
 
 A message is a CloudEvent 1.0 in binary mode: the value is the arguments in canonical JSON (or the bus's `codec`), the key is the entity's (or the recipient's) id, and the attributes are headers:
 

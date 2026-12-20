@@ -98,7 +98,7 @@ texts de
 
 ## The runtime's own words
 
-Signing in, the menu's search, the periods' presets, the engine's errors: the web's and the phone's runtimes say them in English, German and Russian (`std/runtime.rr` of the compiler). Their keys are `ui.<name>` — `ui.signIn`, `ui.error.forbidden`, `ui.rule.required` — and a project gives them in another language, or other words, as its own texts. Those no context owns live in the project's `src/i18n/` folder (texts only).
+Signing in, the menu's search, the periods' presets, the engine's errors: the web's and the phone's runtimes say them in English, German and Russian (`std/runtime.rr` of the compiler, the one source: the manifest brings them in the app's language; before it arrives, on the sign-in page, the runtime says them in English). Their keys are `ui.<name>` — `ui.signIn`, `ui.error.forbidden`, `ui.rule.required` — and a project gives them in another language, or other words, as its own texts. Those no context owns live in the project's `src/i18n/` folder (texts only).
 
 ```rr
 texts fr

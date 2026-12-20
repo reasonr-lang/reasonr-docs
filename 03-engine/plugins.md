@@ -27,6 +27,9 @@ func init() {
 
 Its tests run the byte-level suites of `port/porttest` against a live store, bus, hub link or key service: the engine lays a model out, encrypts and computes the keys; the adapter only writes, reads and searches what it is given.
 
+- **Readiness.** A store that implements `port.Pinger` (`Ping(ctx) error`, one round trip) is asked by `/readyz`, at most once a second: a main store that does not answer takes the process out of the balancer ([operations](operations.md)). A store without it is taken as ready.
+- **An engine kind's metrics.** The `kind` package exposes only what a kind needs: the `Host` gives a metric of the engine's catalog by its name (`h.Counter("reasonr_commands_total")`, `h.Gauge(…)`, `h.Histogram(…)`), and a kind declares its own once with `kind.RegisterMetrics(kind.Metric{Name, Kind, Help, Labels, ReadBy})`; they join `reasonrd telemetry metrics` and the dashboards. The engine's telemetry itself stays inside it.
+
 ## Building a binary
 
 ```yaml
@@ -41,15 +44,17 @@ plugins:
   - example.com/acme/reasonr-oracle v1.2.0
 replace:
   example.com/acme/reasonr-oracle: ./oracle      # a local checkout while developing
+flags: [brnone]                                  # build-time framework flags: -tags reasonr_brnone
 ```
 
 ```sh
 reasonr-build -f components.yaml -o acme-engine
 docker run --rm -v "$PWD:/work" reasonr-builder -f components.yaml -o acme-engine   # without a local Go
 reasonr-build -f components.yaml --main cmd/acme-engine/main.go                     # keep the module's own go.mod
+reasonr-build -f components.yaml --compiled compiled -o acme-engine                 # with a model's program compiled to Go
 ```
 
-The calls are compiled in, as fast as code added by hand. Every module of a build must require one version of the contract; the builder names the ones that differ. A private plugin is fetched as Go fetches private modules (`GOPRIVATE` and git credentials). A model with [native modules](../02-language/native-modules.md) runs on a binary built this way, its `reasonr.yaml` naming that binary or its image.
+The calls are compiled in, as fast as code added by hand. `flags` are the [framework's build-time flags](framework-flags.md#build-time-flags); `--compiled` links a model's [compiled program](compiled.md). Every module of a build must require one version of the contract; the builder names the ones that differ. A private plugin is fetched as Go fetches private modules (`GOPRIVATE` and git credentials). A model with [native modules](../02-language/native-modules.md) runs on a binary built this way, its `reasonr.yaml` naming that binary or its image.
 
 ## Binary plugins
 

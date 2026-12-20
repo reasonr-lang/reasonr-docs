@@ -23,7 +23,7 @@ Every instance runs calls with the engine's kernel over the main store. A unit o
 | `timers` | every second, leases the due timers and runs their commands; instances share them, and a fault postpones a timer |
 | `dispatch` | the effect stream from the outbox: asynchronous projections, the event store, the bus, the forget journal, the reactions of other processes' contexts, the external requests |
 
-So a deployment may run many `api` instances and a few `timers,dispatch` ones. `reasonrd timers retry` brings back the timers that failed every attempt, and `reasonrd dispatch retry` delivers the dead letters again once the recipient is fixed ([operations](operations.md)).
+So a deployment may run many `api` instances and a few `timers,dispatch` ones. The `timers` role runs the due timers of a second in parallel, `stateless: {timer_workers: 16}` at once by default. `reasonrd timers retry` brings back the timers that failed every attempt, and `reasonrd dispatch retry` delivers the dead letters again once the recipient is fixed ([operations](operations.md)).
 
 **A process per context.** `contexts: [Dispatch]` makes a process serve only some bounded contexts; it refuses the others' calls with 421, and a reaction across the border runs from the effect stream in the receiver's process, after commit ([contexts and ACLs](../02-language/contexts-and-acl.md#how-the-engine-runs-it)).
 

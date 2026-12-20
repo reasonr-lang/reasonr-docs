@@ -81,7 +81,7 @@ limits: { retries: 16, consistency_wait: 2s, idempotency_ttl: 24h }
 
 | Key | What | Page |
 |---|---|---|
-| `engine` | the kind: `stateless` by default; another kind reads the section of its name (`replicated:`) | [engine kinds](kinds.md) |
+| `engine` | the kind: `stateless` by default; the kind reads the section of its name (`stateless:`, `replicated:`) | [engine kinds](kinds.md) |
 | `plugins` | binary plugins loaded before the rest | [plugins](plugins.md) |
 | `stores` | the stores by name, each with a `type` and its adapter's settings, and `plans` | [stores](stores.md) |
 | `state` | the store of the state (`main` by default) | [stores](stores.md) |
@@ -91,7 +91,7 @@ limits: { retries: 16, consistency_wait: 2s, idempotency_ttl: 24h }
 | `main_stores` | the main stores of tenants placed apart, beside `state:`: a tenant moves to one | [stores](stores.md#a-tenants-own-main-store) |
 | `files` | the directory of uploaded files, or a bucket: `{type: s3, endpoint, bucket, region, access_key_env, secret_key_env, path_style}` | [files](#files-on-s3) |
 | `features` | the store of the flags | [operations](operations.md#feature-flags) |
-| `contexts` | the bounded contexts of this process: a list, or a map `{C: {main, serve, bus, at}}` — a context's own main store, served elsewhere, its events from the bus, the address of its process | [stores](stores.md#a-bounded-contexts-own-main-store) |
+| `contexts` | the bounded contexts of this process: a list, or a map `{C: {main, serve, bus, at, ca}}` — a context's own main store, served elsewhere, its events from the bus, the address of its process (`https://` with `ca`, the authority of its certificate) | [stores](stores.md#a-bounded-contexts-own-main-store) |
 | `context_stores` | the main stores a bounded context moves to, beside those `contexts.<C>.main` names: every process names them | [stores](stores.md#a-bounded-contexts-own-main-store) |
 | `crypto` | `kms`, `cache` (`subjects`, `ttl`), `forget_log` | [sensitive data](sensitive-data.md) |
 | `bus` | `type`, the adapter's settings, `topic`, `notifications`, `codec`, `create_topics` | [the bus and events](bus.md) |
@@ -99,13 +99,14 @@ limits: { retries: 16, consistency_wait: 2s, idempotency_ttl: 24h }
 | `notifications` | `hub` (between instances: `postgres`, `kafka`), `delivery` (`websocket`, `longpoll`) | [the HTTP API](http-api.md#notifications), [scale](scale.md#gateways) |
 | `gateway` | `api`: the address of the api role a gateway process forwards its writes to (or `REASONR_GATEWAY_API`) | [scale](scale.md#gateways) |
 | `fanout` | `rate`: the rows a second each tenant's fan-outs run at | [fan-out](../02-language/fanout.md) |
-| `ingress` | the incoming transports: `http` with `listen`, `codec`, `codecs`, `log`, `mcp`, `live`, `ui` | [the HTTP API](http-api.md), [MCP](mcp.md), [the interface](interface.md) |
+| `ingress` | the incoming transports: `http` with `listen`, `tls` (`cert`, `key`: HTTPS), `codec`, `codecs`, `log`, `mcp`, `live`, `ui` | [the HTTP API](http-api.md), [MCP](mcp.md), [the interface](interface.md) |
 | `auth` | the authenticators, tried in order: `oidc`, `jwt`, `keys` | [sign-in](sign-in.md) |
 | `impersonation` | `roles` that may act as an actor | [sign-in](sign-in.md#acting-as-someone) |
 | `egress` | what goes to external models: `mode`, `kinds`, `threshold`, `recognizer` (Presidio's analyzer) | [sensitive data](sensitive-data.md#external-models) |
-| `tenants` | each tenant's `extension`, `demo`, `main` and `analytics` (stores of its own), `theme` (its apps' brand) | [operations](operations.md#tenants), [stores](stores.md#a-tenants-own-main-store), [brands](interface.md#brands) |
-| `telemetry` | `logs` (`format`, `level`), `metrics` (`type: prometheus`, `listen`, `tenants`), `traces` (`type: otlp`, `endpoint` or `endpoint_env`, `sample`, `service`), `calls` (`retention`, or `off`), `usage` (`window`, or `off`) | [operations](operations.md#telemetry), [observability](observability.md), [debugging](../04-tools/debugging.md) |
-| `limits` | `retries` (conflict reruns), `consistency_wait` (`after`), `idempotency_ttl`, `analytics_page` and `analytics_stream` (a report's time: 10 s, 10 min) | [the HTTP API](http-api.md) |
+| `framework` | `flags`: the framework's run-time flags by name (or `REASONR_FLAGS`) | [framework flags](framework-flags.md) |
+| `tenants` | each tenant's `extension`, `demo`, `main` and `analytics` (stores of its own), `theme` (its apps' brand), `execution` (`interpreted`, `compiled`, `differential`) | [operations](operations.md#tenants), [stores](stores.md#a-tenants-own-main-store), [brands](interface.md#brands), [compiled programs](compiled.md#choosing-per-tenant) |
+| `telemetry` | `logs` (`format`, `level`), `metrics` (`type: prometheus`, `listen`, `tenants`), `traces` (`type: otlp`, `endpoint` or `endpoint_env`, `sample`, `service`), `calls` (`retention`, or `off`), `usage` (`window`, or `off`; off in test mode unless written) | [operations](operations.md#telemetry), [observability](observability.md), [debugging](../04-tools/debugging.md) |
+| `limits` | `retries` (conflict reruns), `consistency_wait` (`after`), `idempotency_ttl`, `analytics_page` and `analytics_stream` (a report's time: 10 s, 10 min), `call_timeout` (each attempt of a store's or a broker's call: 15 s, then 503 `unavailable`) | [the HTTP API](http-api.md#commands) |
 
 A setting that is a secret has a `…_env` twin naming an environment variable (`dsn_env`, `token_env`, `key_env`): keep secrets out of the file.
 

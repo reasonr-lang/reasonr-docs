@@ -20,7 +20,23 @@ From each app the compiler builds a description of its screens independent of an
 - **Only the app's places.** The app API calls only queries and commands that have a place in its screens, as the caller, with the model's access. A picker's search runs for a caller who may call the place's method, even without the search's own permission; the search's access and scopes still apply.
 - **The client never grows with the model:** it loads the manifest and the descriptions of the screens it opens.
 - **Texts** come in the user's language (`Accept-Language`) among the model's, else the app's base language; the manifest carries the runtime's own texts too ([texts](../02-language/texts.md#the-runtimes-own-words)).
+- **Live screens.** A screen with a node bound `live: true` streams with `Accept: text/event-stream` on its data's request: `event: data` with the screen's data first, then, after each change that touches what its live nodes read, `event: patch` with only the nodes that changed — a node's rows as a row patch with their visibility (`{"rows":{"key":"jobId","upsert":[…],"remove":[…]},"visible":{…}}`), another node whole (`{"state":{…}}`, `null` when it is gone). Watchers of one screen with the same parameters and caller share one rerun: a thousand dispatchers watching a board cost one query a change. The web runtime watches its screens over its one WebSocket, not a stream each — a browser holds six connections to a host for all its tabs: it sends `{"watch":"<id>","path":"/app/{App}/{Screen}?…"}` on `/api/ws`, gets the same events as `{"watch":"<id>","event":"data"|"patch","data":…}`, stops with `{"unwatch":"<id>"}`, and watches again after a reconnect; a screen the engine does not stream (`{"watch":"<id>","status":…}`) rereads on change signals.
 - **Receipts** (`ingress[].ui.receipts`, on in test mode) say what the user actually saw: the web test driver fails a step whose error the interface dropped. They are counted in `reasonr_ui_receipts_total`.
+
+### How to check a live screen
+
+**Ask the agent:** "Open the dispatch map as a stream, move a unit and show me what came."
+
+**In the terminal:**
+
+```sh
+curl -N -H 'Accept: text/event-stream' -H 'Authorization: Test role=admin' \
+  localhost:8080/app/Office/Dispatch.DispatchMap   # event: data, then event: patch per change
+curl -X POST -H 'Authorization: Test actor=Unit:<unit>' -d '{"atLat":30.3,"atLon":-97.7}' \
+  localhost:8080/api/Dispatch.Unit/<unit>/Locate    # the stream gets a patch of that unit's row
+```
+
+Measured on the pilot over PostgreSQL: 1,000 watchers, every change delivered to each of them in 169 ms at the median and 216 ms at the 99th percentile (100 ms of it the gathering of changes), one query a change, a patch of 238 bytes instead of the 15.8 KB of the screen.
 
 ## The web runtime
 
@@ -72,7 +88,7 @@ The engine checks each theme at the start: its tokens' names and values, and WCA
 
 ## Push notifications
 
-An external system of the integrations' `push` type sends its request as a push notification: the request's `token`, `title`, `body` (or `text`) and `link` (or `url`) — `fields` renames them. A browser's subscription (a `PushToken` on the web) gets Web Push — RFC 8030 with VAPID (RFC 8292) and the payload encrypted for it (RFC 8291) — and the service worker shows it and opens its `link` on a click; a phone's Expo token goes through Expo's push service. A subscription or a device that is gone fails for good; a push service down is retried.
+An external system of the integrations' `push` type sends its request as a push notification: the request's `token`, `title`, `body` (or `text`) and `link` (or `url`) — `fields` renames them. A browser's subscription (a `DevicePushToken` on the web) gets Web Push — RFC 8030 with VAPID (RFC 8292) and the payload encrypted for it (RFC 8291) — and the service worker shows it and opens its `link` on a click; a phone's Expo token goes through Expo's push service. A subscription or a device that is gone fails for good; a push service down is retried.
 
 ```yaml
 integrations:
@@ -82,7 +98,7 @@ ingress:
     ui: { push_key: "BNc…" }          # the public half: the manifest's pushKey
 ```
 
-The `vapid` key's `private` (or `private_env`) is the private half, in test mode made at start when absent; `subject` is a `mailto:` or `https:` contact; `expo` is another address of Expo's service; `ttl` how long a push service keeps an undelivered notification (24 h); `timeout` a request's (10 s). `reasonrd push keys` makes a VAPID pair. `PushToken` of the catalog asks the device for its token: the browser's subscription with the manifest's key; on the phone the app gives it (`setPushToken`, expo-notifications' Expo token); in test mode, without them, a token the device keeps.
+The `vapid` key's `private` (or `private_env`) is the private half, in test mode made at start when absent; `subject` is a `mailto:` or `https:` contact; `expo` is another address of Expo's service; `ttl` how long a push service keeps an undelivered notification (24 h); `timeout` a request's (10 s). `reasonrd push keys` makes a VAPID pair. `DevicePushToken` of the catalog asks the device for its token: the browser's subscription with the manifest's key; on the phone the app gives it (`setPushToken`, expo-notifications' Expo token); in test mode, without them, a token the device keeps.
 
 ## The desktop app
 
