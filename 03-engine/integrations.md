@@ -11,7 +11,7 @@ integrations:
   Payments: { type: kafka, brokers: [kafka:9092], topic: "reasonr.request.{system}" }
 ```
 
-`auth` signs the engine's tokens: `key_env` or `key_file`, its `kid`, the `issuer` (`reasonr` by default), and `also`, the previous keys still published in the engine's JWKS while a new one rolls out (`also: [{ key_file: old.pem, kid: "2026-04" }]`). `default` is the transport of every system without its own; a system may have its own (`http` or `kafka`). In test mode `{ type: fake }` runs the model's fakes ([below](#fakes-on-a-test-server)).
+`auth` signs the engine's tokens: `key_env` or `key_file`, its `kid`, the `issuer` (`reasonr` by default), and `also`, the previous keys still published in the engine's JWKS while a new one rolls out (`also: [{ key_file: old.pem, kid: "2026-04" }]`). `default` is the transport of every system without its own; a system may have its own (`http`, `kafka`, or `push`: the request as a [push notification](interface.md#push-notifications) to a browser or a phone). In test mode `{ type: fake }` runs the model's fakes ([below](#fakes-on-a-test-server)).
 
 ## The contract
 

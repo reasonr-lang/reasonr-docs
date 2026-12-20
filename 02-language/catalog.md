@@ -567,6 +567,15 @@ primitive PhoneInput
   binds(input string)
 ```
 
+### PushToken
+
+The device's token for push notifications (plan 0053, U4): the browser's Web Push subscription with the engine's key (ingress.ui. push_key), the phone's Expo push token; in test mode, without them, a token the device keeps. An external system of integrations' push type sends to it.
+
+```rr skip
+primitive PushToken
+  binds(input string)
+```
+
 ### ColorInput
 
 A color as a hex code (#1677FF): a palette and the code.

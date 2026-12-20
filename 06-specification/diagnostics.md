@@ -42,7 +42,7 @@ Every error (E) and warning (W) of the compiler, by code. `reasonr check` prints
 
 **W12xx:** [W1240](#w1240--no-index-covers-the-search) · [W1270](#w1270--unreachable-state) · [W1280](#w1280--a-counter-that-reads) · [W1290](#w1290--unknown-annotation)
 
-**W13xx:** [W1301](#w1301--node-is-not-available-to-anyone-in-the-app) · [W1302](#w1302--unreachable-screen) · [W1303](#w1303--missing-text-translation)
+**W13xx:** [W1301](#w1301--node-is-not-available-to-anyone-in-the-app) · [W1302](#w1302--unreachable-screen) · [W1303](#w1303--missing-text-translation) · [W1304](#w1304--the-runtimes-texts-are-missing-in-a-language)
 
 **W15xx:** [W1501](#w1501--feature-flag-without-a-test)
 
@@ -8747,6 +8747,49 @@ screen Home
 
 texts en
   Shop "Shop"
+```
+
+## W1304 — the runtime's texts are missing in a language
+
+*Warning.* The model has texts in a language the runtime has no texts of its own in (std/runtime.rr has English, German and Russian): a user in that language reads the model in it, but signing in, the menu's search, the periods' presets and the engine's errors in English. Give the runtime's texts in a texts block of that language: `reasonr texts export --lang fr` writes the missing ones for a translator or an agent, `reasonr texts import` brings them back.
+
+With the error:
+
+```rr skip
+actor Customer
+  id uuid
+
+@title("Shop")
+app(Customer) Shop
+  Menu
+    Home
+
+screen Home
+  Toolbar
+
+texts fr
+  Shop "Boutique"
+```
+
+Fixed:
+
+```rr skip
+actor Customer
+  id uuid
+
+@title("Shop")
+app(Customer) Shop
+  Menu
+    Home
+
+screen Home
+  Toolbar
+
+texts fr
+  Shop "Boutique"
+  ui.signIn "Se connecter"
+  ui.signOut "Se déconnecter"
+  # … every ui text of std/runtime.rr
 ```
 
 ## W1501 — feature flag without a test

@@ -89,7 +89,7 @@ Usage of test:
   -device string
     	--driver mobile: the emulator's AVD or the simulator's name; by default the running one
   -driver string
-    	comma-separated drivers: memory, api, mcp, web, manual, mobile; a test runs on them in order (default "memory")
+    	comma-separated drivers: memory, api, mcp, web, manual, mobile, desktop; a test runs on them in order (default "memory")
   -exam
     	--driver manual --lessons: the courses' exam: the lessons without their hints, each in --exam-time, recorded as exam attempts; with --training the courses' questions (reasonr training questions) are published to the exam
   -exam-mark int
@@ -456,6 +456,12 @@ Usage of reasonrd usage report:
   -window string
     	the window: units that ran in none of it are unused (telemetry.usage.window by default)
 reasonrd usage report --config engine.yaml --model <dir> [--tenant t] [--window 30d] [--format text|json]
+```
+
+## push keys
+
+```text
+usage: reasonrd push keys
 ```
 
 ## dispatch

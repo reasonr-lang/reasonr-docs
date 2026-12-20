@@ -67,6 +67,7 @@ reasonrd --config engine.yaml --model src [--roles api,timers,dispatch]
 | `reasonrd call --as Type:id \| --role r Type:id.Command '{…}'` | a command or a query sent as someone, the operator named |
 | `reasonrd debug` | the model's debugger over the Debug Adapter Protocol, as an editor starts it ([debugging](debugging.md#the-debugger)) |
 | `reasonrd usage report [--window 30d]` | the parts of the program that never ran in the window ([debugging](debugging.md#what-production-never-used)) |
+| `reasonrd push keys` | a VAPID key pair for Web Push: the private half for the integrations' `push`, the public one for `ui.push_key` ([push](../03-engine/interface.md#push-notifications)) |
 | `reasonrd analytics rebuild\|check\|bi\|move` | the reports' rows taken anew from the event store, the rollups compared with their searches, a tenant's BI user, a tenant's analytics built in another store ([stores](../03-engine/stores.md#analytics)) |
 
 They take the production configuration (`--config engine.yaml --model src`). An export holds sensitive values in the clear, so it is kept encrypted; after an import, `reasonrd sensitive replay` forgets again the subjects forgotten since the export, before any traffic comes in. See [operations](../03-engine/operations.md).

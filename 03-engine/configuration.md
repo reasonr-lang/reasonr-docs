@@ -102,7 +102,7 @@ limits: { retries: 16, consistency_wait: 2s, idempotency_ttl: 24h }
 | `ingress` | the incoming transports: `http` with `listen`, `codec`, `codecs`, `log`, `mcp`, `live`, `ui` | [the HTTP API](http-api.md), [MCP](mcp.md), [the interface](interface.md) |
 | `auth` | the authenticators, tried in order: `oidc`, `jwt`, `keys` | [sign-in](sign-in.md) |
 | `impersonation` | `roles` that may act as an actor | [sign-in](sign-in.md#acting-as-someone) |
-| `tenants` | each tenant's `extension`, `demo`, `main` and `analytics` (stores of its own) | [operations](operations.md#tenants), [stores](stores.md#a-tenants-own-main-store) |
+| `tenants` | each tenant's `extension`, `demo`, `main` and `analytics` (stores of its own), `theme` (its apps' brand) | [operations](operations.md#tenants), [stores](stores.md#a-tenants-own-main-store), [brands](interface.md#brands) |
 | `telemetry` | `logs` (`format`, `level`), `metrics` (`type: prometheus`, `listen`, `tenants`), `traces` (`type: otlp`, `endpoint` or `endpoint_env`, `sample`, `service`), `calls` (`retention`, or `off`), `usage` (`window`, or `off`) | [operations](operations.md#telemetry), [observability](observability.md), [debugging](../04-tools/debugging.md) |
 | `limits` | `retries` (conflict reruns), `consistency_wait` (`after`), `idempotency_ttl`, `analytics_page` and `analytics_stream` (a report's time: 10 s, 10 min) | [the HTTP API](http-api.md) |
 
