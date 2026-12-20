@@ -28,7 +28,7 @@ Every error (E) and warning (W) of the compiler, by code. `reasonr check` prints
 
 **E11xx:** [E1101](#e1101--manual-migration-required) · [E1102](#e1102--incompatible-event-change) · [E1103](#e1103--field-became-required) · [E1104](#e1104--api-of-a-version-removed) · [E1105](#e1105--new-required-api-parameter) · [E1106](#e1106--type-in-an-api-version-changed) · [E1107](#e1107--api-contract-names-an-unknown-method) · [E1108](#e1108--permission-of-an-api-version-removed) · [E1109](#e1109--two-step-change) · [E1110](#e1110--a-previous-releases-app-cannot-draw-it)
 
-**E12xx:** [E1201](#e1201--external-system-role) · [E1202](#e1202--timeout-parameter-is-not-a-timer) · [E1203](#e1203--request-deadline-is-a-timer) · [E1204](#e1204--fake-outside-a-fakerr-file) · [E1205](#e1205--non-fake-declaration-in-a-fakerr-file) · [E1206](#e1206--fake-without-an-external-system-with-a-role) · [E1207](#e1207--request-implementation-does-not-match-its-declaration) · [E1208](#e1208--command-not-available-to-the-system-role) · [E1209](#e1209--a-fake-sees-the-model-only-through-the-api) · [E1210](#e1210--fake-command-with-as) · [E1230](#e1230--external-query-outside-a-query) · [E1231](#e1231--invalid-prepare) · [E1232](#e1232--invalid-sorts) · [E1241](#e1241--sensitive-field-in-a-text-index) · [E1242](#e1242--text-index-over-a-field-that-is-not-a-string) · [E1243](#e1243--invalid-file-limits) · [E1250](#e1250--search-in-a-scope) · [E1251](#e1251--invalid-scope-filter) · [E1252](#e1252--invalid-scope-header) · [E1253](#e1253--configurable-actor-without-grants) · [E1254](#e1254--unknown-permission) · [E1255](#e1255--unknown-scope) · [E1260](#e1260--native-function-in-an-event) · [E1261](#e1261--invalid-trait) · [E1270](#e1270--not-a-state-machine-field) · [E1271](#e1271--unknown-state) · [E1272](#e1272--non-exhaustive-match) · [E1273](#e1273--invalid-timeout) · [E1274](#e1274--invalid-guard) · [E1275](#e1275--history-outside-a-query-of-its-type) · [E1276](#e1276--invalid-history-row) · [E1280](#e1280--invalid-fanout) · [E1281](#e1281--invalid-sharded-counter) · [E1290](#e1290--arguments-of-a-standard-annotation) · [E1291](#e1291--arguments-of-a-declared-annotation)
+**E12xx:** [E1201](#e1201--external-system-role) · [E1202](#e1202--timeout-parameter-is-not-a-timer) · [E1203](#e1203--request-deadline-is-a-timer) · [E1204](#e1204--fake-outside-a-fakerr-file) · [E1205](#e1205--non-fake-declaration-in-a-fakerr-file) · [E1206](#e1206--fake-without-an-external-system-with-a-role) · [E1207](#e1207--request-implementation-does-not-match-its-declaration) · [E1208](#e1208--command-not-available-to-the-system-role) · [E1209](#e1209--a-fake-sees-the-model-only-through-the-api) · [E1210](#e1210--fake-command-with-as) · [E1230](#e1230--external-query-outside-a-query) · [E1231](#e1231--invalid-prepare) · [E1232](#e1232--invalid-sorts) · [E1241](#e1241--sensitive-field-in-a-text-index) · [E1242](#e1242--text-index-over-a-field-that-is-not-a-string) · [E1243](#e1243--invalid-file-limits) · [E1244](#e1244--invalid-free-text-mark) · [E1250](#e1250--search-in-a-scope) · [E1251](#e1251--invalid-scope-filter) · [E1252](#e1252--invalid-scope-header) · [E1253](#e1253--configurable-actor-without-grants) · [E1254](#e1254--unknown-permission) · [E1255](#e1255--unknown-scope) · [E1260](#e1260--native-function-in-an-event) · [E1261](#e1261--invalid-trait) · [E1270](#e1270--not-a-state-machine-field) · [E1271](#e1271--unknown-state) · [E1272](#e1272--non-exhaustive-match) · [E1273](#e1273--invalid-timeout) · [E1274](#e1274--invalid-guard) · [E1275](#e1275--history-outside-a-query-of-its-type) · [E1276](#e1276--invalid-history-row) · [E1280](#e1280--invalid-fanout) · [E1281](#e1281--invalid-sharded-counter) · [E1290](#e1290--arguments-of-a-standard-annotation) · [E1291](#e1291--arguments-of-a-declared-annotation)
 
 **E14xx:** [E1401](#e1401--file-outside-project-parts) · [E1402](#e1402--context-directory-name) · [E1403](#e1403--app-of-an-apps-directory) · [E1404](#e1404--declaration-outside-its-project-part) · [E1406](#e1406--type-named-like-a-context) · [E1407](#e1407--not-accessible-from-another-context) · [E1412](#e1412--acl-outside-an-aclrr-file) · [E1413](#e1413--not-an-acl-in-an-aclrr-file) · [E1414](#e1414--acl-source-is-not-another-context) · [E1415](#e1415--reaction-to-another-contexts-event-outside-an-acl) · [E1416](#e1416--acl-event-is-not-a-source-event) · [E1417](#e1417--invalid-actor-translation) · [E1418](#e1418--enum-cannot-be-translated) · [E1419](#e1419--top-level-entity) · [E1420](#e1420--no-aggregate-for-the-inner-entity) · [E1421](#e1421--inner-entity-member) · [E1422](#e1422--inner-entity-outside-its-aggregate) · [E1423](#e1423--inner-entity-id-outside-its-aggregate) · [E1424](#e1424--invalid-create-command) · [E1425](#e1425--shared-primitive-with-a-contexts-type) · [E1426](#e1426--invalid-actor-field)
 
@@ -36,7 +36,7 @@ Every error (E) and warning (W) of the compiler, by code. `reasonr check` prints
 
 **E17xx:** [E1701](#e1701--not-an-analytics-source) · [E1702](#e1702--not-computed-by-the-store) · [E1703](#e1703--neither-a-key-nor-an-aggregate) · [E1704](#e1704--sensitive-data-in-analytics) · [E1705](#e1705--an-aggregate-searchs-misuse) · [E1706](#e1706--an-aggregate-searchs-shape) · [E1707](#e1707--an-event-field-named-as-a-rows-column)
 
-**W10xx:** [W1001](#w1001--unused-declaration) · [W1002](#w1002--unreachable-code) · [W1003](#w1003--while-without-an-exit) · [W1004](#w1004--commands-in-a-loop-over-a-collection) · [W1005](#w1005--float-for-money) · [W1006](#w1006--notification-without-recipient-from-a-timer) · [W1010](#w1010--public-command-without-access) · [W1011](#w1011--public-methods-without-a-description-for-agents) · [W1020](#w1020--forget-without-sensitive-data) · [W1021](#w1021--non-sensitive-parameter-with-sensitive-data) · [W1030](#w1030--external-system-cannot-answer)
+**W10xx:** [W1001](#w1001--unused-declaration) · [W1002](#w1002--unreachable-code) · [W1003](#w1003--while-without-an-exit) · [W1004](#w1004--commands-in-a-loop-over-a-collection) · [W1005](#w1005--float-for-money) · [W1006](#w1006--notification-without-recipient-from-a-timer) · [W1010](#w1010--public-command-without-access) · [W1011](#w1011--public-methods-without-a-description-for-agents) · [W1020](#w1020--forget-without-sensitive-data) · [W1021](#w1021--non-sensitive-parameter-with-sensitive-data) · [W1022](#w1022--free-text-to-an-external-system) · [W1030](#w1030--external-system-cannot-answer)
 
 **W11xx:** [W1101](#w1101--command-removed) · [W1102](#w1102--data-will-be-lost) · [W1103](#w1103--new-unique-index) · [W1104](#w1104--index-over-a-new-key)
 
@@ -3293,7 +3293,7 @@ texts de
 
 ## E0715 — invalid app
 
-*Error.* The app header is invalid: language and platforms are written once, platforms are web and mobile without repeats, an auto app has no layout of its own — the engine builds it.
+*Error.* The app header is invalid: language and platforms are written once, platforms are web, mobile and desktop without repeats, an auto app has no layout of its own — the engine builds it.
 
 With the error:
 
@@ -3301,7 +3301,7 @@ With the error:
 actor Customer
   id uuid
 
-@platforms(web, desktop)
+@platforms(web, tv)
 app(Customer) Shop
   Menu
     Home
@@ -5745,6 +5745,31 @@ aggregate Claim
   id uuid
   note string
   @file(kind: image, max: 10MB) photo file?
+```
+
+## E1244 — invalid free text mark
+
+*Error.* `@freetext` marks text a person types — a note, a message, a description — which may hold a phone, a name or a card number nobody marked: the engine's egress guard scans it for personal data before it reaches an external model (plan 0054). It stands on a `string` field or parameter, maybe optional, or a list of strings; `@freetext(sensitive)` encrypts it as `@sensitive` does too; `@freetext(patterns: ["BK-[0-9]{{6}}"])` names the model's own formats, regular expressions the guard masks as well (a brace is written twice, as in any string).
+
+With the error:
+
+```rr skip
+role clerk
+
+aggregate Claim
+  id uuid
+  @freetext amount int
+```
+
+Fixed:
+
+```rr skip
+role clerk
+
+aggregate Claim
+  id uuid
+  amount int
+  @freetext(patterns: ["CL-[0-9]{{6}}"]) note string?
 ```
 
 ## E1250 — search in a scope
@@ -8250,6 +8275,56 @@ actor Customer
 
   event signedUp(@sensitive phoneNumber string?)
     phone = phoneNumber
+```
+
+## W1022 — free text to an external system
+
+*Warning.* A field or a parameter marked `@freetext` — text a person types — goes to an external system's request into a parameter that is not `@sensitive`. The text may hold a phone, a name or a card number nobody marked; the engine's egress guard scans what reaches an external model, but an integration's request carries it as it is, in the clear, into the outbox and the integration's logs. Mark the request's parameter `@sensitive` (it is encrypted in the outbox and forgotten with its subject), or send less.
+
+With the error:
+
+```rr skip
+role clerk
+role mailer
+
+external(mailer) Mail
+  request send(to string, text string)
+
+aggregate Claim
+  id uuid
+  @freetext note string
+
+  @create
+  @mcp(hidden)
+  command(clerk) File(@freetext what string)
+    filed(what: what)
+    Mail.send(to: "office@example.com", text: what)
+
+  event filed(what string)
+    note = what
+```
+
+Fixed:
+
+```rr skip
+role clerk
+role mailer
+
+external(mailer) Mail
+  request send(to string, @sensitive text string)
+
+aggregate Claim
+  id uuid
+  @freetext note string
+
+  @create
+  @mcp(hidden)
+  command(clerk) File(@freetext what string)
+    filed(what: what)
+    Mail.send(to: "office@example.com", text: what)
+
+  event filed(what string)
+    note = what
 ```
 
 ## W1030 — external system cannot answer

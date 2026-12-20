@@ -39,6 +39,7 @@ domains: {app: https://app.acme.example, sso: https://sso.acme.example}
 | Vault | its chart on raft, kept unsealed by a keeper | the image on raft | the binary, a raft cluster |
 | Keycloak | its operator | the image | the distribution on Java 21 |
 | S3 | RustFS | RustFS | RustFS, distributed |
+| Presidio (the egress guard's recognizer) | a Deployment and its Service | the analyzer's image, several behind a proxy | the pip package in a virtual environment, spaCy's models of the languages |
 | The engine | a Deployment per role | a container per role | a unit per role, in the release's archive |
 
 ```sh

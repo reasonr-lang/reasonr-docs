@@ -81,6 +81,7 @@ The RFC is a file per section. The `rr` blocks whose first line is a path (`# ta
   - [20.1. The idea](20-sensitive-data-and-crypto-shredding.md#201-the-idea)
   - [20.2. Markup](20-sensitive-data-and-crypto-shredding.md#202-markup)
   - [20.3. Forgetting a subject](20-sensitive-data-and-crypto-shredding.md#203-forgetting-a-subject)
+  - [20.4. External models](20-sensitive-data-and-crypto-shredding.md#204-external-models)
 - [21. Multitenancy and extensions](21-multitenancy-and-extensions.md)
   - [21.1. Isolation](21-multitenancy-and-extensions.md#211-isolation)
   - [21.2. Customization: extensions](21-multitenancy-and-extensions.md#212-customization-extensions)

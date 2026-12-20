@@ -77,6 +77,34 @@ A value is marked as a whole: `@sensitive(customer) route Route?`.
 
 A test checks it the way a user would: after `Forget`, the fields read `none`, another customer may take the phone, and the same person may sign up again.
 
+## Free text
+
+`@freetext` marks a string a person types — a note, a message, a description — which may hold a phone, a name or a card number nobody marked. Before an external model sees it — the apps' assistant's, an agent's over MCP — the engine's [egress guard](../03-engine/sensitive-data.md#external-models) scans it for personal data and puts placeholders in its place.
+
+```rr
+role dispatcher
+
+aggregate Note
+  id uuid
+  @freetext text string
+  @freetext(sensitive) complaint string?
+  @freetext(patterns: ["BK-[0-9]{{6}}"]) booking string?
+
+  @create
+  @mcp("Write a note")
+  command(dispatcher) Write(@freetext noteText string)
+    written(noteText: noteText)
+
+  event written(noteText string)
+    text = noteText
+```
+
+- It stands on a `string` field or parameter, maybe optional, or a list of strings (E1244).
+- `@freetext(sensitive)` is `@sensitive` too: encrypted, forgotten with its subject, and scanned on the way out.
+- `@freetext(patterns: […])` names the model's own formats — a booking reference, a member number — as regular expressions the guard masks too; a brace of a pattern is written twice, as in any string.
+- The compiler follows free text into the values a query answers with (a note copied into a row), so the guard scans them there too; it warns when free text goes to an external system's request into a parameter that is not `@sensitive` (W1022).
+- `reasonr check --suggest-sensitive --presidio http://localhost:5002` gives the strings the tests and demos pass to Presidio's analyzer and lists the parameters not marked whose values look personal.
+
 ## What it does not protect against
 
 - a compromised server or anyone with access to the key store: they have the keys;

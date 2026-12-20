@@ -41,6 +41,32 @@ reasonrd sensitive rotate --config engine.yaml --model src                      
 
 The tenant keys are rewrapped; the data is not re-encrypted and the servers keep running. For Vault, the new version comes from `vault write -f transit/keys/reasonr/rotate`.
 
+## External models
+
+Everything the engine sends an external model passes its **egress guard**: the apps' assistant's prompts (the conversation, the person's question, the tools' answers) and an agent's tool results over MCP.
+
+- **Sensitive values** — the fields a model marks, and those the compiler knows a query's answer carries whatever its value type marks — become stable placeholders, `⟨Rider.phone#1⟩`, kept in the conversation's session (an MCP session's across its calls).
+- **Free text** — `@freetext` fields and parameters, the answers' fields taken from them, what the person typed in the chat — is scanned by a recognizer inside the perimeter, Microsoft Presidio's analyzer, and by the model's own patterns; its findings become `⟨phone#2⟩`, `⟨card#3⟩`.
+- The model's answer, and the arguments of the calls it asks for, get the values back before they reach the person or a command; a command the assistant proposes still waits for the person's confirmation.
+- Each session is recorded: the way, the tenant, the kinds masked and their counts, never a value (`msg=egress` in the log, `reasonr_egress_masked_total{via, kind}`).
+
+```yaml
+egress:
+  mode: mask                     # mask (the default), block, allow
+  kinds: [phone, email, card, iban, person, location, document, ip]
+  threshold: 0.35                # a finding below it is not masked
+  recognizer: { type: presidio, url: "http://presidio:3000", languages: [en, de] }
+```
+
+| `egress` | |
+|---|---|
+| `mode` | `mask`: placeholders; `block`: a call that would send a sensitive value or a finding of `kinds` is refused, and the assistant says so; `allow`: nothing is masked. Without `egress`, `mask` — but in test mode, where tests read what agents read |
+| `kinds` | the recognized kinds the policy masks (or blocks): `phone`, `email`, `card`, `iban`, `person`, `location`, `document`, `ip`, `crypto`, `url`, `date` |
+| `threshold` | the recognizer's score from 0 to 1 below which a finding is not masked; Presidio scores a phone without context words 0.4 |
+| `recognizer` | `type: presidio` with the analyzer's `url` (or `url_env`), the `languages` its NLP models cover (a text in another is analyzed as the first one's), `timeout` (5 s) |
+
+Free text no recognizer could scan — none configured, or the analyzer down — is never sent as it is: `mask` replaces it whole with `⟨text, not scanned⟩`, `block` refuses the call. [The delivery](../04-tools/delivery.md) places Presidio's analyzer as the dependency `presidio`.
+
 ## When the marking changes
 
 When a field becomes or stops being `@sensitive`, `reasonrd migrate` (and the server's start) encrypts or decrypts its values in rows and rebuilds the blind indexes. Events already in the outbox and the event store stay as they were: the subject of an old parameter cannot be recovered, so `forget` does not reach those values. If they must go, the journal is cleaned with the database's tools.

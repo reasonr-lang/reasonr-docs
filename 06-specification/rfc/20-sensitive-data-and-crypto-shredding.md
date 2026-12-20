@@ -62,3 +62,15 @@ actor Customer
 - The event bus gets events without sensitive arguments: its consumers have no keys.
 - A backup of the main database holds the keys of subjects forgotten after it. So the engine keeps a `forget` journal in a separate store. After restoring from a backup, `reasonrd sensitive replay --since <backup time>` repeats the `forget`s from it (§33).
 - The non-sensitive part of history (statuses, amounts, dates) stays for audit and analytics.
+
+### 20.4. External models
+
+What the engine sends an external language model — the apps' assistant's prompts, an agent's tool results over MCP — passes an egress guard in the engine, by the policy `egress` of the configuration (`mask` by default, `block`, `allow`):
+
+- a sensitive value — a marked field, or a field the compiler knows a query's answer fills from sensitive data — becomes a stable placeholder of the conversation, `⟨Rider.phone#1⟩`;
+- free text — a field or a parameter marked `@freetext` (a string a person types), the answers' fields filled from it, what the person typed in the chat — is scanned by a recognizer inside the deployment's perimeter (Presidio's analyzer) and by the model's own patterns (`@freetext(patterns: […])`), its findings replaced the same way; text no recognizer scanned is never sent as it is;
+- the model's answer and the arguments of the calls it asks for get the values back before they reach the person or a command;
+- `block` refuses a call that would send a sensitive value or a finding of the policy's kinds;
+- each conversation's masking is recorded by kind and count, never a value.
+
+`@freetext(sensitive)` is `@sensitive` too. Free text that goes to an external system's request into a parameter that is not sensitive is a warning: the guard protects what reaches a model, an integration's request carries what it is given.
