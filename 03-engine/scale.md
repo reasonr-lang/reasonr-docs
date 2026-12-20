@@ -29,7 +29,9 @@ The tools are measured on generated models of up to ten million lines (about 2,0
 |---|---|---|---|
 | 1 million | 0.51 s | | |
 | 3 million | 2.0 s | 7 s | 4.4–5.6 GB at the peak |
-| 10 million | about 7 s (a budget of 3 s: the cache by bounded context is to come) | | about 15 GB by the 3 million's: a 16 GB machine builds it only with little else running |
+| 10 million | about 7 s (a budget of 3 s: the cache by bounded context is to come) | 53 s, a program of 980 MB | 7.0 GB at the peak: a 16 GB machine builds it |
+
+The engine starts from the 10-million-line program in 8 s, with 4.0 GB resident.
 
 The compiler's plans 0015 and 0052 have the measurements.
 
