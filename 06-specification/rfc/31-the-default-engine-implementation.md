@@ -45,6 +45,8 @@ crypto:                           # sensitive data (§20)
   forget_log: audit               # the forget journal outside the main database (§20.3, §33)
 features: main                    # feature flag state and journal (§23.4); state by default
 contexts: [Dispatch]              # bounded contexts of this process (§23.2): all by default
+# contexts: { Billing: { main: billing, serve: false, bus: true, at: "http://billing:8080" } }   # a context's own store and process (§23.2)
+context_stores: [billing]         # stores a bounded context moves to: reasonrd context move
 bus:                              # all events from the event store (events is required)
   type: kafka
   brokers: [kafka:9092]

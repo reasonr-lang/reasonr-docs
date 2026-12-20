@@ -339,6 +339,22 @@ Usage of reasonrd tenant move:
     	the tenant
 ```
 
+## context move
+
+```text
+Usage of reasonrd context move:
+  -config string
+    	the engine configuration (default "engine.yaml")
+  -context string
+    	the bounded context
+  -drop-old string
+    	after the switch: drop the context's rows from this store it left
+  -main string
+    	the main store it moves to: one context_stores or contexts.<C>.main names, or state:'s
+  -model string
+    	the model module directory
+```
+
 ## dispatch
 
 ```text

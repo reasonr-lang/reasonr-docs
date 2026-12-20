@@ -27,6 +27,7 @@ events: main                      # the event store; without it, events are not 
 files: /var/lib/reasonr/files     # uploaded files; without it, in memory
 features: main                    # the feature flags' state and journal; state by default
 contexts: [Dispatch]              # the bounded contexts this process serves; all by default
+# contexts: { Billing: { main: billing, serve: true, bus: false, at: "" } }   # the map form: a context's own store and process
 
 crypto:
   kms: { type: vault, address: "https://vault:8200", key: reasonr, token_env: VAULT_TOKEN }
@@ -90,7 +91,8 @@ limits: { retries: 16, consistency_wait: 2s, idempotency_ttl: 24h }
 | `main_stores` | the main stores of tenants placed apart, beside `state:`: a tenant moves to one | [stores](stores.md#a-tenants-own-main-store) |
 | `files` | the directory of uploaded files, or a bucket: `{type: s3, endpoint, bucket, region, access_key_env, secret_key_env, path_style}` | [files](#files-on-s3) |
 | `features` | the store of the flags | [operations](operations.md#feature-flags) |
-| `contexts` | the bounded contexts of this process | [engine kinds](kinds.md#stateless) |
+| `contexts` | the bounded contexts of this process: a list, or a map `{C: {main, serve, bus, at}}` — a context's own main store, served elsewhere, its events from the bus, the address of its process | [stores](stores.md#a-bounded-contexts-own-main-store) |
+| `context_stores` | the main stores a bounded context moves to, beside those `contexts.<C>.main` names: every process names them | [stores](stores.md#a-bounded-contexts-own-main-store) |
 | `crypto` | `kms`, `cache` (`subjects`, `ttl`), `forget_log` | [sensitive data](sensitive-data.md) |
 | `bus` | `type`, the adapter's settings, `topic`, `notifications`, `codec`, `create_topics` | [the bus and events](bus.md) |
 | `integrations` | `workers`, `retry`, `auth`, `default` and a transport per system | [integrations](integrations.md) |
