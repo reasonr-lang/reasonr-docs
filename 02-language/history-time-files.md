@@ -14,6 +14,7 @@ value RideEvent
   text string
   at timestamp
   args map<string, string>
+  by string
 
 aggregate Ride
   id uuid
@@ -31,7 +32,7 @@ aggregate Ride
 ```
 
 - `history(id, pageReq)` gives a page, `history(id, n)` the last `n`.
-- A row is a value with any of `name` (the event), `text` (the event's `@title` with its arguments, or its name in words), `at` (when its unit of work committed) and `args` (the arguments as text). Other fields are E1276; `history` outside such a query is E1275.
+- A row is a value with any of `name` (the event), `text` (the event's `@title` with its arguments, or its name in words), `at` (when its unit of work committed), `args` (the arguments as text) and `by` (who made it: the actor, `Driver:<id>`; the roles, `role admin`; or `timer`, `migration`). Other fields are E1276; `history` outside such a query is E1275.
 - Sensitive arguments read as empty ([sensitive data](sensitive-data.md)).
 - A screen shows it with a `Timeline`.
 
@@ -71,9 +72,9 @@ The zone database is built into the engine, so a result depends only on the engi
 # file: photo.rr
 aggregate Car
   id uuid
-  photo file?
+  @file(kind: image, max: 5MB) photo file?
 
-  command(dispatcher) SetPhoto(picture file)
+  command(dispatcher) SetPhoto(@file(kind: image, max: 5MB) picture file)
     photoSet(picture: picture)
 
   event photoSet(picture file)
@@ -81,9 +82,11 @@ aggregate Car
 ```
 
 - **Upload.** A client sends the content to `POST /api/files?name=…` with its `Content-Type` and gets the file's token; a command takes the token as a `file` argument. The engine checks that the tenant has the file and puts the stored name, type and size in its place.
+- **Limits.** `@file(kind: image|pdf|any, max: 10MB)` on a field or a parameter (a `file`, or a list or a set of them) says what it takes; sizes are in `KB`, `MB` and `GB`. An upload for a parameter, `POST /api/files?name=…&for=Car.SetPhoto.picture`, is refused (415, 413) when its type — by the header and by the content — or its size is wrong; the command checks the stored file again, its arguments, its events' parameters and the state they make: `invalidArgument(path, "limits")`. On a field the limits hold whichever parameter fills it. `@file` on another type, or a size literal elsewhere, is E1243.
 - **Who may pass a file.** A command takes a file the caller uploaded, or one a query showed them, passed back with its link's signature; an unknown file or another caller's upload is `invalidArgument(path, "file")`.
 - **Reading.** A query returns a file as `{id, name, media, size, url}`, and `url` is a link the engine signs for an hour. So whoever may read the query may read the file, its scopes and permissions included, and an identifier alone reads nothing.
-- An upload no command took within a day is deleted.
+- An upload no command took within a day is deleted, and so is a file no row references any more: every few hours the engine counts the files the records and the projections hold, and a file none holds is removed a day later.
+- **Sensitive files.** A file a command puts into a sensitive field (`@sensitive license License?`, a value with a photo included) is sealed with its subject's key in the file store before the commit. It reads as it was; after `forget` destroys the key it reads as none, in the store and in its backups ([sensitive data](sensitive-data.md)).
 - `files:` in `engine.yaml` names the directory of the content; without it, the content stays in memory.
 - A test makes a file without content: `file(name: "car.jpg", media: "image/jpeg", size: 1000)`.
 

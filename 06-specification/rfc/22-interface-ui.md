@@ -36,7 +36,7 @@ app(Staff, admin, support) Admin
 
 - The parentheses say who signs in, like command access (§19): roles, an actor type. The actor type sets `me` in the app's screens; an actor may have roles too, so `app(Staff, admin, support)` admits staff and callers with roles `admin` and `support`. `@title("…")` above the app is its title.
 - `language` is the base language: the app's layout strings are written in it (§22.11); `en` by default.
-- `platforms` are the app's platforms (`web`, `mobile`); `web` by default. At build time the engine checks that every primitive of the app is implemented on each of its platforms.
+- `platforms` are the app's platforms (`web`, `mobile`, `desktop` — the web runtime in the desktop shell); `web` by default. At build time the engine checks that every primitive of the app is implemented on each of its platforms.
 - `default(Type, Primitive(…))` is the default primitive for a type in this app. Top-level `default` declarations (in `primitives/` or a bounded context, §23) apply in every app of the project; the standard ones are in the catalog (§22.8).
 - Next comes the layout of the app root, usually the menu. A screen belongs to every app from which it can be reached (menu, transitions, embedding).
 
@@ -595,6 +595,8 @@ texts de
 
 A label in the user's language is looked up as: `texts` of that language → the layout string or `texts` of the base language → the name split into words (`placedAt` → "Placed at"). So the automatic UI works without texts too. Errors, notifications and events are looked up the same way, with their `@title` (§14) as the base-language text before the name in words (`noRates` → "No rates"), and the runtime has its own texts for the built-in errors: `forbidden`, `invalidArgument`, `wrongState`, `wrongTransition`, `unavailable`.
 
-The web runtime's own texts and its formats of numbers, money and dates are in English, German and other languages. The language of an app is the one the user chose, otherwise the browser's if the model or the runtime has it, otherwise the app's base language: a German app opened in an English browser speaks German.
+A text of an error, a notification or an event (and its `@title`) may hold an ICU argument: `{n, plural, =0 {…} one {# ride} other {# rides}}` by the language's plural rules (CLDR's categories, `#` the number, `offset:`), `{n, selectordinal, …}` by its ordinal rules, `{kind, select, car {…} other {…}}` by the value. `other` is required and a plural's parameter is a number; in code it is an error.
 
-The compiler checks that a key refers to an existing name or node and that `{…}` substitutions refer to error or notification parameters, and warns about base-language texts missing from another language of the model.
+The runtime's own texts — signing in, the menu, the presets, the built-in errors — are the compiler's `std/runtime.rr` in English, German and Russian, keys `ui.<name>` (`ui.signIn`, `ui.error.forbidden`); a model's `texts` give them in another language or other words, those no context owns in the project's `i18n/` folder. The manifest names the model's languages and carries the runtime's texts in the user's language. The language of an app is the one the user chose, otherwise the browser's (the phone's) among the model's, otherwise the app's base language: a German app opened in an English browser speaks German. A language written right to left lays the app out so.
+
+The compiler checks that a key refers to an existing name or node and that `{…}` substitutions refer to error or notification parameters, warns about base-language texts missing from another language a context or an app is translated into, and about the runtime's texts a model language misses.

@@ -18,7 +18,7 @@ A **store** keeps what the engine must not lose. `stores:` names them, each with
 | `memory` | tests, local work | none |
 | `postgres` | production: every role above | `dsn` or `dsn_env`, `tenancy` (`column`, the default, or `rls`), `max_conns`, `plans` |
 | `mongodb` | production: every role above | `uri` or `uri_env` (a replica set), `database`, `plans` (accepted, not applied yet) |
-| `clickhouse` | production: the analytics only (`reasonr-clickhouse`) | `addr` or `addr_env` (the native protocol's addresses), `user`, `password` or `password_env`; on a cluster `cluster` |
+| `clickhouse` | production: the analytics only (`reasonr-clickhouse`) | `addr` or `addr_env` (the native protocol's addresses), `user`, `password` or `password_env`; on a cluster `cluster`; `compression`: `lz4` (the default) or `zstd(1)`…`zstd(9)` — a codec by the column's kind |
 
 The engine lays the model out and the adapter stores what it is given; a platform may add its own adapter ([plugins](plugins.md)).
 
@@ -81,6 +81,40 @@ reasonrd tenant move --tenant acme --main acme-main     # copied, caught up, hel
 
 On the pilot on PostgreSQL under 700 commands a second the tenant was held 0.55 s: of 52 612 commands none failed and none was repeated past the API's own repeats. Then write `tenants.acme.main: acme-main` in `engine.yaml`, roll the engine, and drop the tenant's rows from the store it left — not its fence, nor its analytics, which may be in that database: `reasonrd tenant move --tenant acme --drop-old main`. A copy that stopped leaves the tenant where it was; the next move drops what it copied and starts again. The stateless engine runs tenants' own main stores; PostgreSQL's and memory's move them.
 
+## A bounded context's own main store
+
+A bounded context may keep its records, timers, outbox, sequences and responses by key in a database of its own (compiler plan 0050): `contexts.<C>.main` names its store, and the other contexts stay in `state:`. A call goes to the store of its type's context; each store has its own effect stream, timers and keys, and a position names its store, so a client's `after` waits on the right stream. A unit of work changes the contexts of one store: an ACL reaction of a context in another store runs from the effect stream, in a unit of work of its own in its store — at least once delivered, applied once (`reasonr extract` lists the reactions this splits). A context with sensitive data or asynchronous projections keeps the default store for now: its subject keys stay in the tenant's main store.
+
+```yaml
+stores:
+  main:    { type: postgres, dsn_env: REASONR_DSN }
+  billing: { type: postgres, dsn_env: BILLING_DSN }
+state: main
+events: main
+contexts:
+  Billing: { main: billing }
+```
+
+The contexts may run in processes of their own too: `serve: false` leaves a context to another process; `bus: true` reads that process's events from the bus, when the stores are not shared (a Kafka consumer group of this process's contexts, a reaction run once per target store); `at: http://billing:8080` forwards the API's calls of that context there. The test runner waits after each step for the reactions to cross the stores and processes.
+
+```yaml
+contexts:                         # the process of every context but Billing
+  Billing: { serve: false, bus: true, at: "http://billing:8080" }
+```
+
+**Moving a context** while it works: name the new store in `context_stores` in every process's `engine.yaml`, roll the engine, then
+
+```sh
+reasonrd context move --context Billing --main billing    # copied, caught up, held for its last units, switched
+```
+
+1. The context's entities, synchronous projections, responses by key and history are copied, every tenant's, while it works.
+2. The units committed meanwhile are caught up round after round, and the effect stream's consumers catch up with them, until few are left.
+3. The store it leaves **holds** it: a unit that changes the context's records waits for the running ones, then is unavailable for now (503, the API and the apps repeat it); the last units' entities, its timers and counters are copied, and the store's effect stream delivers their reactions.
+4. The store it left refuses the context from then on, naming the new store; every process reads the stores' fences each second and sends the context's units there, its reactions with the contexts it left in units of their own.
+
+On the pilot on PostgreSQL under 800 actions a second `Billing` was held 17 ms: of 32 845 actions none failed, four were answered 503 and repeated. Then write `contexts.Billing.main: billing`, roll the engine, and drop its rows from the store it left — its fence stays: `reasonrd context move --context Billing --drop-old main`. PostgreSQL's and memory's stores move contexts; MongoDB's moves none yet.
+
 ## Projections
 
 ```yaml
@@ -97,7 +131,7 @@ The outbox carries the effects that leave after commit, the effect stream: async
 
 ## Analytics
 
-`analytics:` names the store that keeps a row per event for the [reports](../02-language/reports.md) (compiler plan 0047): a `postgres` store — a schema per tenant (`an_<tenant>`), a table per type — or a `clickhouse` one — a database per tenant, one wide table of every event. A main store in memory keeps them without the key (tests). The effect stream's `analytics` consumer writes them after commit, a batch applied once by its positions; a query that passes `after` sees them. A tenant's tables are made with its first rows of a type. `reasonrd analytics rebuild [--tenant t]` takes the rows and the rollups anew from the event store, `reasonrd analytics check` compares each rollup with its search over the rows, `reasonrd analytics bi --tenant t` gives a tenant's BI tool a read-only user of its own rows. The store keeps no backups of its own: a restore is a rebuild.
+`analytics:` names the store that keeps a row per event for the [reports](../02-language/reports.md) (compiler plan 0047): a `postgres` store — a schema per tenant (`an_<tenant>`), a table per type — or a `clickhouse` one — a database per tenant, one wide table of every event. A main store in memory keeps them without the key (tests). The effect stream's `analytics` consumer writes them after commit, a batch applied once by its positions; a query that passes `after` sees them. A tenant's tables are made with its first rows of a type. `reasonrd analytics rebuild [--tenant t]` takes the rows and the rollups anew from the event store, `reasonrd analytics check` compares each rollup with its search over the rows, `reasonrd analytics bi --tenant t` gives a tenant's BI tool a read-only user of its own rows. The store keeps no backups of its own: a restore is a rebuild. On 100 million events (12 cores, 16 GB) a year's page by day, class and zone reads in about 1 s with LZ4; `compression: zstd(1)` gives the columns codecs by kind — T64, Gorilla, Delta and ZSTD — which inserts faster but saved no disk on such rows (a unique id is most of a row) and read 6–10 % slower, so LZ4 stays the default. A table made before keeps its columns' codecs.
 
 ```yaml
 stores:

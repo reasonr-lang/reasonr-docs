@@ -127,7 +127,7 @@ The model and its tests are one module here; in a project, tests sit in their co
 | `when` | the one step under test: a public command, a public query or `clock(±d)`; `meanwhile` after a command with `prepare` |
 | `then` | what the step must have done |
 
-- **`.as(who)`** is the caller: a role, or a variable holding an actor's identifier. A step's arguments are an API client's: an omitted parameter gets its default.
+- **`.as(who)`** is the caller: a role, or a variable holding an actor's identifier; `.as(e1, role: admin)` is the actor with a role besides its own — an employee who is also an administrator. A step's arguments are an API client's: an omitted parameter gets its default.
 - **Identifiers** of new records are the test's own: `let r1 = new Ride.Id`, then `[r1].Book(…)`, even for a create command.
 - **Top-level `let`s** are shared by the module's test files, which load in path order: a file may use only the `let`s of earlier files (E0201).
 
@@ -188,7 +188,7 @@ reasonrd test -v --run "assigns" .         # the steps of the matching tests, by
 reasonrd test ride.test.rr:12              # the test containing line 12
 reasonrd test --extension acme             # the model with an extension
 reasonrd test --driver api,web             # through the API, then through the apps in a browser
-reasonrd test --coverage ui,transitions,model
+reasonrd test --coverage ui,transitions,model,branches
 reasonrd test --affected --base origin/main
 ```
 
@@ -211,7 +211,7 @@ The `api` and `web` drivers start a server in test mode on the test's model (or 
 
 ### Coverage
 
-`--coverage` lists what no test reaches: `ui` the places of the apps, `transitions` the state machines' transitions and timeouts, `model` the commands, queries and errors.
+`--coverage` lists what no test reaches: `ui` the places of the apps, `transitions` the state machines' transitions and timeouts, `model` the commands, queries and errors, `branches` the arms of the model's code no test took — an `if` and its `else`, a `match`'s arms, a loop entered and skipped, the right side of `&&` and `||` — each named by its line and the line it would go on to: `account.rr:150: never goes on to line 151 (Corporate.BusinessAccount.Withdraw)`. `branches` is counted on the `memory` driver.
 
 ### Affected tests
 

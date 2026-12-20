@@ -83,6 +83,8 @@ Why: an app works from the first day, before anyone writes a text, and a forgott
 
 The check warns about each missing German text (W1303). In the running model, the browser's language chooses the texts.
 
+**A new language for an app:** `reasonr texts export --lang es --app Clinic -o es.json` lists what Spanish misses (the app's screens and the runtime's own words); give the file to a translator or ask the agent to translate it, then `reasonr texts import es.json` writes the texts files, and `reasonr check --texts es --texts-app Clinic` fails while anything is missing or a base text changed since. A count reads right in each language with a plural: `"{visits, plural, one {# visit} other {# visits}} today"` ([texts](../../02-language/texts.md#plurals-and-choices)).
+
 ## When it goes wrong
 
 A text for something the model does not have:

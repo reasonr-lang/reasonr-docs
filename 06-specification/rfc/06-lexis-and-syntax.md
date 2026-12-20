@@ -72,6 +72,7 @@ A mark of a declaration is an **annotation**: `@name` or `@name(arguments)`. It 
 | `@create` | commands | A create command (§10.3) |
 | `@title("…")` | apps, screens, commands, events, errors, notifications | The title (§22); of a command, an event, an error or a notification — its text for people with its parameters in braces (§14) |
 | `@mcp("…")`, `@mcp(hidden)` | public commands and queries, their parameters | The description for an agent, or a method kept from agents (§31.3.2) |
+| `@slo(p99: 10ms)` | commands, queries | The call's objective by percentile: p50, p80, p95, p99, each a duration literal (anything else is E0012); the engine's alert fires when the percentile is over it, a call over it is logged at `warn` and its trace kept; without one the environment's default for its kind applies (`slo` of `engine.yaml`), and `reasonr check --slo` lists such calls |
 | `@language(code)`, `@platforms(…)`, `@auto` | apps | The base language, the platforms, the automatic UI (§22.2) |
 | `@feature(name, …)` | tests | Feature flags turned on in the test (§23.4) |
 

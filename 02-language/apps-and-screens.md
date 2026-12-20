@@ -96,7 +96,7 @@ app(dispatcher) Dispatch
 An **app** is a frontend: who signs in, its menu, its screens. A model has any number: the rider's, the driver's, the office's.
 
 - **`app(who) Name`**: the parentheses admit callers as a command's access does: roles and actor types. The actor type is `me` in its screens.
-- **`@title`**, **`@language(en)`** (the base language of its layout strings) and **`@platforms(web, mobile)`** (checked: every primitive the app uses must be implemented on each).
+- **`@title`**, **`@language(en)`** (the base language of its layout strings) and **`@platforms(web, mobile, desktop)`** (checked: every primitive the app uses must be implemented on each; `desktop` — the app in the [desktop shell](../03-engine/interface.md#the-desktop-app), on the web runtime).
 - **`default(Type, Primitive(…))`** sets the primitive for a type in this app; see [primitives](primitives.md#defaults).
 - Its body is the root layout, usually a `Menu` of screens. A screen belongs to every app that reaches it: a menu, a link, a transition, an embedding.
 

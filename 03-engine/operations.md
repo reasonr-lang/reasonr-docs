@@ -1,6 +1,6 @@
 # Operations
 
-Running a model in production: changing its schema, bringing back what failed, rolling out its flags, filling demo tenants, watching it. RFC [§32](../06-specification/rfc/32-schema-and-migrations.md#32-schema-and-migrations), [§33](../06-specification/rfc/33-tools.md#33-tools).
+Running a model in production: changing its schema, bringing back what failed, rolling out its flags, filling demo tenants, watching it ([observability](observability.md)). RFC [§32](../06-specification/rfc/32-schema-and-migrations.md#32-schema-and-migrations), [§33](../06-specification/rfc/33-tools.md#33-tools).
 
 ## Migrations
 
@@ -74,27 +74,14 @@ A tenant names its model (`extension`, the base without one), and may keep its d
 
 ```yaml
 telemetry:
-  logs: { format: json, level: info }               # text or json; debug, info, warn, error
+  logs: { format: json }                          # critical and fatal by default
   metrics: { type: prometheus, listen: ":9100" }
+  traces: { type: otlp, endpoint: "http://monitoring:4318", sample: "0" }
 ```
 
-- **Logs** are `slog`, to standard output. Arguments marked `@sensitive` never reach them.
-- **Metrics** are Prometheus, on their own listener or at `/metrics`:
-
-  | Metric | What |
-  |---|---|
-  | `reasonr_http_requests_total`, `reasonr_http_request_seconds` | HTTP requests and their latency |
-  | `reasonr_commands_total`, `reasonr_command_seconds`, `reasonr_conflicts_total` | units of work, their time, version conflicts that reran a call |
-  | `reasonr_timers_total` | timers run |
-  | `reasonr_dispatch_delivered_total`, `reasonr_dispatch_failures_total`, `reasonr_dispatch_dead_total`, `reasonr_lag` | the effect stream: delivered, failed, dead letters, each consumer's lag |
-  | `reasonr_outbox_trimmed_total` | outbox entries deleted |
-  | `reasonr_requests_total`, `reasonr_request_delivery_seconds` | external requests by outcome, from commit to delivery |
-  | `reasonr_bus_published_total`, `reasonr_bus_failures_total`, `reasonr_bus_dropped_total`, `reasonr_bus_publish_seconds` | the bus |
-  | `reasonr_api_calls_total` | calls by method and API version |
-  | `reasonr_ui_receipts_total` | what the interface showed its users |
+The metrics, the logs and their levels, the traces, the run-time switches (`reasonrd telemetry set`), the service levels, the alerts and the dashboards are on the [observability](observability.md) page; what to do when an alert fires, in the [runbooks](runbooks.md).
 
 - **Health:** `/healthz` (the process is alive) and `/readyz` (it serves).
-- Tracing (`telemetry.traces`, the key `traces`) is reserved and not implemented yet.
 
 ## Checking a configuration
 

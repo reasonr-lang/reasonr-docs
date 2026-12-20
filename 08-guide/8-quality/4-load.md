@@ -27,6 +27,7 @@ test "Monday morning"
 reasonrd perf smoke --config engine.yaml .                                # a quick check on every change
 reasonrd perf load --rate 200/s --duration 15m --ramp 2m --config engine.yaml .
 reasonrd perf capacity --config engine.yaml .                             # how far it goes
+reasonrd perf stress --config engine.yaml .                               # what breaks first
 ```
 
 ## Read it
@@ -34,7 +35,7 @@ reasonrd perf capacity --config engine.yaml .                             # how 
 - `stats.p95 < 100ms`: 95 % of the calls take less than 100 milliseconds.
 - `stats.errors == 0`: no failures of the engine. Refusals by the model, "the slot is taken", are counted apart, as `rejected`.
 - The load is a rate, "200 a second", not a number of users: a slow server does not lower it, so slowness shows.
-- `--baseline report.json` compares with an earlier run: `stats.p95 * 10 <= baseline.p95 * 11` fails a change that made it 10 % slower.
+- `--baseline report.json` compares with an earlier run: `stats.p95 <= baseline.p95 * 1.1` fails a change that made it 10 % slower.
 
 ## The limit and why
 

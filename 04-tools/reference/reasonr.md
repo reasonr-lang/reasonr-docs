@@ -6,7 +6,7 @@ The compiler's command line, as `reasonr` prints it. [Tools](../README.md) expla
 
 ```text
 Usage:
-  reasonr check [--extension name] [--against schema.json] [--format text|json] [path ...]
+  reasonr check [--extension name] [--against schema.json] [--format text|json] [--texts de,fr [--texts-app App,…]] [path ...]
   reasonr fmt [-w] [-l] [--check] [path ...]
   reasonr test [reasonrd test flags] [path[:line] ...]
   reasonr dev [reasonrd dev flags] [path]
@@ -19,6 +19,14 @@ Usage:
                                  the knowledge check's questions from the model, with their answers
   reasonr sensitive [--extension name] [--format text|json] [path]
   reasonr extract Context [path]
+  reasonr map [--surface C,…] [--files C] [--find text] [--format text|json] [path]
+  reasonr mcp --dev [path]
+  reasonr usage import report.json [path]
+  reasonr scenarios [--context C] [--lang de] [--format md|gherkin|json] [--affected rev] [--strict] [path]
+  reasonr texts export --lang es [--app App,…] [--all] [--format json|xliff] [-o file] [path]
+                                 the texts a language misses, for a translator or an agent
+  reasonr texts import file [path]   the translations into the model's texts files and texts.lock
+  reasonr texts check --lang es,… [--app App,…] [path]   fail on a text missing or stale
   reasonr api publish|unpublish Method... [path]
   reasonr api release [--date YYYY-MM-DD] [path]
   reasonr api deprecate Method --sunset YYYY-MM-DD [path]

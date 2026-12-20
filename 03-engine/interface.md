@@ -6,19 +6,20 @@ From each app the compiler builds a description of its screens independent of an
 
 | Request | What |
 |---|---|
-| `GET /app/{App}` | the manifest: the title, the language, the menu, the screens with their descriptions' hashes, the places |
+| `GET /app/{App}` | the manifest: the title, the language, the model's languages, the runtime's texts in it, the menu, the screens with their descriptions' hashes, the places, the tenant's brand, the push key |
 | `GET /app/{App}/screens/{Screen}.{hash}.json` | a screen's description: nodes, bindings, labels, the types it uses; cached forever |
 | `GET /app/{App}/{Screen}?parameters` | the screen's data in one answer: its nodes' query results, each row's visibility, the hidden nodes, the read position |
 | `GET /app/{App}/{Screen}/{node}?args=…` | a place's query: filters, the next page, a picker's search |
 | `POST /app/{App}/{Screen}/{node}` | a place's command: the target and the inputs; a rejected command is 200 with `"status": "rejected"`, so a form shows the errors and the browser logs no failure |
 | `POST /app/{App}/_receipts` | what reached the user: an error or a notification shown, a screen opened |
 | `GET /app/{App}/openapi.json` | the app's contract, for its own clients |
-| `GET /ui/…` | the web runtime |
+| `GET /ui/{App}/manifest.webmanifest` | the app's web manifest, before sign-in: its title in the browser's language, its start and scope `/ui/{App}/`, the brand's colours and logo (`?tenant=` for a tenant's) |
+| `GET /ui/…` | the web runtime; its page under `/ui/{App}/` links the app's manifest, so each app installs as its own |
 
 - **A screen's data is one read.** The server runs its nodes' queries in one snapshot and evaluates the `visible:` conditions; a hidden node's queries do not run.
 - **Only the app's places.** The app API calls only queries and commands that have a place in its screens, as the caller, with the model's access. A picker's search runs for a caller who may call the place's method, even without the search's own permission; the search's access and scopes still apply.
 - **The client never grows with the model:** it loads the manifest and the descriptions of the screens it opens.
-- **Texts** come in the user's language (`Accept-Language`), else the app's base language.
+- **Texts** come in the user's language (`Accept-Language`) among the model's, else the app's base language; the manifest carries the runtime's own texts too ([texts](../02-language/texts.md#the-runtimes-own-words)).
 - **Receipts** (`ingress[].ui.receipts`, on in test mode) say what the user actually saw: the web test driver fails a step whose error the interface dropped. They are counted in `reasonr_ui_receipts_total`.
 
 ## The web runtime
@@ -47,6 +48,53 @@ ingress:
 | `map` | `tiles`, `attribution`, `style`, `style_dark` |
 | `receipts` | the interface's receipts: on in test mode by default |
 | `mobile` | the mobile build's `reasonr-mobile.json`, for the check of the apps for phones |
+| `themes`, `theme` | the brands and the apps' brand ([brands](#brands)) |
+| `push_key` | the VAPID public key the browsers subscribe to Web Push with ([push](#push-notifications)) |
+
+## Brands
+
+A brand is a theme of tokens both runtimes map to their catalogs: colours (`primary`, `background`, `surface`, `text`, `muted`, `danger`, `success`, `warning`, `line`, quoted: `"#b3261e"`), `font`, `radius` (pixels), `density` (`compact` or `comfortable`), `dark` (the colours of the dark theme), a `logo` and a `map_style` (`map_style_dark`) in place of `ui.map`'s. `ui.theme` is every app's (or `{App: name, default: name}`); a tenant's `theme` in `tenants` comes first, so a company runs the apps under its own name without a release.
+
+```yaml
+tenants:
+  default: {}
+  lonestar: { extension: lonestar, theme: lonestar }     # or { default: lonestar, Driver: night }
+ingress:
+  - type: http
+    ui:
+      theme: fareline
+      themes:
+        fareline: { primary: "#2f6fed", radius: 8, font: Inter }
+        lonestar: { primary: "#b3261e", background: "#faf6f0", radius: 2, font: Georgia, logo: /brand/lonestar.png, dark: { primary: "#c62f27" } }
+```
+
+The engine checks each theme at the start: its tokens' names and values, and WCAG AA's contrast — text on the background and the surface 4.5:1, muted text and a button's white label on the primary colour 3:1 — in the light theme and the dark. The web maps the tokens to Ant Design's, the phone to its catalog's; the shells show the logo.
+
+## Push notifications
+
+An external system of the integrations' `push` type sends its request as a push notification: the request's `token`, `title`, `body` (or `text`) and `link` (or `url`) — `fields` renames them. A browser's subscription (a `PushToken` on the web) gets Web Push — RFC 8030 with VAPID (RFC 8292) and the payload encrypted for it (RFC 8291) — and the service worker shows it and opens its `link` on a click; a phone's Expo token goes through Expo's push service. A subscription or a device that is gone fails for good; a push service down is retried.
+
+```yaml
+integrations:
+  Push: { type: push, vapid: { private_env: VAPID_PRIVATE, subject: "mailto:ops@fareline.example" } }
+ingress:
+  - type: http
+    ui: { push_key: "BNc…" }          # the public half: the manifest's pushKey
+```
+
+The `vapid` key's `private` (or `private_env`) is the private half, in test mode made at start when absent; `subject` is a `mailto:` or `https:` contact; `expo` is another address of Expo's service; `ttl` how long a push service keeps an undelivered notification (24 h); `timeout` a request's (10 s). `reasonrd push keys` makes a VAPID pair. `PushToken` of the catalog asks the device for its token: the browser's subscription with the manifest's key; on the phone the app gives it (`setPushToken`, expo-notifications' Expo token); in test mode, without them, a token the device keeps.
+
+## The desktop app
+
+`reasonr-web/desktop` is the desktop shell on Wails v3, over the system's webview: an app marked `@platforms(…, desktop)` opens in a window of its own, with the engine's web runtime behind the shell's own origin (a reverse proxy), so the page and the shell talk on one origin.
+
+- **Notifications.** A notification that comes while the window is away is the system's too, with its actions, and opens its place on a click; their count is the tray's and the dock's badge until the window is back.
+- **Links.** `reasonr-office://Dispatch.Jobs?status=open` opens the app's screen; an `https` link to the engine's `/ui/` its path.
+- **Files.** A file dropped from the file manager onto a `FileInput` uploads as a picked one.
+- **Offline.** The screens a person read stay readable when the engine is out of reach — per person, marked stale, never the commands.
+- **Updates.** The shell checks its release channel; a release installs only with the release key's Ed25519 signature over the artifact's SHA-256 (`reasonr-desktop sign` writes the channel's manifest).
+
+`bundle-mac.sh <out> <engine> <App> <Title>` builds a macOS bundle (its link scheme `reasonr-<app>`); `reasonrd test --driver desktop` runs the web driver through the shell's proxy and bridge on the desktop apps ([testing](../04-tools/testing.md)).
 
 [The web module](../05-modules/README.md) has the details of building a catalog.
 

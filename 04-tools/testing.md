@@ -9,6 +9,7 @@ reasonr fmt --check && reasonr check                        # the model
 reasonrd test --affected --base origin/main                 # a pull request: the affected tests, in memory
 reasonrd test --driver api,web --coverage ui,transitions,model   # main: everything, through the API and the apps
 reasonrd perf smoke                                         # the load tests, briefly
+reasonrd test --bench --baseline bench.json                 # each test's when step: ns/op and allocs/op
 ```
 
 In a project, `reasonr test` with the same flags runs on the platform's engine.
@@ -24,13 +25,13 @@ In a project, `reasonr test` with the same flags runs on the platform's engine.
 | `mobile` | the same, an Android emulator or an iOS simulator, Appium (`reasonrd mobile install`), the app's build | the `when` step through the apps for phones; see [the apps for phones](../05-modules/mobile.md) |
 | `manual` | a person | a checklist page where a person clicks any test through the apps |
 
-`--driver api,web` is a pipeline: each test runs through the API, then through the apps, once per place of its steps. `--parallel` sets how many tests run at once (the cores by default). `--config engine.yaml` runs the API and web drivers on the platform's real stores, each test in its own tenant of one database.
+`--driver api,web` is a pipeline: each test runs through the API, then through the apps, once per place of its steps. `--driver desktop` runs the web driver through the [desktop shell](../03-engine/interface.md#the-desktop-app) — its proxy in front of the engine, its bridge in the page — on the apps marked `@platforms(…, desktop)`; the system's webview takes no remote control, so the browser stands for it. `--parallel` sets how many tests run at once (the cores by default). `--config engine.yaml` runs the API and web drivers on the platform's real stores, each test in its own tenant of one database.
 
 ## Coverage
 
 `--coverage` takes any of:
 
-- `ui`: the places of the apps no step went through (with `--driver web`, or `--driver mobile` for the apps for phones);
+- `ui`: the places of the apps no step went through (with `--driver web`, `--driver mobile` for the apps for phones, `--driver desktop` for the desktop apps);
 - `transitions`: the transitions and timeouts of state machines no test made;
 - `model`: the public commands and queries no step calls, the events no unit of work raises, the errors no test expects (except `@invariant`).
 

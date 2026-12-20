@@ -27,6 +27,7 @@ events: main                      # the event store; without it, events are not 
 files: /var/lib/reasonr/files     # uploaded files; without it, in memory
 features: main                    # the feature flags' state and journal; state by default
 contexts: [Dispatch]              # the bounded contexts this process serves; all by default
+# contexts: { Billing: { main: billing, serve: true, bus: false, at: "" } }   # the map form: a context's own store and process
 
 crypto:
   kms: { type: vault, address: "https://vault:8200", key: reasonr, token_env: VAULT_TOKEN }
@@ -90,16 +91,19 @@ limits: { retries: 16, consistency_wait: 2s, idempotency_ttl: 24h }
 | `main_stores` | the main stores of tenants placed apart, beside `state:`: a tenant moves to one | [stores](stores.md#a-tenants-own-main-store) |
 | `files` | the directory of uploaded files, or a bucket: `{type: s3, endpoint, bucket, region, access_key_env, secret_key_env, path_style}` | [files](#files-on-s3) |
 | `features` | the store of the flags | [operations](operations.md#feature-flags) |
-| `contexts` | the bounded contexts of this process | [engine kinds](kinds.md#stateless) |
+| `contexts` | the bounded contexts of this process: a list, or a map `{C: {main, serve, bus, at}}` — a context's own main store, served elsewhere, its events from the bus, the address of its process | [stores](stores.md#a-bounded-contexts-own-main-store) |
+| `context_stores` | the main stores a bounded context moves to, beside those `contexts.<C>.main` names: every process names them | [stores](stores.md#a-bounded-contexts-own-main-store) |
 | `crypto` | `kms`, `cache` (`subjects`, `ttl`), `forget_log` | [sensitive data](sensitive-data.md) |
 | `bus` | `type`, the adapter's settings, `topic`, `notifications`, `codec`, `create_topics` | [the bus and events](bus.md) |
 | `integrations` | `workers`, `retry`, `auth`, `default` and a transport per system | [integrations](integrations.md) |
-| `notifications` | `hub` (between instances), `delivery` (`websocket`, `longpoll`) | [the HTTP API](http-api.md#notifications) |
+| `notifications` | `hub` (between instances: `postgres`, `kafka`), `delivery` (`websocket`, `longpoll`) | [the HTTP API](http-api.md#notifications), [scale](scale.md#gateways) |
+| `gateway` | `api`: the address of the api role a gateway process forwards its writes to (or `REASONR_GATEWAY_API`) | [scale](scale.md#gateways) |
+| `fanout` | `rate`: the rows a second each tenant's fan-outs run at | [fan-out](../02-language/fanout.md) |
 | `ingress` | the incoming transports: `http` with `listen`, `codec`, `codecs`, `log`, `mcp`, `live`, `ui` | [the HTTP API](http-api.md), [MCP](mcp.md), [the interface](interface.md) |
 | `auth` | the authenticators, tried in order: `oidc`, `jwt`, `keys` | [sign-in](sign-in.md) |
 | `impersonation` | `roles` that may act as an actor | [sign-in](sign-in.md#acting-as-someone) |
-| `tenants` | each tenant's `extension`, `demo`, `main` and `analytics` (stores of its own) | [operations](operations.md#tenants), [stores](stores.md#a-tenants-own-main-store) |
-| `telemetry` | `logs` (`format`, `level`), `metrics` (`type: prometheus`, `listen`) | [operations](operations.md#telemetry) |
+| `tenants` | each tenant's `extension`, `demo`, `main` and `analytics` (stores of its own), `theme` (its apps' brand) | [operations](operations.md#tenants), [stores](stores.md#a-tenants-own-main-store), [brands](interface.md#brands) |
+| `telemetry` | `logs` (`format`, `level`), `metrics` (`type: prometheus`, `listen`, `tenants`), `traces` (`type: otlp`, `endpoint` or `endpoint_env`, `sample`, `service`), `calls` (`retention`, or `off`), `usage` (`window`, or `off`) | [operations](operations.md#telemetry), [observability](observability.md), [debugging](../04-tools/debugging.md) |
 | `limits` | `retries` (conflict reruns), `consistency_wait` (`after`), `idempotency_ttl`, `analytics_page` and `analytics_stream` (a report's time: 10 s, 10 min) | [the HTTP API](http-api.md) |
 
 A setting that is a secret has a `…_env` twin naming an environment variable (`dsn_env`, `token_env`, `key_env`): keep secrets out of the file.

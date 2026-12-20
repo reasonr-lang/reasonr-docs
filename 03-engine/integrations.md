@@ -11,7 +11,7 @@ integrations:
   Payments: { type: kafka, brokers: [kafka:9092], topic: "reasonr.request.{system}" }
 ```
 
-`auth` signs the engine's tokens: `key_env` or `key_file`, its `kid`, the `issuer` (`reasonr` by default), and `also`, the previous keys still published in the engine's JWKS while a new one rolls out (`also: [{ key_file: old.pem, kid: "2026-04" }]`). `default` is the transport of every system without its own; a system may have its own (`http` or `kafka`). In test mode `{ type: fake }` runs the model's fakes ([below](#fakes-on-a-test-server)).
+`auth` signs the engine's tokens: `key_env` or `key_file`, its `kid`, the `issuer` (`reasonr` by default), and `also`, the previous keys still published in the engine's JWKS while a new one rolls out (`also: [{ key_file: old.pem, kid: "2026-04" }]`). `default` is the transport of every system without its own; a system may have its own (`http`, `kafka`, or `push`: the request as a [push notification](interface.md#push-notifications) to a browser or a phone). In test mode `{ type: fake }` runs the model's fakes ([below](#fakes-on-a-test-server)).
 
 ## The contract
 
@@ -62,7 +62,7 @@ If the answering command fails, the service gets its errors, as any client.
 
 ## Fakes on a test server
 
-In test mode `integrations: { default: { type: fake } }` runs the model's fakes in ordinary tenants too (C0010 elsewhere), to try scenarios by hand. A fake is set up through the test API, `POST /_test/{tenant}/fakes/Matching/Setup`. Until it exists, requests are only logged.
+In test mode `integrations: { default: { type: fake } }` runs the model's fakes in ordinary tenants too (C0010 elsewhere), to try scenarios by hand. `delay: 50ms..200ms` makes a fake answer after a pause in the range, as the real system would, for a load test (compiler plan 0052). A fake is set up through the test API, `POST /_test/{tenant}/fakes/Matching/Setup`. Until it exists, requests are only logged.
 
 ## Why
 

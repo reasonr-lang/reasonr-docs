@@ -608,9 +608,10 @@ A performance test is a `test` in a `*.perf.rr` file with the same sections as a
 | `p50`, `p90`, `p95`, `p99`, `max` | API call latencies (`duration`) |
 | `rate` | Completed paths per second (`float`) |
 | `calls`, `errors`, `rejected` | Calls; faults (5xx, a broken connection); business errors |
+| `cpu`, `memory`, `recovery` | The engine's cores and heap (MB), and how long a spike's latency took to come back (`duration`): when the test server runs in the runner's process |
 | `of(Type.method)` | The same for one public command or query: `stats.of(Order.Card).p99` |
 
-A check with `baseline` is skipped without a baseline run. A 10 % regression is `stats.p95 * 10 <= baseline.p95 * 11`: a duration is multiplied by an integer.
+A check with `baseline` is skipped without a baseline run. A 10 % regression is `stats.p95 <= baseline.p95 * 1.1`: a duration multiplied by a decimal or a float is a duration, rounded to the nanosecond.
 
 ```rr from=compiler:examples/taxi/src/contexts/Ordering/peak.perf.rr
 # taxi/contexts/Ordering/peak.perf.rr
@@ -640,7 +641,7 @@ test "Peak hour"
     stats.p95 < 100ms
     stats.of(Customer.OrderTaxi).p99 < 300ms
     stats.errors == 0
-    stats.p95 * 10 <= baseline.p95 * 11
+    stats.p95 <= baseline.p95 * 1.1
 ```
 
 **The load profile is runner flags, not language**: one test runs in different modes. The load is an open model: paths start on a schedule at the given rate, so a slow server neither lowers the load nor hides latencies. The server is a test mode server on the `--config` adapters, as for `--driver api`, or `--url`; each test runs in its own ephemeral tenant.

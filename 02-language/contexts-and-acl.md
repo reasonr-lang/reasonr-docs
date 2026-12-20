@@ -71,6 +71,7 @@ An ACL lives in the **receiving** context, in a `*.acl.rr` file, and names its s
 
 - **`on Source.Type.event`** reacts to a source event (E1415, E1416). The body sees the event's arguments and `id`, the source entity's identifier. It runs in the **same unit of work**, after the root command, in event order, and its error cancels the source command too.
 - **`actor Rider = Auth.User`**: a source actor acts as this context's actor with the same identifier (E1417). It passes `self` and `(Rider)` access, and `me` is the rider.
+- **`actor Owner = Auth.User by account`**: the actor has an identifier of its own, and its field `account` holds the source actor's (E1426) — of its kind (`uuid?`), or the identifier of an actor of this context with the same one (`account Account.Id?` with `actor Account = Auth.User`, set to `me` in a command of `Account`). A unique index by the field alone finds the owner of a caller before its access is checked; a caller with none is no owner.
 - **`query name(params) Result`**: a private query of this context that may call the source's queries and translate their answers. This context's queries, scopes and `prepare` call it by name; a command's body may not, and nothing else in the context reads the source's queries.
 
 ```rr skip
@@ -92,11 +93,11 @@ The receiver keeps what it needs of the source in its own fields, from events; i
 ## Tools
 
 - `reasonr graph --contexts` draws the context map: the ACLs from source to receiver, with their events and actors.
-- `reasonr extract Dispatch` lists what changes if Dispatch runs as a separate process: the reactions across its border, their commands and the errors that would no longer cancel the source command.
+- `reasonr extract Dispatch` lists what changes if Dispatch runs as a separate process or keeps a store of its own: the reactions across its border, their commands and the errors that would no longer cancel the source command, and the steps of the move — or why not yet (its sensitive data).
 
 ## How the engine runs it
 
-All contexts compile into one program and one store, and a reaction runs in the source's unit of work, so a booking and its job commit together. An engine process may serve only some contexts (`contexts: [Dispatch]` in `engine.yaml`). It refuses the others' calls (HTTP 421), and a reaction across the border then runs in the receiver's process, from the effect stream after commit: at least once, without running twice. Its error no longer cancels the source command (it becomes a dead letter), and other commands may come between. So a context can move to its own process without a change of the model, and `reasonr extract` says what to check first.
+All contexts compile into one program and one store, and a reaction runs in the source's unit of work, so a booking and its job commit together. An engine process may serve only some contexts (`contexts: [Dispatch]` in `engine.yaml`). It refuses the others' calls (HTTP 421), and a reaction across the border then runs in the receiver's process, from the effect stream after commit: at least once, without running twice. Its error no longer cancels the source command (it becomes a dead letter), and other commands may come between. So a context can move to its own process without a change of the model, and `reasonr extract` says what to check first. A context may keep a database of its own too (`contexts: {Billing: {main: billing}}`), its reactions with the others crossing through the effect stream or the bus, and `reasonrd context move` moves it there while it works ([stores](../03-engine/stores.md#a-bounded-contexts-own-main-store)).
 
 ## Why
 

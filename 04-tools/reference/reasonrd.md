@@ -72,6 +72,12 @@ Usage of test:
     	--driver web: the directory of failure screenshots
   -base string
     	the base version in git for --affected (default "origin/main")
+  -baseline string
+    	--bench: a previous --format json report: a step 20 % slower fails
+  -bench
+    	microbenchmarks: the when step of each test again and again in memory, ns/op and allocs/op
+  -bench-time duration
+    	--bench: how long each test's step runs (default 1s)
   -check-determinism
     	run each command twice and compare the units of work (the memory driver)
   -checklist string
@@ -79,11 +85,11 @@ Usage of test:
   -config string
     	the configuration of the server in process (engine.yaml); by default everything is in memory
   -coverage string
-    	comma-separated coverage reports: ui — the app places no step went through (--driver web or mobile), transitions — the state machine transitions no test went through (--driver memory), model — the public commands and queries no test calls, the events no test raises, the errors no test expects (--driver memory)
+    	comma-separated coverage reports: ui — the app places no step went through (--driver web or mobile), transitions — the state machine transitions no test went through (--driver memory), model — the public commands and queries no test calls, the events no test raises, the errors no test expects (--driver memory), branches — the arms of the model's ifs, matches, loops, && and || no test took (--driver memory)
   -device string
     	--driver mobile: the emulator's AVD or the simulator's name; by default the running one
   -driver string
-    	comma-separated drivers: memory, api, mcp, web, manual, mobile; a test runs on them in order (default "memory")
+    	comma-separated drivers: memory, api, mcp, web, manual, mobile, desktop; a test runs on them in order (default "memory")
   -exam
     	--driver manual --lessons: the courses' exam: the lessons without their hints, each in --exam-time, recorded as exam attempts; with --training the courses' questions (reasonr training questions) are published to the exam
   -exam-mark int
@@ -250,7 +256,7 @@ reasonrd demo list [module] | demo load "<scenario>" --tenant demo (--url addres
 ## perf
 
 ```text
-reasonrd perf: mode "-h" — smoke, load or capacity
+reasonrd perf: mode "-h" — smoke, load, capacity, stress, spike, soak or scalability
 ```
 
 ## test-worker
@@ -337,6 +343,125 @@ Usage of reasonrd tenant move:
     	the model module directory
   -tenant string
     	the tenant
+```
+
+## context move
+
+```text
+Usage of reasonrd context move:
+  -config string
+    	the engine configuration (default "engine.yaml")
+  -context string
+    	the bounded context
+  -drop-old string
+    	after the switch: drop the context's rows from this store it left
+  -main string
+    	the main store it moves to: one context_stores or contexts.<C>.main names, or state:'s
+  -model string
+    	the model module directory
+```
+
+## replay
+
+```text
+Usage of reasonrd replay:
+  -config string
+    	the engine configuration (default "engine.yaml")
+  -entity string
+    	the entity whose last event's unit is replayed: Type:id
+  -event string
+    	with --entity: the event, its last one
+  -format string
+    	text or json (default "text")
+  -model string
+    	the model module directory
+  -no-keys
+    	the personal values stay sealed, as a package without the keys has them
+  -position int
+    	the unit of work's position
+  -tenant string
+    	the tenant (default "default")
+```
+
+## entity correct
+
+```text
+Usage of reasonrd entity correct:
+  -config string
+    	the engine configuration (default "engine.yaml")
+  -model string
+    	the model module directory
+  -operator string
+    	the operator, named in the history and the log ($USER by default)
+  -reason string
+    	why: kept in the history
+  -set value
+    	a field and its value (canonical JSON, or a string's text); repeated
+  -tenant string
+    	the tenant (default "default")
+```
+
+## query
+
+```text
+Usage of reasonrd query:
+  -config string
+    	the engine configuration (default "engine.yaml")
+  -model string
+    	the model module directory
+  -operator string
+    	the operator, named in the history and the log ($USER by default)
+  -tenant string
+    	the tenant (default "default")
+```
+
+## call
+
+```text
+Usage of reasonrd call:
+  -as string
+    	the actor the call is sent as: Type:id
+  -config string
+    	the engine configuration (default "engine.yaml")
+  -model string
+    	the model module directory
+  -operator string
+    	the operator, named in the history and the log ($USER by default)
+  -role value
+    	a role the caller holds; repeated
+  -tenant string
+    	the tenant (default "default")
+```
+
+## debug
+
+```text
+reasonrd debug: the debugger an editor starts, on stdin and stdout (Debug Adapter Protocol)
+```
+
+## usage report
+
+```text
+Usage of reasonrd usage report:
+  -config string
+    	the engine configuration (default "engine.yaml")
+  -format string
+    	text or json (default "text")
+  -model string
+    	the model module directory
+  -operator string
+    	the operator, named in the history and the log ($USER by default)
+  -tenant string
+    	the tenant (default "default")
+  -window string
+    	the window: units that ran in none of it are unused (telemetry.usage.window by default)
+reasonrd usage report --config engine.yaml --model <dir> [--tenant t] [--window 30d] [--format text|json]
+```
+
+## push keys
+
+```text
+usage: reasonrd push keys
 ```
 
 ## dispatch
