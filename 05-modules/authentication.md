@@ -5,7 +5,7 @@
 ```yaml
 # reasonr.yaml
 requires:
-  github.com/tycheg/reasonr-auth: v0.7.10
+  github.com/tycheg/reasonr-auth: v0.7.11
 ```
 
 ```rr skip

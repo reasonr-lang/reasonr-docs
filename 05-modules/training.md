@@ -4,7 +4,7 @@
 
 ```yaml
 requires:
-  github.com/tycheg/reasonr-training: v0.7.10
+  github.com/tycheg/reasonr-training: v0.7.11
 ```
 
 | Bounded context `Training` | What it keeps |
