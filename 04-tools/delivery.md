@@ -71,6 +71,8 @@ A model's release thus reaches staging with no step by hand: its tag opens the p
 
 **A migration's plan.** `reasonrd migrate --plan` prints what bringing the stores to the model would do: every statement with its time, in a transaction rolled back; the tables whose writes wait from a statement until the migration commits, with their size; and what runs after the transaction without such a lock (indexes built concurrently, new key columns filled). Run it on a copy of production, such as a drill's restore. With `engine.migration.refuseRows` in the description, every migration runs its plan first and stops the release when a lock falls on a bigger table.
 
+**A migration with the engine stopped.** A change the previous release cannot read while it still runs — a field that becomes `@sensitive` (E1109) — takes two releases on a rolling update. `engine.migration: {stopped: true}` makes it one, with downtime: every engine process stops on every host, `reasonrd migrate --stopped` runs once, the release starts. Compose and Linux services; in Kubernetes scale the engine to 0 and run the migration as a Job.
+
 ## Updating
 
 | What | How |

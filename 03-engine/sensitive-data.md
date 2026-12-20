@@ -55,7 +55,7 @@ egress:
   mode: mask                     # mask (the default), block, allow
   kinds: [phone, email, card, iban, person, location, document, ip]
   threshold: 0.35                # a finding below it is not masked
-  recognizer: { type: presidio, url: "http://presidio:3000", languages: [en, de] }
+  recognizer: { type: presidio, url: "http://presidio:5002", languages: [en, de] }   # reasonr-deploy publishes it at 5002
 ```
 
 | `egress` | |
