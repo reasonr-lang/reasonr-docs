@@ -41,6 +41,7 @@ plugins:
   - example.com/acme/reasonr-oracle v1.2.0
 replace:
   example.com/acme/reasonr-oracle: ./oracle      # a local checkout while developing
+flags: [brnone]                                  # build-time framework flags: -tags reasonr_brnone
 ```
 
 ```sh
@@ -49,7 +50,7 @@ docker run --rm -v "$PWD:/work" reasonr-builder -f components.yaml -o acme-engin
 reasonr-build -f components.yaml --main cmd/acme-engine/main.go                     # keep the module's own go.mod
 ```
 
-The calls are compiled in, as fast as code added by hand. Every module of a build must require one version of the contract; the builder names the ones that differ. A private plugin is fetched as Go fetches private modules (`GOPRIVATE` and git credentials). A model with [native modules](../02-language/native-modules.md) runs on a binary built this way, its `reasonr.yaml` naming that binary or its image.
+The calls are compiled in, as fast as code added by hand. `flags` are the [framework's build-time flags](framework-flags.md#build-time-flags). Every module of a build must require one version of the contract; the builder names the ones that differ. A private plugin is fetched as Go fetches private modules (`GOPRIVATE` and git credentials). A model with [native modules](../02-language/native-modules.md) runs on a binary built this way, its `reasonr.yaml` naming that binary or its image.
 
 ## Binary plugins
 

@@ -466,6 +466,18 @@ reasonrd usage report --config engine.yaml --model <dir> [--tenant t] [--window 
 usage: reasonrd push keys
 ```
 
+## flags
+
+```text
+Usage of reasonrd flags:
+  -config string
+    	the engine configuration whose framework.flags apply
+  -flipped
+    	print, a line each, the REASONR_FLAGS setting that turns each flag the other way from its default (name or -name): the tests run once with each
+  -format string
+    	text or json (default "text")
+```
+
 ## dispatch
 
 ```text
