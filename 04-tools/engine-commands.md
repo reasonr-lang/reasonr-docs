@@ -61,6 +61,12 @@ reasonrd --config engine.yaml --model src [--roles api,timers,dispatch]
 | `reasonrd verify --tenant t` | checks a store's state against the model: each entity, the uniqueness, the timers, the files the entities refer to |
 | `reasonrd tenant move --tenant t --main store` | moves a tenant to another main store while it works, its commits held for its last units; `--drop-old store` then drops its rows from the store it left ([stores](../03-engine/stores.md#a-tenants-own-main-store)) |
 | `reasonrd context move --context C --main store` | moves a bounded context to another main store while it works, its units held for its last ones; `--drop-old store` then drops its rows from the store it left ([stores](../03-engine/stores.md#a-bounded-contexts-own-main-store)) |
+| `reasonrd replay --entity Type:id --event e` or `--position p` | a unit of work's call run again on its entities' state before it, its events compared with the ones kept; `--no-keys` stops at the first sealed value ([debugging](debugging.md#replay)) |
+| `reasonrd entity correct Type id --set f=v --reason "…"` | a record corrected by its `_corrected` event, the operator and the reason in its history ([debugging](debugging.md#the-operators-tools)) |
+| `reasonrd query '[Type].where(…).limit(n)'` | an operator's search, read-only |
+| `reasonrd call --as Type:id \| --role r Type:id.Command '{…}'` | a command or a query sent as someone, the operator named |
+| `reasonrd debug` | the model's debugger over the Debug Adapter Protocol, as an editor starts it ([debugging](debugging.md#the-debugger)) |
+| `reasonrd usage report [--window 30d]` | the parts of the program that never ran in the window ([debugging](debugging.md#what-production-never-used)) |
 | `reasonrd analytics rebuild\|check\|bi\|move` | the reports' rows taken anew from the event store, the rollups compared with their searches, a tenant's BI user, a tenant's analytics built in another store ([stores](../03-engine/stores.md#analytics)) |
 
 They take the production configuration (`--config engine.yaml --model src`). An export holds sensitive values in the clear, so it is kept encrypted; after an import, `reasonrd sensitive replay` forgets again the subjects forgotten since the export, before any traffic comes in. See [operations](../03-engine/operations.md).

@@ -19,6 +19,10 @@ Usage:
                                  the knowledge check's questions from the model, with their answers
   reasonr sensitive [--extension name] [--format text|json] [path]
   reasonr extract Context [path]
+  reasonr map [--surface C,…] [--files C] [--find text] [--format text|json] [path]
+  reasonr mcp --dev [path]
+  reasonr usage import report.json [path]
+  reasonr scenarios [--context C] [--lang de] [--format md|gherkin|json] [--affected rev] [--strict] [path]
   reasonr api publish|unpublish Method... [path]
   reasonr api release [--date YYYY-MM-DD] [path]
   reasonr api deprecate Method --sunset YYYY-MM-DD [path]

@@ -103,7 +103,7 @@ limits: { retries: 16, consistency_wait: 2s, idempotency_ttl: 24h }
 | `auth` | the authenticators, tried in order: `oidc`, `jwt`, `keys` | [sign-in](sign-in.md) |
 | `impersonation` | `roles` that may act as an actor | [sign-in](sign-in.md#acting-as-someone) |
 | `tenants` | each tenant's `extension`, `demo`, `main` and `analytics` (stores of its own) | [operations](operations.md#tenants), [stores](stores.md#a-tenants-own-main-store) |
-| `telemetry` | `logs` (`format`, `level`), `metrics` (`type: prometheus`, `listen`, `tenants`), `traces` (`type: otlp`, `endpoint` or `endpoint_env`, `sample`, `service`) | [operations](operations.md#telemetry), [observability](observability.md) |
+| `telemetry` | `logs` (`format`, `level`), `metrics` (`type: prometheus`, `listen`, `tenants`), `traces` (`type: otlp`, `endpoint` or `endpoint_env`, `sample`, `service`), `calls` (`retention`, or `off`), `usage` (`window`, or `off`) | [operations](operations.md#telemetry), [observability](observability.md), [debugging](../04-tools/debugging.md) |
 | `limits` | `retries` (conflict reruns), `consistency_wait` (`after`), `idempotency_ttl`, `analytics_page` and `analytics_stream` (a report's time: 10 s, 10 min) | [the HTTP API](http-api.md) |
 
 A setting that is a secret has a `…_env` twin naming an environment variable (`dsn_env`, `token_env`, `key_env`): keep secrets out of the file.

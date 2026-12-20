@@ -10,6 +10,7 @@ Two command-line tools do everything, and an agent reaches the same through [the
 6. [The tools over MCP](mcp-tools.md): connecting an agent in a chat or an editor to the tools, for work without a terminal.
 7. [Training](training.md): lessons and courses, the exam and the questions the model makes, instructions with videos from the lessons, the apps' assistant.
 8. [Delivery](delivery.md): the environments, the three ways to deploy, the pipelines, updating, the backups and the restores (`reasonr-deploy`).
+9. [Debugging and operating](debugging.md): the call journal and replay, correcting a record, a search and a call as someone, the debugger, what production never used, tests as scenarios, the model for an agent.
 
 **References,** generated from the release:
 

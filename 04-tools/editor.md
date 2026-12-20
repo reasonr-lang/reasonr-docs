@@ -23,6 +23,10 @@ code --install-extension reasonr-*.vsix
 
 `reasonr` must be on `PATH`, or the setting `reasonr.server.path` names it. VS Code rereads an extension of the same version only after a full restart.
 
+- **The test explorer** lists the model's tests from the language server and runs one or several with `reasonrd test --run` (the setting `reasonr.test.command` names the engine), showing a failure at its step's line.
+- **The debugger** (`reasonr`) starts `reasonrd debug`: a test, from the test explorer's Debug run or a launch configuration, stops at the breakpoints on the model's lines ([debugging](debugging.md#the-debugger)).
+- **What production never used**, imported with `reasonr usage import`, is greyed at its lines.
+
 ## Other editors
 
 Configure the editor's LSP client to start `reasonr lsp` for `*.rr` files, with the project's directory (the one with `reasonr.yaml`) as the workspace's root. The server reads the project's modules from the module cache, so run `reasonr mod download` first.

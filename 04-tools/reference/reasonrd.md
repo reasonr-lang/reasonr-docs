@@ -355,6 +355,103 @@ Usage of reasonrd context move:
     	the model module directory
 ```
 
+## replay
+
+```text
+Usage of reasonrd replay:
+  -config string
+    	the engine configuration (default "engine.yaml")
+  -entity string
+    	the entity whose last event's unit is replayed: Type:id
+  -event string
+    	with --entity: the event, its last one
+  -format string
+    	text or json (default "text")
+  -model string
+    	the model module directory
+  -no-keys
+    	the personal values stay sealed, as a package without the keys has them
+  -position int
+    	the unit of work's position
+  -tenant string
+    	the tenant (default "default")
+```
+
+## entity correct
+
+```text
+Usage of reasonrd entity correct:
+  -config string
+    	the engine configuration (default "engine.yaml")
+  -model string
+    	the model module directory
+  -operator string
+    	the operator, named in the history and the log ($USER by default)
+  -reason string
+    	why: kept in the history
+  -set value
+    	a field and its value (canonical JSON, or a string's text); repeated
+  -tenant string
+    	the tenant (default "default")
+```
+
+## query
+
+```text
+Usage of reasonrd query:
+  -config string
+    	the engine configuration (default "engine.yaml")
+  -model string
+    	the model module directory
+  -operator string
+    	the operator, named in the history and the log ($USER by default)
+  -tenant string
+    	the tenant (default "default")
+```
+
+## call
+
+```text
+Usage of reasonrd call:
+  -as string
+    	the actor the call is sent as: Type:id
+  -config string
+    	the engine configuration (default "engine.yaml")
+  -model string
+    	the model module directory
+  -operator string
+    	the operator, named in the history and the log ($USER by default)
+  -role value
+    	a role the caller holds; repeated
+  -tenant string
+    	the tenant (default "default")
+```
+
+## debug
+
+```text
+reasonrd debug: the debugger an editor starts, on stdin and stdout (Debug Adapter Protocol)
+```
+
+## usage report
+
+```text
+Usage of reasonrd usage report:
+  -config string
+    	the engine configuration (default "engine.yaml")
+  -format string
+    	text or json (default "text")
+  -model string
+    	the model module directory
+  -operator string
+    	the operator, named in the history and the log ($USER by default)
+  -tenant string
+    	the tenant (default "default")
+  -window string
+    	the window: units that ran in none of it are unused (telemetry.usage.window by default)
+reasonrd usage report --config engine.yaml --model <dir> [--tenant t] [--window 30d] [--format text|json]
+```
+
 ## dispatch
 
 ```text
