@@ -35,6 +35,7 @@ A diagnostic is a code, a place and a message; many carry **fixes**, text edits 
 | `reasonr texts check --lang es` or `reasonr check --texts es [--texts-app App]` | fails on a text missing or stale |
 | `reasonr graph --app Taxi` | an app's screens and navigation |
 | `reasonr states [Type]` | the state machines as diagrams |
+| `reasonr specs` | the OpenSpec specification traced to the tests: a scenario without its test, a test that names no scenario ([testing](testing.md#specifications)) |
 | `reasonr check --suggest-sensitive --presidio URL` | the parameters not marked whose test and demo values look personal to Presidio's analyzer |
 | `reasonr sensitive` | the sensitive data map: fields and parameters by subject, where values go, where a subject is forgotten |
 | `reasonr extract Dispatch` | what changes if a bounded context runs as its own process |
