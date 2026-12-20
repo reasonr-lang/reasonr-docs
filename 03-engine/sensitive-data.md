@@ -67,6 +67,23 @@ egress:
 
 Free text no recognizer could scan — none configured, or the analyzer down — is never sent as it is: `mask` replaces it whole with `⟨text, not scanned⟩`, `block` refuses the call. [The delivery](../04-tools/delivery.md) places Presidio's analyzer as the dependency `presidio`.
 
+## A value's sensitive fields
+
+A field that is `@sensitive` in a value object stays encrypted wherever the value goes. A parameter `profile Profile` whose type marks `email` and `phone` keeps those two encrypted in the event store, the calls' journal and the outbox, under the key of the event's or the command's entity, and the profile's other fields plain. The parameter itself needs no mark. After `forget` the two read `none` and the rest of the value stays. The engine looks through value objects nested in values, not through lists of them: a `list<Contact>` parameter is marked `@sensitive` as a whole.
+
+### How to check
+
+**Ask the agent:** "Pass a value with a sensitive field in a plain command parameter, raise an event with it, and show that the store holds the field encrypted and that forgetting erases it."
+
+**In the terminal:**
+
+```sh
+reasonr check src            # no W1021 for profile.email: the field is sensitive in Profile
+reasonrd test src
+```
+
+In PostgreSQL the event's row in `ev_events` holds the profile with `email: null` and a ciphertext named `profile.email` beside it.
+
 ## When the marking changes
 
 When a field becomes or stops being `@sensitive`, `reasonrd migrate` (and the server's start) encrypts or decrypts its values in rows and rebuilds the blind indexes. Events already in the outbox and the event store stay as they were: the subject of an old parameter cannot be recovered, so `forget` does not reach those values. If they must go, the journal is cleaned with the database's tools.
