@@ -27,6 +27,14 @@ In a project, `reasonr test` with the same flags runs on the platform's engine.
 
 `--driver api,web` is a pipeline: each test runs through the API, then through the apps, once per place of its steps. `--driver desktop` runs the web driver through the [desktop shell](../03-engine/interface.md#the-desktop-app) — its proxy in front of the engine, its bridge in the page — on the apps marked `@platforms(…, desktop)`; the system's webview takes no remote control, so the browser stands for it. `--parallel` sets how many tests run at once (the cores by default). `--config engine.yaml` runs the API and web drivers on the platform's real stores, each test in its own tenant of one database.
 
+## Specifications
+
+A project that keeps its specification in [OpenSpec](https://github.com/Fission-AI/OpenSpec)'s form — `openspec/specs/<capability>/spec.md`, the changes under `openspec/changes/<change>/` — has its scenarios as acceptance tests: a scenario's `#### Scenario: <name>` is a `test "<name>"`. `reasonr specs` reads the living specs and the open changes (not the archived ones, nor a removed requirement's scenarios) and fails on a scenario without its test and on a test that names no scenario, so the specification people read and the tests the model passes stay one.
+
+```sh
+reasonr specs src                  # the scenarios against the tests, both ways
+```
+
 ## Coverage
 
 `--coverage` takes any of:

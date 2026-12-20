@@ -24,4 +24,4 @@ The main loop is a `switch` on the opcode in one function, which gives predictab
 
 ### 29.3. Compiling to Go (future)
 
-The same IR is translated to Go code. It can be built as `-buildmode=plugin` (Linux and macOS, one Go version, no unloading) or linked into the engine binary. The interpreter stays the reference: tests run in both modes, and the UoWs must match.
+The same IR is translated to Go code. It can be built as `-buildmode=plugin` (Linux and macOS, one Go version, no unloading) or linked into the engine binary. The interpreter stays the reference: tests run in both modes, and the UoWs must match. Measured before it is built (compiler plan 0055, 2026-12-20): the interpreter's own time is about 2 % of a command's CPU on PostgreSQL and 6 % in an engine kind whose state is in memory, and about half of it is the dispatch a compiled program would remove — so it is not built until a model shows otherwise.

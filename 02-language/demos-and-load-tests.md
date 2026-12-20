@@ -80,7 +80,7 @@ The load's shape is the runner's flags, not the language:
 | `reasonrd perf soak --rate 50/s --duration 4h --window 10m` | the `then` checks in every window: a leak or a slowdown fails the window it shows in |
 | `reasonrd perf scalability --configs one.yaml,three.yaml` | the capacity of each configuration, each server in process |
 
-A fake answers as fast as the test server runs it; `integrations: { Matching: { type: fake, delay: 50ms..200ms } }` makes it answer after a pause in the range, as the real system would. `reasonrd test --bench` measures the `when` step of every acceptance test in memory — ns/op and allocs/op, `--baseline` failing a step 20 % slower.
+A fake answers as fast as the test server runs it; `integrations: { Matching: { type: fake, delay: 50ms..200ms } }` makes it answer after a pause in the range, as the real system would. `reasonrd test --bench` measures the `when` step of every acceptance test in memory — ns/op and allocs/op, `--baseline` failing a step 20 % slower. `--cpuprofile cpu.prof` on `reasonrd test` and `reasonrd perf` writes a CPU profile of the run (the test-mode server in the process among it) for `go tool pprof`: where a command's time goes — the interpreter, the store's driver, the engine.
 
 The load is an open model: paths start on schedule at the rate, so a slow server neither lowers the load nor hides its latency. The server is a test-mode server on the `--config` stores, or `--url`, with an ephemeral tenant per test. The report (`--format json`) is also the next run's `--baseline`; exit code 1 means a `then` check failed.
 
