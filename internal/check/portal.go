@@ -7,7 +7,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/tycheg/reasonr-docs/internal/md"
+	"github.com/reasonr-lang/reasonr-docs/internal/md"
 )
 
 // Portal is the address of the documentation's portal (compiler plan

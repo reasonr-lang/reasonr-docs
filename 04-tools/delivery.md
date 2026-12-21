@@ -56,7 +56,7 @@ The secrets never enter a repository: Ansible looks them up as it runs, and in K
 
 ## The pipelines
 
-A product's CI calls `reasonr-deploy`'s pipelines; `reasonr new --ci github|gitlab` writes the calls. On GitHub they are reusable workflows (`uses: tycheg/reasonr-deploy/.github/workflows/model.yml@vX.Y.Z`), on GitLab CI/CD components (or `include: remote` of `templates/<name>.yml`):
+A product's CI calls `reasonr-deploy`'s pipelines; `reasonr new --ci github|gitlab` writes the calls. On GitHub they are reusable workflows (`uses: reasonr-lang/reasonr-deploy/.github/workflows/model.yml@vX.Y.Z`), on GitLab CI/CD components (or `include: remote` of `templates/<name>.yml`):
 
 | | What it does |
 |---|---|
@@ -78,7 +78,7 @@ A model's release thus reaches staging with no step by hand: its tag opens the p
 | What | How |
 |---|---|
 | The model, the integrations, the interface | their releases, promoted by merge requests |
-| The framework | Renovate with `reasonr-deploy`'s preset (`extends: ["github>tycheg/reasonr-deploy//renovate/default"]`): every pin of a ReasonR release in one merge request per repository, merged when green |
+| The framework | Renovate with `reasonr-deploy`'s preset (`extends: ["github>reasonr-lang/reasonr-deploy//renovate/default"]`): every pin of a ReasonR release in one merge request per repository, merged when green |
 | A dependency | its version in `environment.yaml`, updated an instance at a time; PostgreSQL's major update below |
 
 ## Updates without a stop

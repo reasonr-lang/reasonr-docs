@@ -39,7 +39,7 @@ aggregate Service(Archivable)
 # reasonr.yaml
 src: src
 requires:
-  github.com/tycheg/reasonr-auth: v0.3.0   # sign-in through Keycloak
+  github.com/reasonr-lang/reasonr-auth: v0.3.0   # sign-in through Keycloak
 ```
 
 ## Read it

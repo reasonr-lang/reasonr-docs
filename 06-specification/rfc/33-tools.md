@@ -13,7 +13,7 @@
 | `reasonr build [--dump-schema] [--dump-ui] [--dump-impact] [--ui-types]` | Building the model; the schema for compatibility checks; the interface program; the test impact analysis graph (§27.4); TypeScript types for primitive implementations (§31.4) |
 | `reasonr impact [--base ref] [--format json] [--allow-test-changes test]` | The tests of each model a change affects, and why; an error — a flag added while an old test changed (§27.4) |
 | `reasonrd openapi --integrations` | The OpenAPI of the integration service contract (§18) |
-| `reasonr-ui dev\|test\|build\|types\|typecheck` | The platform UI build (package `@tycheg/reasonr-vite`): primitive implementations, their tests, a dev server with a proxy to the engine and the primitives page `/ui/_primitives`, a build with a manifest, interfaces from the model |
+| `reasonr-ui dev\|test\|build\|types\|typecheck` | The platform UI build (package `@reasonr/vite`): primitive implementations, their tests, a dev server with a proxy to the engine and the primitives page `/ui/_primitives`, a build with a manifest, interfaces from the model |
 | `reasonrd check [--config engine.yaml]`; `reasonr-build [-f components.yaml]` | The engine configuration against the models: the base one and with extensions (§31.1); a server with its own set of adapters, built from a manifest |
 | `reasonrd migrate [--run <migration>]` | Migrations: the store schema by the model, manual migrations |
 | `reasonrd sensitive rotate [--from <engine.yaml>]` | Rewrap tenant keys with a new KMS master key (`--from` — a configuration with the previous `crypto.kms`; without it — with a new key version of the same KMS) |

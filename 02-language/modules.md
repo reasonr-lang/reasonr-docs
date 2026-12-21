@@ -6,9 +6,9 @@ A **module** is a part of a model another project uses: authentication, geometry
 # reasonr.yaml of the project
 src: src
 requires:
-  github.com/tycheg/reasonr-auth: v0.7.11
+  github.com/reasonr-lang/reasonr-auth: v0.7.11
 replace:                                   # a local checkout while changing it
-  github.com/tycheg/reasonr-auth: ../reasonr-auth
+  github.com/reasonr-lang/reasonr-auth: ../reasonr-auth
 ```
 
 ```rr skip
@@ -39,7 +39,7 @@ Modules are fetched by git tag into the module cache (`REASONR_MODCACHE`, by def
 | Module | What it gives |
 |---|---|
 | [Authentication](../05-modules/README.md) (`reasonr-auth`) | the `Auth` context: users, people's sign-in through Keycloak by password or phone, invitations, machines and agents, the realm generated from the model |
-| [Pilot geometry](https://github.com/tycheg/pilot-geo) (`pilot-geo`) | the native modules `Earth` and `H3` |
+| [Pilot geometry](https://github.com/reasonr-lang/pilot-geo) (`pilot-geo`) | the native modules `Earth` and `H3` |
 
 [Part 5](../05-modules/README.md) describes each.
 

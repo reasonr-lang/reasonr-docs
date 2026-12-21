@@ -15,11 +15,11 @@ The engine's core adds the memory stores, the HTTP ingress, the `oidc`, `jwt` an
 ## Getting it
 
 ```sh
-go install github.com/tycheg/reasonr-dist/cmd/reasonrd@v0.7.11
+go install github.com/reasonr-lang/reasonr-dist/cmd/reasonrd@v0.7.11
 v=0.7.11; a=reasonrd_${v}_$(go env GOOS)_$(go env GOARCH).tar.gz
-curl -fsSLO https://github.com/tycheg/reasonr-dist/releases/download/v$v/$a
-curl -fsSL https://github.com/tycheg/reasonr-dist/releases/download/v$v/SHA256SUMS | grep " $a$" | shasum -a 256 -c -
-docker pull ghcr.io/tycheg/reasonrd:$v
+curl -fsSLO https://github.com/reasonr-lang/reasonr-dist/releases/download/v$v/$a
+curl -fsSL https://github.com/reasonr-lang/reasonr-dist/releases/download/v$v/SHA256SUMS | grep " $a$" | shasum -a 256 -c -
+docker pull ghcr.io/reasonr-lang/reasonrd:$v
 ```
 
 The official builds (linux amd64 and arm64 with glibc 2.36 or later, macOS arm64) are built with cgo and `-trimpath`, so they load binary plugins; one built from source with `go install` loads a plugin built for it with `reasonr-build --host`. `engine.example.yaml` (in memory) and `engine.postgres.yaml` in the repository are starting points for a configuration.

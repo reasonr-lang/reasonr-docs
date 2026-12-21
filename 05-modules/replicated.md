@@ -13,7 +13,7 @@ engine: replicated
 plugins: [./replicated_0.7.11_reasonrd-0.7.11_linux_amd64.so]   # relative to this file
 ```
 
-In an image: `FROM ghcr.io/tycheg/reasonrd:<version>` and the plugin copied into `/opt/reasonr/plugins/`. The plugin loads only into the `reasonrd` it was built for. A platform may also link the kind by a manifest of its own (`github.com/tycheg/reasonr-replicated/src/cli` and `…/src/dragonboat`), fetching the private module with `GOPRIVATE` and git credentials.
+In an image: `FROM ghcr.io/reasonr-lang/reasonrd:<version>` and the plugin copied into `/opt/reasonr/plugins/`. The plugin loads only into the `reasonrd` it was built for. A platform may also link the kind by a manifest of its own (`github.com/reasonr-lang/reasonr-replicated/src/cli` and `…/src/dragonboat`), fetching the private module with `GOPRIVATE` and git credentials.
 
 ## Configuration
 

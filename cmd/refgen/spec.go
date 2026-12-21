@@ -16,7 +16,7 @@ import (
 // at its tag (make deps). The specification is this repository's own
 // (06-specification/rfc), its example models the compiler's.
 
-const compiler = "github.com/tycheg/reasonr-compiler"
+const compiler = "github.com/reasonr-lang/reasonr-compiler"
 
 var compilerDir = flag.String("compiler", ".deps/reasonr-compiler", "a checkout of the compiler at the release the documentation describes")
 
@@ -27,7 +27,7 @@ var copies = map[string]string{
 
 // docsURL is this repository on GitHub: the compiler's documents link the
 // specification there, and the copies link it relatively.
-const docsURL = "https://github.com/tycheg/reasonr-docs/blob/main/"
+const docsURL = "https://github.com/reasonr-lang/reasonr-docs/blob/main/"
 
 func cheatsheet() (map[string]string, error) {
 	dir := *compilerDir
@@ -90,7 +90,7 @@ func relink(text, src, dst, version string, files map[string]string) string {
 			if !strings.Contains(path.Base(target), ".") {
 				kind = "tree"
 			}
-			return fmt.Sprintf("](https://github.com/tycheg/reasonr-compiler/%s/%s/%s%s)", kind, version, target, anchor)
+			return fmt.Sprintf("](https://github.com/reasonr-lang/reasonr-compiler/%s/%s/%s%s)", kind, version, target, anchor)
 		})
 	}
 	return strings.Join(lines, "\n")

@@ -4,7 +4,7 @@ An AI agent writes most of a model; you decide what it should do and whether it 
 
 ## 1. Give it the skills
 
-The agent learns ReasonR from the skills in [reasonr-skills](https://github.com/tycheg/reasonr-skills) and from the compiler's own help (`reasonr docs`, `reasonr diag explain`). Copy the skills into your project once (for Claude Code: `.claude/skills/`), and connect the tools ([lesson 0.3](3-install-and-loop.md#connect-the-agent)), so the agent checks, tests and runs the model itself. See [agents](../../04-tools/agents.md).
+The agent learns ReasonR from the skills in [reasonr-skills](https://github.com/reasonr-lang/reasonr-skills) and from the compiler's own help (`reasonr docs`, `reasonr diag explain`). Copy the skills into your project once (for Claude Code: `.claude/skills/`), and connect the tools ([lesson 0.3](3-install-and-loop.md#connect-the-agent)), so the agent checks, tests and runs the model itself. See [agents](../../04-tools/agents.md).
 
 ## 2. State the requirement
 

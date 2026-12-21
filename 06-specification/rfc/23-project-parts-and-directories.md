@@ -85,9 +85,9 @@ A **module** is a unit of distribution that is embedded into a project: bounded 
 
 ```yaml
 requires:
-  github.com/tycheg/reasonr-auth: v0.1.0
+  github.com/reasonr-lang/reasonr-auth: v0.1.0
 replace:                                   # a local module directory: development
-  github.com/tycheg/reasonr-auth: ../../../auth
+  github.com/reasonr-lang/reasonr-auth: ../../../auth
 ```
 
 - The bounded contexts of a module compile into the project program together with its own: one unit of work, one store. Module tests are not part of the project.

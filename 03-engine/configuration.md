@@ -118,7 +118,7 @@ A setting that is a secret has a `…_env` twin naming an environment variable (
 | local work (`reasonrd dev`) | nothing, or the platform's debug configuration with its real database (`engine.dev.yaml`) |
 | production | real stores, a key store, sign-in, the published API, the tenants |
 
-The pilot's `pilot-platform` has all three ([pilot-docs](https://github.com/tycheg/pilot-docs)).
+The pilot's `pilot-platform` has all three ([pilot-docs](https://github.com/reasonr-lang/pilot-docs)).
 
 ## Files on S3
 

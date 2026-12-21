@@ -11,9 +11,9 @@ app(staff) Desk
 
 | Part | What |
 |---|---|
-| `@tycheg/reasonr-core` | what the web and the phone share: the app API, the screen descriptions and their state, the forms, the texts, the receipts |
-| `@tycheg/reasonr-mobile` | the app shell (`Root`: the menu, a stack of screens, the messages, the test sign-in), the phone's host (a label is the element's `testID` and accessibility label), the automatic interface, the `reasonr-mobile` tool |
-| `@tycheg/reasonr-std-mobile` | the [standard catalog](../02-language/catalog.md) on React Native: the same properties as the web's |
+| `@reasonr/core` | what the web and the phone share: the app API, the screen descriptions and their state, the forms, the texts, the receipts |
+| `@reasonr/mobile` | the app shell (`Root`: the menu, a stack of screens, the messages, the test sign-in), the phone's host (a label is the element's `testID` and accessibility label), the automatic interface, the `reasonr-mobile` tool |
+| `@reasonr/std-mobile` | the [standard catalog](../02-language/catalog.md) on React Native: the same properties as the web's |
 | the driver (a Go plugin) | `reasonrd test --driver mobile` through Appium, and `reasonrd mobile install` |
 
 The standard `reasonrd` links the driver.
@@ -34,7 +34,7 @@ A primitive is a React Native component of the generated props; it puts its labe
 
 The screens come from the engine when the app starts, so a change of the model needs no new build of the app; a change of the catalog does. The build lets the app reach the machine without TLS only at `localhost` and `10.0.2.2` (the emulator's name of the machine).
 
-The phone's services are the primitives': a position reported as the phone moves (in the background with `expo-location`'s task), a photo from the camera or the gallery for a file input (`setPickFile` of `@tycheg/reasonr-std-mobile`, given by the app). Push notifications wait for the stores' accounts; until then the live queries notify while the app is open.
+The phone's services are the primitives': a position reported as the phone moves (in the background with `expo-location`'s task), a photo from the camera or the gallery for a file input (`setPickFile` of `@reasonr/std-mobile`, given by the app). Push notifications wait for the stores' accounts; until then the live queries notify while the app is open.
 
 ## Tests on a phone
 

@@ -19,7 +19,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/tycheg/reasonr-docs/internal/check"
+	"github.com/reasonr-lang/reasonr-docs/internal/check"
 )
 
 type repos map[string]string

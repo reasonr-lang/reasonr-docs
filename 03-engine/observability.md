@@ -1,6 +1,6 @@
 # Observability
 
-An environment says how it is doing and why, before its users do. The engine serves **metrics** for detecting and investigating incidents, writes **logs** at `critical` and `fatal` by default, makes **traces** when they are switched on, and ships the **rules** — percentiles and alerts with their [runbooks](runbooks.md) — and the **dashboards** made from the model. The monitoring stack (Prometheus, Alertmanager, Grafana, OpenSearch, the OpenTelemetry collector) is a dependency `reasonr-deploy` places beside an environment. Plan [0048](https://github.com/tycheg/reasonr-compiler/blob/main/docs/plans/0048-observability.md).
+An environment says how it is doing and why, before its users do. The engine serves **metrics** for detecting and investigating incidents, writes **logs** at `critical` and `fatal` by default, makes **traces** when they are switched on, and ships the **rules** — percentiles and alerts with their [runbooks](runbooks.md) — and the **dashboards** made from the model. The monitoring stack (Prometheus, Alertmanager, Grafana, OpenSearch, the OpenTelemetry collector) is a dependency `reasonr-deploy` places beside an environment. Plan [0048](https://github.com/reasonr-lang/reasonr-compiler/blob/main/docs/plans/0048-observability.md).
 
 ```yaml
 telemetry:

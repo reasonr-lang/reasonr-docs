@@ -55,9 +55,9 @@ refs:
 # configuration key it accepts.
 deps:
 	rm -rf .deps/reasonr-compiler .deps/reasonr-engine
-	git -c advice.detachedHead=false clone -q --depth 1 --branch $(COMPILER) https://github.com/tycheg/reasonr-compiler .deps/reasonr-compiler
-	git -c advice.detachedHead=false clone -q --depth 1 --branch $(REASONR) https://github.com/tycheg/reasonr-engine .deps/reasonr-engine
+	git -c advice.detachedHead=false clone -q --depth 1 --branch $(COMPILER) https://github.com/reasonr-lang/reasonr-compiler .deps/reasonr-compiler
+	git -c advice.detachedHead=false clone -q --depth 1 --branch $(REASONR) https://github.com/reasonr-lang/reasonr-engine .deps/reasonr-engine
 
 tools:
-	GOBIN=$(BIN) go install github.com/tycheg/reasonr-compiler/cmd/reasonr@$(COMPILER)
-	GOBIN=$(BIN) go install github.com/tycheg/reasonr-dist/cmd/reasonrd@$(REASONR)
+	GOBIN=$(BIN) go install github.com/reasonr-lang/reasonr-compiler/cmd/reasonr@$(COMPILER)
+	GOBIN=$(BIN) go install github.com/reasonr-lang/reasonr-dist/cmd/reasonrd@$(REASONR)

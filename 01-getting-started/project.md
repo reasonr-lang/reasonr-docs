@@ -1,6 +1,6 @@
 # A project
 
-A real system is four parts, each with its own people and usually its own repository. The pilot, a taxi company's dispatch service, is the example: [pilot-docs](https://github.com/tycheg/pilot-docs) walks through it.
+A real system is four parts, each with its own people and usually its own repository. The pilot, a taxi company's dispatch service, is the example: [pilot-docs](https://github.com/reasonr-lang/pilot-docs) walks through it.
 
 | Part | Who writes it | What it is | The pilot's |
 |---|---|---|---|
@@ -63,8 +63,8 @@ src: src
 platform:
   image: fareline-engine:0.7.11
 requires:
-  github.com/tycheg/reasonr-auth: v0.7.11
-  github.com/tycheg/pilot-geo: v0.7.11
+  github.com/reasonr-lang/reasonr-auth: v0.7.11
+  github.com/reasonr-lang/pilot-geo: v0.7.11
 ```
 
 - `src` is the sources' directory. Without a path, `reasonr check`, `fmt` and `build` take it.

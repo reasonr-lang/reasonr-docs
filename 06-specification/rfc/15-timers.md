@@ -347,7 +347,7 @@ A module with native code is a ReasonR module with its declarations and a Go pac
 ```go
 package native
 
-import reasonr "github.com/tycheg/reasonr-compiler"
+import reasonr "github.com/reasonr-lang/reasonr-compiler"
 
 func init() {
 	reasonr.RegisterNative("Earth.distanceKm", func(_ *reasonr.Arena, x []reasonr.Value) (reasonr.Value, error) {

@@ -7,7 +7,7 @@
 | **Date** | 2026-10-02 |
 | **Working name** | ReasonR, files `*.rr` |
 | **Inspired by** | DDD, CQRS, Event Sourcing |
-| **Implementation plan** | [Roadmap](https://github.com/tycheg/reasonr-compiler/blob/main/docs/roadmap.md) |
+| **Implementation plan** | [Roadmap](https://github.com/reasonr-lang/reasonr-compiler/blob/main/docs/roadmap.md) |
 
 The RFC is a file per section. The `rr` blocks whose first line is a path (`# taxi/contexts/Ordering/order.rr`) are the example models of the compiler (`examples/` of reasonr-compiler), and `make check` checks each against the model of the release; every other block parses and is formatted, checked with the release's `reasonr fmt`.
 

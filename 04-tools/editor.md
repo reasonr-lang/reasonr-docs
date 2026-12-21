@@ -16,7 +16,7 @@ The compiler is also a **language server**: `reasonr lsp` speaks the Language Se
 The extension lives in the compiler's repository (`vscode/`) and runs `reasonr lsp`:
 
 ```sh
-git clone https://github.com/tycheg/reasonr-compiler && cd reasonr-compiler/vscode
+git clone https://github.com/reasonr-lang/reasonr-compiler && cd reasonr-compiler/vscode
 npm install && npm run package
 code --install-extension reasonr-*.vsix
 ```

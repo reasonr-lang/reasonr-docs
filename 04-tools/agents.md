@@ -4,7 +4,7 @@ Most of a model is written with an AI agent, and the language is shaped for it: 
 
 ## The skills
 
-The repositories [reasonr-skills](https://github.com/tycheg/reasonr-skills) and `reasonr-ux-skills` hold skills: a directory each with `SKILL.md` and its references, which an agent loads when its description fits the task.
+The repositories [reasonr-skills](https://github.com/reasonr-lang/reasonr-skills) and `reasonr-ux-skills` hold skills: a directory each with `SKILL.md` and its references, which an agent loads when its description fits the task.
 
 | Skill | Teaches |
 |---|---|
