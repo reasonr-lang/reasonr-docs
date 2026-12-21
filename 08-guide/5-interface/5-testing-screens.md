@@ -67,4 +67,4 @@ reasonrd test --driver memory,web --coverage ui,transitions,model examples/clini
 
 In the clinic's reception screen `Visit`, remove the `Edit(Appointment.Cancel)` button and run the web tests. Which test fails, and with what message? Answer: [appendix E, 5.5](../appendix/e-answers.md#55-testing-through-the-screens).
 
-Next: [part 6, the outside world](../6-outside/1-notifications.md).
+Next: [the same lines on many screens](6-patterns-and-templates.md).
