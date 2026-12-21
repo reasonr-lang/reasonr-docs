@@ -79,6 +79,8 @@ A [lesson](../04-tools/training.md) already says each step a person takes and wh
 
 The web runtime starts a first visit's or a feature's tour once, opens a step's screen when it needs no parameters, lights its node and keeps the text beside it; *Skip* ends the tour. What a person finished or skipped is kept in their browser.
 
+A tour with a step that acts plays in a **training tenant**: before its first step the app moves the person, with their own roles, to a new tenant filled by the tour's demo scenario (`@demo("…")` above the tour; else the model's first), under the banner *Training: nothing here is real*, and brings them back when the tour ends. What they do there leaves their own data as it was. For now the engine makes training tenants in test mode (`reasonr dev`, the tests); elsewhere such a tour plays where the person is.
+
 ## Errors
 
 E0720: a tour of an app the model has not, a role it has not, a flag it has not; a step's screen not the app's, an anchor with no node or several, a `do` step not at a command, a step without its text, two tours of one name.
@@ -87,4 +89,4 @@ E0720: a tour of an app the model has not, a role it has not, a flag it has not;
 
 **Ask the agent:** "Add a tour of the dispatch app for a dispatcher's first visit, and a hint on the rides' table." Then open the app as a new dispatcher: the tour starts; the *?* menu lists it and shows the hints.
 
-**In the terminal:** `reasonr check` checks every step against the app; `reasonr build --dump-ui src` shows the tours with each step's node; `reasonrd test --driver web --tours src` plays every tour in a browser, signed in with its first role in a test tenant — each step's text must show and its node light — up to its first step that acts.
+**In the terminal:** `reasonr check` checks every step against the app; `reasonr build --dump-ui src` shows the tours with each step's node; `reasonrd test --driver web --tours src` plays every tour in a browser, signed in with its first role in a test tenant — each step's text must show and its node light — up to its first step that acts, a tour that acts in its training tenant.
