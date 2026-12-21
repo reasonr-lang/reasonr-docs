@@ -83,4 +83,4 @@ E0720: a tour of an app the model has not, a role it has not, a flag it has not;
 
 **Ask the agent:** "Add a tour of the dispatch app for a dispatcher's first visit, and a hint on the rides' table." Then open the app as a new dispatcher: the tour starts; the *?* menu lists it and shows the hints.
 
-**In the terminal:** `reasonr check` checks every step against the app; `reasonr build --dump-ui src` shows the tours with each step's node.
+**In the terminal:** `reasonr check` checks every step against the app; `reasonr build --dump-ui src` shows the tours with each step's node; `reasonrd test --driver web --tours src` plays every tour in a browser, signed in with its first role in a test tenant — each step's text must show and its node light — up to its first step that acts.

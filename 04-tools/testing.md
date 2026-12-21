@@ -61,6 +61,14 @@ reasonrd test-worker --coordinator http://ci-coord:7070 --drivers web --slots 4
 
 The coordinator makes a job of each test and driver and keeps the queue; workers pull jobs, so faster ones take more and late ones join in. A job is leased while its worker runs it; a lost worker's job goes back to the queue, and after two retries it fails as a `fault`. A worker builds the program from its own copy of the module and checks its hash against the job's. `REASONR_TEST_TOKEN` is their shared secret. The report is a local run's.
 
+## Tours
+
+```sh
+reasonrd test --driver web --tours src
+```
+
+It plays every tour of the model's apps instead of the tests ([tours and hints](../02-language/tours-and-hints.md)): signed in with the tour's first role in a test tenant, it starts the tour (by the first visit, or from the help menu), and each step's text must show, its node light and *Next* lead on; a step that acts ends the play, its command being a person's.
+
 ## The manual driver
 
 ```sh
