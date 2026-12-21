@@ -67,7 +67,7 @@ The coordinator makes a job of each test and driver and keeps the queue; workers
 reasonrd test --driver manual --ui pilot-ui/web/dist --notes run.md src
 ```
 
-It serves a checklist: a tester picks any test, the runner prepares its `given` (or, with `--mode steps`, lets the tester click those too), and the tester clicks each step through the apps and marks it passed or not, with a comment. `--ui` serves the apps' own build, and `--notes` writes the run's report with the tester's comments. It is how people accept a release against the same tests the machines run.
+It serves a checklist: a tester picks any test, the runner prepares its `given` (or, with `--mode steps`, lets the tester click those too), and the tester clicks each step through the apps and marks it passed or not, with a comment. Each step reads in the words of `reasonr scenarios` — "When the dispatcher, in **Rides**, books a ride: rider name Emma" — with the call under them; a lesson's step leads with its `##` text, and `reasonr check` asks for that text on every `when` step a person takes (W1601) and, in a lesson translated into a language, for its line in that language (W1602). `--ui` serves the apps' own build, and `--notes` writes the run's report with the tester's comments. It is how people accept a release against the same tests the machines run.
 
 ## The report
 

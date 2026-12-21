@@ -69,7 +69,10 @@ reasonr mod verify       # the cache against reasonr.lock
 reasonr test             # the tests on the project's engine (reasonr.yaml's platform)
 reasonr dev              # the platform's debug environment
 reasonr lsp              # the language server, for editors
+reasonr fix --move-owner # a project made before 0.8.0 moved to github.com/reasonr-lang and @reasonr
 ```
+
+Release 0.8.0 moved the framework from `github.com/tycheg` to the organization `github.com/reasonr-lang` and its npm packages from `@tycheg/reasonr-core` to `@reasonr/core`: `reasonr fix --move-owner` rewrites a project's `reasonr.yaml`, its integrations' `go.mod`, imports and sums and its `package.json` and sources (`-n` lists the files first); then `go mod tidy`, `npm install` and `reasonr mod download`. The versions released before stay where they were.
 
 `reasonr new` is described in [a project](../01-getting-started/project.md#start-a-project). `reasonr test` and `reasonr dev` run `reasonrd` (or the platform's image) with the project's sources, passing their flags on: a product engineer never needs to know which engine the project runs on.
 

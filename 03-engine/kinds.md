@@ -25,6 +25,22 @@ Every instance runs calls with the engine's kernel over the main store. A unit o
 
 So a deployment may run many `api` instances and a few `timers,dispatch` ones. The `timers` role runs the due timers of a second in parallel, `stateless: {timer_workers: 16}` at once by default. `reasonrd timers retry` brings back the timers that failed every attempt, and `reasonrd dispatch retry` delivers the dead letters again once the recipient is fixed ([operations](operations.md)).
 
+### The entity cache
+
+Each instance keeps the records it reads by identifier — a command's target, a query's `[id]`, an ACL's reaction — in memory, 256 MB by default, so the next read of an unchanged record does not go to the database:
+
+```yaml
+stateless:
+  cache: 256MB              # 0: none
+  reads: cached             # linearizable: every read from the store
+```
+
+It stays right across instances: an instance's own commit puts the records it wrote at their new versions; the other instances' commits come through the hub's change feed with their keys (the flag `port.changeKeys`), and a changed record is dropped; a command that writes a cached record is checked by the commit's versions and runs again from the store on a conflict; a record a command only read is confirmed with the store before it answers. A query with `after` reads the store until the feed has passed that position; a forgotten subject drops its tenant's records; a lost feed clears the cache. Records of blind writes and sharded counters are not cached. The cache needs the instances' hub (`notifications.hub`): without one an instance would not hear of the others' commits, so it caches nothing — but in test mode's one process. Its metrics are `reasonr_cache_hits_total`, `reasonr_cache_misses_total`, `reasonr_cache_bytes` and `reasonr_cache_dropped_total{reason}` (change, conflict, stale, forget, epoch, size). The other kind's gateways keep the same cache in front of their nodes (`replicated: {cache}`).
+
+On the pilot's evening peak — two instances on PostgreSQL, 20 paths a second each — the store's loads by identifier fell by 39 % and the median call from 2.35 to 1.71 ms: that load books and calls, and most remaining misses are first reads of records just made.
+
+**How to check it:** `curl -s localhost:9100/metrics | grep reasonr_cache_` while a load runs; with `stateless: {cache: 0}` the hits stay at zero and `reasonr_dependency_seconds_count{dependency="main",op="load"}` grows faster.
+
 **A process per context.** `contexts: [Dispatch]` makes a process serve only some bounded contexts; it refuses the others' calls with 421, and a reaction across the border runs from the effect stream in the receiver's process, after commit ([contexts and ACLs](../02-language/contexts-and-acl.md#how-the-engine-runs-it)).
 
 ## replicated

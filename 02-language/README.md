@@ -48,9 +48,11 @@ A page per feature, in reading order. Each says what the feature is for, shows a
 
 28. [Apps and screens](apps-and-screens.md): layouts, binding, access, the automatic interface.
 29. [Primitives](primitives.md): declaring, implementing, defaults; the [standard catalog](catalog.md).
-30. [Texts and languages](texts.md).
+30. [Patterns and page templates](patterns-and-templates.md): fragments and whole screens made from primitives.
+31. [Tours and hints](tours-and-hints.md): guiding a person through an app.
+32. [Texts and languages](texts.md).
 
 ## Tests
 
-31. [Tests](tests.md): given, when, then; drivers, coverage, affected tests.
-32. [Demos and load tests](demos-and-load-tests.md).
+33. [Tests](tests.md): given, when, then; drivers, coverage, affected tests.
+34. [Demos and load tests](demos-and-load-tests.md).
