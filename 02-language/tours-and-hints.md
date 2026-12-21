@@ -67,6 +67,10 @@ tour FirstDispatch(dispatcher) in Dispatch
 
 Each line `step <Screen> [at <anchor>] [label: "…"] [do] "text"` is a step. The screen is one of the app's; `at` points at the one node of it that calls a method (`at Ride.Board`) or shows a field (`at rider`), `label:` choosing one of several. A step **shows** by default: its text and *Next*. A step marked `do` **acts**: it waits for the person to call the node's command, then shows the text of its `then` line.
 
+### From a lesson
+
+A [lesson](../04-tools/training.md) already says each step a person takes and where. `reasonr tour draft --from "Taking an order by phone" src` writes a tour from it: each step with its `##` text becomes a `do` step at the place of the caller's app that calls the step's command, the text the step's. The draft starts only by hand: add `when first visit`, the steps that only show, and shorten what it says.
+
 ## Hints
 
 `@hint("…")` above a layout line or a field. A field's hint shows wherever the field is shown or entered: the row's field of that name, else the field of the type the node binds. In the app the help menu (*?*) switches the help mode, which marks every node with a hint; a click shows it.

@@ -29,6 +29,7 @@ A diagnostic is a code, a place and a message; many carry **fixes**, text edits 
 | `reasonr map [--surface C,…] [--files C] [--find "…"]` | the model for an agent in three levels: the map, the contexts' surfaces, their files; a search ([debugging](debugging.md#the-model-for-an-agent)) |
 | `reasonr mcp --dev` | the same, a command's callers, an entity's tests, the scenarios and the unused as an MCP server's tools |
 | `reasonr scenarios [--lang de] [--format md\|gherkin\|json]` | the tests in words, to read and approve ([debugging](debugging.md#tests-as-scenarios)) |
+| `reasonr tour draft --from "<lesson>"` | a tour from a lesson's steps, to edit ([tours](../02-language/tours-and-hints.md#from-a-lesson)) |
 | `reasonr usage import report.json` | the usage report kept in the module: the editor greys what production never used |
 | `reasonr texts export --lang es [--app App,…] [--format json\|xliff]` | what a language misses, for a translator or an agent ([texts](../02-language/texts.md#translating)) |
 | `reasonr texts import es.json` | the translations into the texts files and `texts.lock` |
