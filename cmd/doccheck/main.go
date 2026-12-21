@@ -4,6 +4,11 @@
 // pilot's the excerpts of its model.
 //
 //	doccheck [-reasonrd path] [-en ../reasonr-docs [-strict]] [-from name=dir]... [root]
+//	doccheck -portal ../reasonr-skills [root]
+//
+// With -portal it checks only the links of another repository's pages to
+// the documentation's portal (https://reasonr.dev/docs/…): each reaches a
+// page of root and its heading.
 package main
 
 import (
@@ -37,10 +42,29 @@ func main() {
 	strict := flag.Bool("strict", false, "with -en: stale and untranslated pages fail the check (a release)")
 	from := repos{}
 	flag.Var(from, "from", "name=dir: a checkout for the excerpts from=name:path (repeated)")
+	portal := flag.String("portal", "", "a directory of another repository: check only its links to the portal against these pages")
 	flag.Parse()
 	root := "."
 	if flag.NArg() > 0 {
 		root = flag.Arg(0)
+	}
+	if *portal != "" {
+		site, err := check.Load(root)
+		if err != nil {
+			fail(err)
+		}
+		problems, n, err := site.PortalLinks(*portal)
+		if err != nil {
+			fail(err)
+		}
+		for _, p := range problems {
+			fmt.Printf("%s:%d: %s\n", filepath.Join(*portal, p.Path), p.Line, p.Msg)
+		}
+		fmt.Printf("%d links to the portal: %d problems\n", n, len(problems))
+		if len(problems) > 0 {
+			os.Exit(1)
+		}
+		return
 	}
 	if *reasonrd == "" {
 		*reasonrd = os.Getenv("REASONRD")

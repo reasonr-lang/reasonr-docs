@@ -171,3 +171,26 @@ func TestAgentFirst(t *testing.T) {
 		t.Errorf("a good lesson or an appendix reported:\n%s", got)
 	}
 }
+
+// TestPortalLinks: a page's path on the portal drops the folders' order and
+// .md; another repository's links to the portal must reach a page and its
+// heading (compiler plan 0057, T7).
+func TestPortalLinks(t *testing.T) {
+	for page, want := range map[string]string{"README.md": "", "02-language/aggregates.md": "language/aggregates/",
+		"08-guide/0-start/README.md": "guide/start/", "08-guide/1-one-thing/2-commands.md": "guide/one-thing/commands/"} {
+		if got := PortalPath(page); got != want {
+			t.Errorf("PortalPath(%s) = %q, want %q", page, got, want)
+		}
+	}
+	site := load(t, map[string]string{"README.md": "# Docs\n\n[A](02-language/a.md)\n", "02-language/a.md": "# A\n\n## The heading\n"})
+	skills := t.TempDir()
+	write(t, skills, map[string]string{"s/SKILL.md": "# S\n\n- [A](https://reasonr.dev/docs/language/a/)\n- [H](https://reasonr.dev/docs/language/a/#the-heading)\n" +
+		"- [X](https://reasonr.dev/docs/language/x/)\n- [Y](https://reasonr.dev/docs/language/a/#nothing)\n- [Other](https://example.com/)\n"})
+	problems, n, err := site.PortalLinks(skills)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if n != 4 || len(problems) != 2 || problems[0].Line != 5 || problems[1].Line != 6 {
+		t.Errorf("%d links, problems %v", n, problems)
+	}
+}

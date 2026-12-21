@@ -7,7 +7,7 @@ REASONR ?= v0.7.11
 BIN := $(CURDIR)/.deps/bin
 export PATH := $(BIN):$(PATH)
 
-.PHONY: check go docs examples examples-web evals refs tools deps
+.PHONY: check go docs examples examples-web evals refs tools deps skills
 
 check: go docs examples evals
 
@@ -38,6 +38,12 @@ evals:
 
 examples-web:
 	$(BIN)/reasonrd test --driver memory,web --coverage ui,transitions,model examples/clinic
+
+# The skills' links to the portal (SKILLS: a checkout of reasonr-skills):
+# each reaches a page here and its heading.
+SKILLS ?= ../reasonr-skills
+skills:
+	go run ./cmd/doccheck -portal $(SKILLS) .
 
 # Rewrites the generated references from the tools and the compiler's
 # checkout (make deps).
