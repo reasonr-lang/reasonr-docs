@@ -77,7 +77,7 @@ A [lesson](../04-tools/training.md) already says each step a person takes and wh
 
 ## How the runtime plays them
 
-The web runtime starts a first visit's or a feature's tour once, opens a step's screen when it needs no parameters, lights its node and keeps the text beside it; *Skip* ends the tour. What a person finished or skipped is kept in their browser.
+The web runtime starts a first visit's or a feature's tour once — or the one the assistant offers when a question names it — opens a step's screen when it needs no parameters, lights its node and keeps the text beside it; *Skip* ends the tour. What a person finished or skipped is kept in their browser.
 
 A tour with a step that acts plays in a **training tenant**: before its first step the app moves the person, with their own roles, to a new tenant filled by the tour's demo scenario (`@demo("…")` above the tour; else the model's first), under the banner *Training: nothing here is real*, and brings them back when the tour ends. What they do there leaves their own data as it was. For now the engine makes training tenants in test mode (`reasonr dev`, the tests); elsewhere such a tour plays where the person is.
 
