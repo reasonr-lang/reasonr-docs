@@ -88,7 +88,7 @@ Besides the binding, a primitive takes parameters, passed by name in the layout:
 |---|---|---|
 | a type variable | a field of that type; repeated per row for a page's rows | `Columns`, `RowActions` of `Table`; the children of `Card` |
 | `params` | an argument of the bound query not passed | `Filters` of `Table` |
-| `inputs` | an input of the bound command | the children of `Form`, `Edit` |
+| `inputs` | an input of the bound command, in a `Section`, `Row` or `Stack` among them too | the children of `Form`, `Edit` |
 | `screens` | a screen, a navigation item | the children of `Menu`, `Tabs` |
 | nothing | primitives only | `Actions` of `Card`, `Toolbar` |
 

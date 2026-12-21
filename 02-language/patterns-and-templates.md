@@ -75,15 +75,73 @@ app(admin) Office
 
 `template Name(param kind, …)` is a pattern for a whole screen: `screen Riders = ListPage(Rider.Find, card: RiderPage)`. Its lines may hold `slot Name` with the lines it shows by default; the screen's lines are the slots it fills, `slot Columns` with the lines under it. A line of the template that holds only slots goes when they stay empty, so an `Actions` part with nothing in it is not drawn. A tenant's `extend Riders.Columns` adds to a slot the screen fills.
 
-The standard library has three:
+The standard library has five:
 
 | Template | Makes | Its slots |
 |---|---|---|
 | `ListPage(rows query, card screen?)` | an action bar and a table of the rows, a click opening the row's card | `Toolbar`, `Filters`, `Columns`, `RowActions` |
 | `CardPage(data query)` | a card of a record, live, its actions, what follows below it | `Fields`, `Actions`, `Below` |
+| `MasterDetail(rows query, data query, open screen)` | a table beside the card of the row opened: the screen itself again with the row's id, an optional parameter its card's query reads | `Filters`, `Columns`, `Fields`, `Actions` |
+| `Wizard(run command)` | a command's inputs in steps, a `Section` each, Back and Next between them, the last one submits | `Steps` |
 | `Dashboard` | a row of figures over the charts | `Tiles`, `Charts` |
 
 They were chosen by counting the pilot's 123 screens: 41 are a card with its fields and actions, 31 a table with its filters and columns.
+
+A list beside its card is one screen: the card reads the screen's optional parameter, and opening a row opens the screen again with the row's id; until then the card waits, empty. A wizard's steps are the sections of its form, each holding its inputs — a form without steps shows the same sections one under another:
+
+```rr
+role admin
+
+aggregate Rider
+  id uuid
+  name string
+  phone string
+
+  index byName(name)
+
+  @mcp("Riders by name")
+  query(admin) Find(text string, pageReq PageRequest) page<RiderRow>
+    return [Rider]
+      .where(name == text)
+      .page(pageReq)
+      .select(RiderRow(riderId: id, name: name))
+
+  @mcp("A rider")
+  query(admin) Card(riderId Rider.Id) RiderRow
+    let r = [riderId]
+    return RiderRow(riderId: riderId, name: r?.name ?? "")
+
+  @create
+  @mcp("Adds a rider")
+  @title("Add a rider")
+  command(admin) Add(riderName string, riderPhone string)
+    added(newName: riderName, newPhone: riderPhone)
+
+  event added(newName string, newPhone string)
+    name = newName
+    phone = newPhone
+
+value RiderRow
+  riderId Rider.Id
+  name string
+
+screen Riders(riderId Rider.Id?) = MasterDetail(Rider.Find, data: Rider.Card, open: Riders)
+  slot Columns
+    name
+
+screen AddRider = Wizard(Rider.Add)
+  slot Steps
+    Section(label: "Who")
+      riderName
+    Section(label: "How to reach")
+      riderPhone
+
+@title("Office") @language(en)
+app(admin) Office
+  Menu
+    Riders
+    AddRider
+```
 
 ## Errors
 
