@@ -76,7 +76,7 @@ A metric counts what the application and the engine do, by the model's names and
 
 ## The replicated kind
 
-**Chosen:** the LMAX design: stateless gateways that number commands, a leader's sequencer that sets their time, smart batching without waiting, a business logic processor that is the engine's own kernel over an in-memory store, a working set of entities hydrated on a miss, uniqueness checked over it with the database as a safety net, idempotency keys in a bounded ring, timers in a wheel, optional storage, projections only in databases, queries at the gateway, the shard table in the cluster's metadata, rollouts by a journal message, dragonboat for the journal, the archive in S3 from the start. **Because** linearizable commands with no conflicts, on the same model. (Plan 0019, decisions 1–14.)
+**Chosen:** a replicated state machine: a cluster agrees on one order of a shard's commands and each node applies them to its state in memory; projections only in databases, queries at the front, rollouts and backups the cluster's own. **Because** linearizable commands with no conflicts, on the same model. (Plan 0019.)
 
 ## The replicated kind is private
 
