@@ -113,6 +113,7 @@ aggregate Ride
   - `name`, the event;
   - `text`, the event's `@title` with its arguments, or its name in words (§14);
   - `at`, the time of the unit of work;
+  - `by`, who made the unit of work: `Context.Type:id` for an actor, `role r` for a caller without one, `system S`, `timer`, `migration`; a call made acting as someone else (§31.3) adds the real caller, `Riders.Rider:… impersonated by Auth.User:…`, and an operator's call `… by operator ann`;
   - `args`, the arguments as text: a string as it is, other values in canonical JSON.
 
   Other fields are E1276. Outside such a query, history is E1275.
