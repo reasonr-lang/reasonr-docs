@@ -7,7 +7,7 @@
 - **A colon is used only to pass arguments:** `driverAssigned(driverId: driverId)`. The only exception is a map literal `["a": 1]`.
 - A field or parameter is declared as `name Type`, with its marks as annotations in front of it: `driver Driver.Id?`, `(@sensitive phoneNumber string)` (§6.5).
 - One statement per line. A long expression may wrap inside parentheses.
-- `#` starts a comment to the end of the line. `##` is a doc comment for the next declaration; it goes to the documentation, `explain` and LSP hints. Interface texts — §22.11.
+- `#` starts a comment to the end of the line. `##` is a doc comment for the next declaration; it goes to the documentation, `explain` and LSP hints. A `##` at the end of the line where a declaration begins documents it too, and so does one at the end of the line its annotations end on (an annotation written on several lines). Interface texts — §22.11.
 
 Why not real YAML: in YAML, expressions, conditions and loops become strings without types and without clear errors. ReasonR takes the visual structure of YAML, but its grammar is its own and strict (see [§28.2](28-compiler.md#282-grammar-ebnf-abridged)).
 
