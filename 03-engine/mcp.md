@@ -36,7 +36,7 @@ The agent then works with the person's roles, scopes and configurable permission
 
 ## Tests
 
-`reasonrd test --driver mcp` runs the acceptance tests as `tools/call`s from each step's caller: a model's agents' view is tested like its API.
+`reasonrd test --driver mcp` runs the acceptance tests' when and then as `tools/call`s from each step's caller: a model's agents' view is tested like its API. Given prepares the data through the API, as the UI drivers do, and a step calling a method hidden from agents (`@mcp(hidden)`, which no tool runs) goes through the API too.
 
 ## Why
 

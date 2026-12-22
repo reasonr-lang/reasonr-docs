@@ -20,7 +20,7 @@ In a project, `reasonr test` with the same flags runs on the platform's engine.
 |---|---|---|
 | `memory` | nothing | the interpreter in process; milliseconds a test |
 | `api` | a test-mode server: started in process on `--config`'s stores, or `--url` | each step as an HTTP call, in an ephemeral tenant per test |
-| `mcp` | the same | each step as an MCP tool call |
+| `mcp` | the same | given through the API, each step of when and then as an MCP tool call (a method hidden from agents, `@mcp(hidden)`, through the API) |
 | `web` | the same, and Chromium (`reasonrd web install`) | `given` through the test API, the `when` step through the apps' places in a browser; `--artifacts dir` keeps screenshots of failures |
 | `mobile` | the same, an Android emulator or an iOS simulator, Appium (`reasonrd mobile install`), the app's build | the `when` step through the apps for phones; see [the apps for phones](../05-modules/mobile.md) |
 | `manual` | a person | a checklist page where a person clicks any test through the apps |
