@@ -80,7 +80,7 @@ A tour whose steps act plays in the person's **training tenant**: their own, of 
 
 - **Who enters it:** only its person, with their own sign-in: the app names it with every call (`X-Reasonr-Tenant`, and a WebSocket's subprotocol `tenant.<name>`). The engine fills it itself, through its own API with a key that never leaves the process; a test sign-in there without it is refused.
 - **What it does not do:** its external requests go nowhere — no card is charged, no push is sent. Its API is the model's whole, as in test mode: no one else is in it.
-- **Several processes:** one fills a person's tenant (a lease in the main store), the others wait for it; the day it was filled is kept beside the stream cursors. A person's tenant of an earlier day is dropped when they train again.
+- **Several processes:** one fills a person's tenant (a lease in the main store), the others wait for it; the day it was filled is kept beside the stream cursors. A person's tenant of an earlier day is dropped when they train again, and after the reset by the sweep: each process looks every quarter of an hour, one at a time drops every training tenant of the days before (a person's who did not come back too) — on PostgreSQL, MongoDB and memory, whose coordinators list their cursors.
 - Its name, `training-<tenant>-<key>-<day>`, says whose it is by a digest and of which day; a configured tenant may not begin with `training-`.
 
 ### How to check
