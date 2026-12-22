@@ -93,7 +93,7 @@ replace:                                   # a local module directory: developme
 - The bounded contexts of a module compile into the project program together with its own: one unit of work, one store. Module tests are not part of the project.
 - A module may require modules too (`reasonr-training` requires `reasonr-auth`: a person signed in is a trainee): they come with it into the project. A module required at two versions is taken at the higher one, as Go's minimal version selection does; the project's `replace` stands for every module, a module's own `replace` is its alone; `reasonr.lock` holds them all.
 - `reasonr mod download` downloads modules into the module cache (`REASONR_MODCACHE`, by default `<user cache>/reasonr/mod`): by git tag, directories read-only, as in Go. Versions and checksums are in `reasonr.lock`; `reasonr mod verify` checks the cache against it. `replace` substitutes a local directory — without the cache and the checksum.
-- A project does not add to a module's model: it translates the model into its own with its ACL, and rules and reactions with an extension.
+- A project does not add to a module's model: it translates the model into its own with its ACL, and rules and reactions with an extension. A project's file in a module's context directory (`contexts/Training/…` beside the module reasonr-training) is refused, as is a context two modules both have.
 
 The first module is authentication through Keycloak (`auth/` of the repository): bounded context `Auth` with a Keycloak user and an account app; the engine checks Keycloak tokens with its built-in `jwt` authentication (the settings are in the module README). An `Auth` user in the taxi is a customer with the same identifier:
 
