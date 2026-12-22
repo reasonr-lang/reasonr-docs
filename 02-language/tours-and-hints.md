@@ -77,7 +77,16 @@ A [lesson](../04-tools/training.md) already says each step a person takes and wh
 
 ## How the runtime plays them
 
-The web runtime starts a first visit's or a feature's tour once — or the one the assistant offers when a question names it — opens a step's screen when it needs no parameters, lights its node and keeps the text beside it; *Skip* ends the tour. What a person finished or skipped is kept in their browser.
+The web runtime starts a first visit's or a feature's tour once — or the one the assistant offers when a question names it — opens a step's screen when it needs no parameters, lights its node and keeps the text beside it; *Skip* ends the tour. What a person finished or skipped is kept in their browser, and in the model when the app has `TourProgress` beside the menu: then a tour does not start again on another device, and a manager sees who took it. With the training module ([reasonr-training](https://github.com/reasonr-lang/reasonr-training)) it is one line:
+
+```rr skip
+app(Auth.User, Organization.Employee) Office
+  TourProgress(progress: Training.Trainee.MyTours, done: done, skipped: skipped, finish: Training.Trainee.FinishTour)
+  Menu
+    Rides
+```
+
+Its query gives the tours taken and skipped (the fields `done` and `skipped`, sets of the tours' names), its command records each one (`tour`, `skipped`); any model's query and command of that shape do. The runtime waits for the query before a tour starts by itself, records each tour when it ends, and records the ones the device took while the model was away — a tour played in a training tenant is recorded at home.
 
 A tour with a step that acts plays in a **training tenant**: before its first step the app moves the person, with their own roles, to a new tenant filled by the tour's demo scenario (`@demo("…")` above the tour; else the model's first), under the banner *Training: nothing here is real*, and brings them back when the tour ends. What they do there leaves their own data as it was. For now the engine makes training tenants in test mode (`reasonr dev`, the tests); elsewhere such a tour plays where the person is. The phone's runtime plays the tours the same way, in a panel over the app. A page a UI test drives starts no tour by itself; `--tours` plays them.
 

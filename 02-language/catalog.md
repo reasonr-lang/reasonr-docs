@@ -74,6 +74,19 @@ A section.
 primitive Section
 ```
 
+### TourProgress
+
+Where the app's tours keep their progress (compiler plan 0059, R4), beside the menu: the tours a person finished and skipped come from the query progress (its fields done and skipped), and the runtime records each tour by the command finish, so a tour does not start again on another device and a manager sees who took it. Without it the device keeps the progress. Shows nothing.
+
+```rr skip
+primitive TourProgress<V value>(
+  progress() V,
+  done field<V, set<string>>,
+  skipped field<V, set<string>>,
+  finish(tour string, skipped bool) command,
+)
+```
+
 ### With
 
 The data of a query for the nodes inside, shown by them alone: their arguments come from it by name, and a form inside starts from its values (§22.4), as a booking form starts from the rider's last choices.
@@ -380,10 +393,10 @@ primitive Items<T>
 
 ### Form
 
-A command form on the screen.
+A command form on the screen; its sections group the inputs. steps: a wizard, one section a step with Back and Next, the last one submits.
 
 ```rr skip
-primitive Form
+primitive Form(steps bool = false)
   binds(command)
   children(inputs)
   event done
@@ -718,3 +731,6 @@ default(Scope, TextInput)
 default(set<Permission>, PermissionTree)
 default(set<Scope>, ScopeInput)
 ```
+
+## Page templates (compiler plan 0060): a whole screen made by one,
+

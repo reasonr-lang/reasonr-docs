@@ -23,6 +23,7 @@ Usage:
   reasonr mcp --dev [path]
   reasonr usage import report.json [path]
   reasonr scenarios [--context C] [--lang de] [--format md|gherkin|json] [--affected rev] [--strict] [path]
+  reasonr tour draft --from "<lesson>" [path]   a tour from a lesson's steps and their ## texts, to edit
   reasonr texts export --lang es [--app App,…] [--all] [--format json|xliff] [-o file] [path]
                                  the texts a language misses, for a translator or an agent
   reasonr texts import file [path]   the translations into the model's texts files and texts.lock
@@ -42,6 +43,7 @@ Usage:
   reasonr docs [--all] [topic ...]
   reasonr mod download | verify
   reasonr new [--split] [--ci github|gitlab] [--name n] [--title t] [--module m] [--remote url] [--no-git] dir
+  reasonr fix --move-owner [-n] [path]   a project made before 0.8.0 moved to github.com/reasonr-lang and @reasonr
   reasonr lsp
 
 check checks modules. A module is a directory with *.rr files and

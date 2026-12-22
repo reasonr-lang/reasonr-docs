@@ -18,7 +18,7 @@ Every error (E) and warning (W) of the compiler, by code. `reasonr check` prints
 
 **E06xx:** [E0601](#e0601--self-outside-an-actor) · [E0602](#e0602--access-field-is-not-an-actor-id) · [E0603](#e0603--role-coincides-with-a-field) · [E0604](#e0604--unknown-name-in-access-list) · [E0605](#e0605--access-on-a-private-method) · [E0606](#e0606--field-in-query-or-view-access)
 
-**E07xx:** [E0701](#e0701--invalid-primitive-declaration) · [E0702](#e0702--binding-does-not-fit-the-primitive) · [E0703](#e0703--binding-is-not-a-public-method-or-screen) · [E0704](#e0704--name-not-found-in-the-layout) · [E0705](#e0705--command-target-is-ambiguous) · [E0706](#e0706--value-type-does-not-match-the-parameter) · [E0707](#e0707--no-default-primitive) · [E0708](#e0708--argument-has-no-source) · [E0709](#e0709--invalid-on-transition) · [E0710](#e0710--screen-parameters-are-not-filled) · [E0711](#e0711--me-on-a-screen-of-different-apps) · [E0712](#e0712--invalid-default) · [E0713](#e0713--invalid-text-key) · [E0714](#e0714--invalid-text-placeholder) · [E0715](#e0715--invalid-app) · [E0716](#e0716--invalid-primitive-parameter)
+**E07xx:** [E0701](#e0701--invalid-primitive-declaration) · [E0702](#e0702--binding-does-not-fit-the-primitive) · [E0703](#e0703--binding-is-not-a-public-method-or-screen) · [E0704](#e0704--name-not-found-in-the-layout) · [E0705](#e0705--command-target-is-ambiguous) · [E0706](#e0706--value-type-does-not-match-the-parameter) · [E0707](#e0707--no-default-primitive) · [E0708](#e0708--argument-has-no-source) · [E0709](#e0709--invalid-on-transition) · [E0710](#e0710--screen-parameters-are-not-filled) · [E0711](#e0711--me-on-a-screen-of-different-apps) · [E0712](#e0712--invalid-default) · [E0713](#e0713--invalid-text-key) · [E0714](#e0714--invalid-text-placeholder) · [E0715](#e0715--invalid-app) · [E0716](#e0716--invalid-primitive-parameter) · [E0717](#e0717--a-patterns-or-a-templates-use) · [E0718](#e0718--a-pattern-that-uses-itself) · [E0719](#e0719--a-slot) · [E0720](#e0720--a-tour)
 
 **E08xx:** [E0801](#e0801--invalid-given-step) · [E0802](#e0802--when-must-have-one-action) · [E0803](#e0803--as-is-not-an-actor-or-a-role) · [E0804](#e0804--invalid-then-check) · [E0805](#e0805--invalid-demo-scenario) · [E0806](#e0806--invalid-meanwhile) · [E0807](#e0807--invalid-lesson-or-course) · [E0808](#e0808--a-tests-query-without-its-caller)
 
@@ -42,11 +42,11 @@ Every error (E) and warning (W) of the compiler, by code. `reasonr check` prints
 
 **W12xx:** [W1240](#w1240--no-index-covers-the-search) · [W1270](#w1270--unreachable-state) · [W1280](#w1280--a-counter-that-reads) · [W1290](#w1290--unknown-annotation)
 
-**W13xx:** [W1301](#w1301--node-is-not-available-to-anyone-in-the-app) · [W1302](#w1302--unreachable-screen) · [W1303](#w1303--missing-text-translation) · [W1304](#w1304--the-runtimes-texts-are-missing-in-a-language)
+**W13xx:** [W1301](#w1301--node-is-not-available-to-anyone-in-the-app) · [W1302](#w1302--unreachable-screen) · [W1303](#w1303--missing-text-translation) · [W1304](#w1304--the-runtimes-texts-are-missing-in-a-language) · [W1305](#w1305--an-unused-pattern-or-template)
 
 **W15xx:** [W1501](#w1501--feature-flag-without-a-test)
 
-**W16xx:** [W1601](#w1601--a-lessons-step-without-its-text)
+**W16xx:** [W1601](#w1601--a-lessons-step-without-its-text) · [W1602](#w1602--a-lessons-step-without-its-text-in-a-language)
 
 ## E0001 — unknown character
 
@@ -3385,6 +3385,323 @@ app(Customer) Shop
 
 screen MyOrders
   Table(Order.Mine, size: 50)
+```
+
+## E0717 — a pattern's or a template's use
+
+*Error.* A pattern is used as a layout line and a page template as a whole screen, `screen X = Template(…)`, each with its parameters: the first may be given without its name, the others by name, every one of them, each of its kind — `query` and `command` a method (`Rider.Find`), `screen` a screen's name, `field` a field of the rows, `text` a string, `value` any value. A parameter's kind is one of those six.
+
+With the error:
+
+```rr skip
+role admin
+
+aggregate Rider
+  id uuid
+  name string
+
+  index byName(name)
+
+  @mcp("Riders by name")
+  query(admin) Find(text string, pageReq PageRequest) page<RiderRow>
+    return [Rider]
+      .where(name == text)
+      .page(pageReq)
+      .select(RiderRow(riderId: id, name: name))
+
+value RiderRow
+  riderId Rider.Id
+  name string
+
+pattern SearchList(find query, open screen)
+  Table(find, onOpen: open)
+    Columns
+      name
+
+@title("Office") @language(en)
+app(admin) Office
+  Menu
+    Riders
+
+screen Riders
+  SearchList(Rider.Find)
+
+screen RiderPage(riderId Rider.Id)
+  Section
+```
+
+Fixed:
+
+```rr skip
+role admin
+
+aggregate Rider
+  id uuid
+  name string
+
+  index byName(name)
+
+  @mcp("Riders by name")
+  query(admin) Find(text string, pageReq PageRequest) page<RiderRow>
+    return [Rider]
+      .where(name == text)
+      .page(pageReq)
+      .select(RiderRow(riderId: id, name: name))
+
+value RiderRow
+  riderId Rider.Id
+  name string
+
+pattern SearchList(find query, open screen)
+  Table(find, onOpen: open)
+    Columns
+      name
+
+@title("Office") @language(en)
+app(admin) Office
+  Menu
+    Riders
+
+screen Riders
+  SearchList(Rider.Find, open: RiderPage)
+
+screen RiderPage(riderId Rider.Id)
+  Section
+```
+
+## E0718 — a pattern that uses itself
+
+*Error.* A pattern expands to primitives where it is used; one that uses itself, directly or through another pattern, would expand without end. Write the repeated part as a pattern of its own and use it from both.
+
+With the error:
+
+```rr skip
+role admin
+
+aggregate Rider
+  id uuid
+  name string
+
+  index byName(name)
+
+  @mcp("Riders by name")
+  query(admin) Find(text string, pageReq PageRequest) page<RiderRow>
+    return [Rider]
+      .where(name == text)
+      .page(pageReq)
+      .select(RiderRow(riderId: id, name: name))
+
+value RiderRow
+  riderId Rider.Id
+  name string
+
+pattern Riders(rows query)
+  Table(rows)
+    Columns
+      name
+  Riders(rows)
+
+@title("Office") @language(en)
+app(admin) Office
+  Menu
+    RiderList
+
+screen RiderList
+  Riders(Rider.Find)
+```
+
+Fixed:
+
+```rr skip
+role admin
+
+aggregate Rider
+  id uuid
+  name string
+
+  index byName(name)
+
+  @mcp("Riders by name")
+  query(admin) Find(text string, pageReq PageRequest) page<RiderRow>
+    return [Rider]
+      .where(name == text)
+      .page(pageReq)
+      .select(RiderRow(riderId: id, name: name))
+
+value RiderRow
+  riderId Rider.Id
+  name string
+
+pattern Riders(rows query)
+  Table(rows)
+    Columns
+      name
+
+@title("Office") @language(en)
+app(admin) Office
+  Menu
+    RiderList
+
+screen RiderList
+  Riders(Rider.Find)
+```
+
+## E0719 — a slot
+
+*Error.* A slot is a template's place a screen fills: `slot Actions` among the template's lines, with the lines it shows by default; a screen made by the template holds only the slots it fills, each one the template has. A slot elsewhere — in a screen of its own layout, a slot the template lacks — fills nothing.
+
+With the error:
+
+```rr skip
+role admin
+
+aggregate Rider
+  id uuid
+  name string
+
+  index byName(name)
+
+  @mcp("Riders by name")
+  query(admin) Find(text string, pageReq PageRequest) page<RiderRow>
+    return [Rider]
+      .where(name == text)
+      .page(pageReq)
+      .select(RiderRow(riderId: id, name: name))
+
+value RiderRow
+  riderId Rider.Id
+  name string
+
+template ListPage(rows query)
+  Table(rows)
+    Columns
+      name
+      slot More
+
+@title("Office") @language(en)
+app(admin) Office
+  Menu
+    Riders
+
+screen Riders = ListPage(Rider.Find)
+  slot Extra
+    riderId
+```
+
+Fixed:
+
+```rr skip
+role admin
+
+aggregate Rider
+  id uuid
+  name string
+
+  index byName(name)
+
+  @mcp("Riders by name")
+  query(admin) Find(text string, pageReq PageRequest) page<RiderRow>
+    return [Rider]
+      .where(name == text)
+      .page(pageReq)
+      .select(RiderRow(riderId: id, name: name))
+
+value RiderRow
+  riderId Rider.Id
+  name string
+
+template ListPage(rows query)
+  Table(rows)
+    Columns
+      name
+      slot More
+
+@title("Office") @language(en)
+app(admin) Office
+  Menu
+    Riders
+
+screen Riders = ListPage(Rider.Find)
+  slot More
+    riderId
+```
+
+## E0720 — a tour
+
+*Error.* A tour guides a person through an app's screens: it names the app (`in Office`), its roles or actors and, optionally, what starts it (`when first visit`, `when feature <flag>`); each step names one of the app's screens and, with `at`, the one node of it that calls a method (`at Ride.Board`) or shows a field (`at fare`) — `label: "…"` picks one of several. A step marked `do` waits for the person to call a command, so its `at` names a command's node. A tour has a step, a unique name and every step its text.
+
+With the error:
+
+```rr skip
+role admin
+
+aggregate Rider
+  id uuid
+  name string
+
+  index byName(name)
+
+  @mcp("Riders by name")
+  query(admin) Find(text string, pageReq PageRequest) page<RiderRow>
+    return [Rider]
+      .where(name == text)
+      .page(pageReq)
+      .select(RiderRow(riderId: id, name: name))
+
+value RiderRow
+  riderId Rider.Id
+  name string
+
+@title("Riders")
+screen Riders
+  Table(Rider.Find)
+    Columns
+      name
+
+@title("Office") @language(en)
+app(admin) Office
+  Menu
+    Riders
+
+tour FirstLook(admin) in Office
+  step Riders at Rider.Find do "Find a rider"
+```
+
+Fixed:
+
+```rr skip
+role admin
+
+aggregate Rider
+  id uuid
+  name string
+
+  index byName(name)
+
+  @mcp("Riders by name")
+  query(admin) Find(text string, pageReq PageRequest) page<RiderRow>
+    return [Rider]
+      .where(name == text)
+      .page(pageReq)
+      .select(RiderRow(riderId: id, name: name))
+
+value RiderRow
+  riderId Rider.Id
+  name string
+
+@title("Riders")
+screen Riders
+  Table(Rider.Find)
+    Columns
+      name
+
+@title("Office") @language(en)
+app(admin) Office
+  Menu
+    Riders
+
+tour FirstLook(admin) in Office
+  step Riders at Rider.Find "Type a name to find a rider"
 ```
 
 ## E0801 — invalid given step
@@ -8873,6 +9190,84 @@ texts fr
   # … every ui text of std/runtime.rr
 ```
 
+## W1305 — an unused pattern or template
+
+*Warning.* A pattern or a page template the model declares and no screen uses: a leftover of a screen rewritten, or one written before its screens. Use it, or remove it.
+
+With the error:
+
+```rr skip
+role admin
+
+aggregate Rider
+  id uuid
+  name string
+
+  index byName(name)
+
+  @mcp("Riders by name")
+  query(admin) Find(text string, pageReq PageRequest) page<RiderRow>
+    return [Rider]
+      .where(name == text)
+      .page(pageReq)
+      .select(RiderRow(riderId: id, name: name))
+
+value RiderRow
+  riderId Rider.Id
+  name string
+
+pattern Riders(rows query)
+  Table(rows)
+    Columns
+      name
+
+@title("Office") @language(en)
+app(admin) Office
+  Menu
+    RiderList
+
+screen RiderList
+  Table(Rider.Find)
+    Columns
+      name
+```
+
+Fixed:
+
+```rr skip
+role admin
+
+aggregate Rider
+  id uuid
+  name string
+
+  index byName(name)
+
+  @mcp("Riders by name")
+  query(admin) Find(text string, pageReq PageRequest) page<RiderRow>
+    return [Rider]
+      .where(name == text)
+      .page(pageReq)
+      .select(RiderRow(riderId: id, name: name))
+
+value RiderRow
+  riderId Rider.Id
+  name string
+
+pattern Riders(rows query)
+  Table(rows)
+    Columns
+      name
+
+@title("Office") @language(en)
+app(admin) Office
+  Menu
+    RiderList
+
+screen RiderList
+  Riders(Rider.Find)
+```
+
 ## W1501 — feature flag without a test
 
 *Warning.* Code under a flag is covered by tests that enable the flag with a feature line at their start; old tests check the behavior with the flag off and do not change. A flag without such a test ships to production untested.
@@ -8976,4 +9371,73 @@ test "A dispatcher books a ride"
   when
     ## Open Book, enter the rider's name and press Book.
     [r1].Book(riderName: "Emma").as(dispatcher)
+```
+
+## W1602 — a lesson's step without its text in a language
+
+*Warning.* A lesson translated into a language — a step's `##` has a line `[de] …` — shows the trainee in that language the text of each `when` step. A step without its line in that language shows the base language's text there, or only the command's name: give every step the line.
+
+With the error:
+
+```rr skip
+# m.rr
+role dispatcher
+
+aggregate Ride
+  id uuid
+  rider string
+
+  @create
+  command(dispatcher) Book(riderName string)
+    booked(riderName: riderName)
+
+  event booked(riderName string)
+    rider = riderName
+
+# rides.test.rr
+let r1 = new Ride.Id
+let r2 = new Ride.Id
+
+@lesson("Booking a ride")
+test "A dispatcher books a ride"
+  given
+    ## Book the first ride.
+    ## [de] Buche die erste Fahrt.
+    [r1].Book(riderName: "Emma").as(dispatcher)
+  when
+    ## Book another ride.
+    [r2].Book(riderName: "Ann").as(dispatcher)
+```
+
+Fixed:
+
+```rr skip
+# m.rr
+role dispatcher
+
+aggregate Ride
+  id uuid
+  rider string
+
+  @create
+  command(dispatcher) Book(riderName string)
+    booked(riderName: riderName)
+
+  event booked(riderName string)
+    rider = riderName
+
+# rides.test.rr
+let r1 = new Ride.Id
+let r2 = new Ride.Id
+
+@lesson("Booking a ride")
+test "A dispatcher books a ride"
+  given
+    ## Book the first ride.
+    ## [de] Buche die erste Fahrt.
+    [r1].Book(riderName: "Emma").as(dispatcher)
+  when
+    ## Book another ride.
+    ## [de] Buche eine weitere Fahrt.
+    [r2].Book(riderName: "Ann").as(dispatcher)
 ```
