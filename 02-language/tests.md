@@ -142,7 +142,7 @@ The model and its tests are one module here; in a project, tests sit in their co
 | `Query(…).as(who).contains(…)`, `.excludes(…)` | a row of the list or page has these values, or none has |
 | `matches(…)`, `contains(…)` after a `when` query | the same, on the `when` query's result |
 
-An unexpected error fails a test: an error cancels the step's effects and is almost always a bug. An error in a `given` step fails the test and names the step.
+An unexpected error fails a test: an error cancels the step's effects and is almost always a bug. A value a step's arguments build is checked by the call, as a client's: one that breaks its `check` is `invalidArgument(path, rule: "check")`, not a fault of the test. An error in a `given` step fails the test and names the step.
 
 ## Time
 

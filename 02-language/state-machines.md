@@ -79,7 +79,7 @@ aggregate Job
 
 - **`machine(field, transitions)`**: a map from a state to the states it may go to. A state that is no key is final. A type may have several machines, one per enumeration field: a ride's life and its payment. `start: [states]` after the map names the states a record may be created in.
 - **A transition** is the field's change a command makes: its state at the end of the command against the state the machine last saw. A change the map does not allow is the error `wrongTransition(machine, from, next)`, and the call changes nothing.
-- **`@when(states)`** runs a command only in those states; in another the call is `wrongState(machine, current)` before the body runs. `@when(booked, assigned)` lists one machine's states, `@when(status: confirmed, payment: authorized)` several machines'.
+- **`@when(states)`** runs a command only in those states; in another the call is `wrongState(machine, current)` before the body runs. `@when(booked, assigned)` lists one machine's states, `@when(status: confirmed, payment: authorized)` several machines'. A record that does not exist is in no state: the call is `notFound`, so a guarded command never makes a record — approving a vehicle no one added does not add it. The check is the language's: coverage asks no test for it.
 - **`timeout(state, when, what)`**: entering the state sets a timer, leaving it cancels it, so no timer identifier is kept by hand.
   - when: `after: duration` from entering, `at: timestamp` computed from the fields, `every: duration` while in the state;
   - what: `run: command(…)`, a command of the type, or `go: state`, a transition by the built-in event `<field>TimedOut(from, next)`.

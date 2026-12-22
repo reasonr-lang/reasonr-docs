@@ -24,7 +24,7 @@ If a value's short name matches a field, parameter or variable name, they take p
 1. Immutable.
 2. All fields are public.
 3. May have methods that **return** primitives or value objects. Methods are pure: `let`, `if`, `for`, `return` are available, but no effects.
-4. May have `check` invariants. If an API argument violates an invariant, the client gets `invalidArgument`. If an invariant is violated inside logic, it is an execution fault.
+4. May have `check` invariants. If an API argument violates an invariant, the client gets `invalidArgument`. If an invariant is violated inside logic, it is an execution fault. A value an acceptance test's step builds is a client's argument (§27): the call checks it, whatever the driver.
 
 ```rr fragment
 enum Currency

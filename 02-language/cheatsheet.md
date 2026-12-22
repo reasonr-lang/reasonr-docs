@@ -2,7 +2,7 @@
 
 # ReasonR in brief
 
-A cheat sheet of the language for writing a model: the syntax, the catalog and what the language does not have. The full description is the [RFC](../06-specification/rfc/README.md) (§ numbers below); the work loop and the tools are in [AGENTS.md](https://github.com/reasonr-lang/reasonr-compiler/blob/v0.8.0/AGENTS.md). Every `rr` block here parses (`go test ./internal/parser`), and the example in §3 passes `reasonr check` and its tests.
+A cheat sheet of the language for writing a model: the syntax, the catalog and what the language does not have. The full description is the [RFC](https://reasonr.dev/docs/specification/rfc/) (§ numbers below); the work loop and the tools are in [AGENTS.md](https://github.com/reasonr-lang/reasonr-compiler/blob/v0.8.0/AGENTS.md). Every `rr` block here parses (`go test ./internal/parser`), and the example in §3 passes `reasonr check` and its tests.
 
 ## 1. Lexis
 
@@ -255,7 +255,7 @@ What the example shows:
 - **A command may**: raise its events, call its own commands (`searchAgain()`), call another entity's command by id (`[driverId].take(…)`, `[x]?.cmd(…)` only if it exists), create an entity by calling a command on a new id, check existence (`if [x]`, `if ![x]`), notify (`rideBooked(…)`, `to: actorId`, `to: role(dispatcher)`), raise errors, `schedule`/`cancel` timers, send external requests, write or `delete` a projection row, `forget(id)`, `fanout(…)`. **It may not**: read another entity's fields, call a query, wait for an answer, return a value.
 - **Access** in parentheses, any one passes: a role, an actor type (`me` is its id), `self`, a field holding the caller (`customer`); none — any authenticated caller.
 - **A query** returns a value object, `list<V>` or `page<V>`, reads its own type (`[id]` is the record, `[Ride]` the search source) and calls other types' queries; no effects. Every path ends with `return value` or an error and a bare `return`.
-- **A state machine** (§15.1): `machine(field, [state: [next…]])` (`, start: [states]` — the states a record is created in), `timeout(state, after:|at:|every:, go: state|run: cmd())`, `on enter(state)`, `on leave(state)`, `group(name, [states])`, `@when`; a wrong move is `wrongTransition`, a guarded command in another state `wrongState`; the change is checked at the end of a command called from outside the type. `match value` with arms of values and `else`.
+- **A state machine** (§15.1): `machine(field, [state: [next…]])` (`, start: [states]` — the states a record is created in), `timeout(state, after:|at:|every:, go: state|run: cmd())`, `on enter(state)`, `on leave(state)`, `group(name, [states])`, `@when`; a wrong move is `wrongTransition`, a guarded command in another state `wrongState`, on a record that does not exist `notFound`; the change is checked at the end of a command called from outside the type. `match value` with arms of values and `else`.
 - **History** (§15.2): a query returning rows with `name`, `text` (the event's `@title`), `at`, `args` from `history(id, pageReq)` or `history(id, n)`.
 
 ## 4. Searching
@@ -472,7 +472,7 @@ test "A ride nobody takes is cancelled after 10 minutes"
 - Helpers: `file(name: "a.jpg", media: "image/jpeg", size: 1000)`, `faker.name()`, `.phone()`, `.pick(list)`, `.int(a, b)`, `.date(from, to)`; `range(n)`.
 - `@invariant` above an error: it guards an invariant no public calls break; `--coverage model` asks no test for it (and lists it if a test gets it).
 - A race between a command's `prepare` and its unit of work: `meanwhile` right after the `when` command (one with `prepare`, E0806) — its steps run as given steps in between, then the command's unit of work runs on what `prepare` read; `then` checks the guard it hits.
-- **Lessons** (plan 0045): `@lesson("Taking an order by phone")` above a test makes it a lesson a trainee takes in the real apps, with the `##` text above each step as the hint (W1601 asks for one on every `when` step a person takes; `given` is the data the lesson starts from); `course "Dispatcher" (dispatcher)` with the lessons' titles, one a line, in a `*.course.rr` file, groups a role's lessons (E0807).
+- **Lessons** (plan 0045): `@lesson("Taking an order by phone")` above a test makes it a lesson a trainee takes in the real apps, with the `##` text above each step (or at the end of its line — of its last line when it spans several) as the hint (W1601 asks for one on every `when` step a person takes; `given` is the data the lesson starts from); `course "Dispatcher" (dispatcher)` with the lessons' titles, one a line, in a `*.course.rr` file, groups a role's lessons (E0807).
 
 ```rr
 # a Ride with a create command Book(riderName) for the dispatcher assumed
