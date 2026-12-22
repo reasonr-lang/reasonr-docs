@@ -70,6 +70,31 @@ tenants:
 
 A tenant names its model (`extension`, the base without one), and may keep its data in stores of its own (`main`, `analytics`): `reasonrd tenant move` moves it there while it works ([stores](stores.md#a-tenants-own-main-store)). A **demo** tenant accepts a scenario's time offset, runs the fakes of external systems and opens the sign-in portal to anyone, so `reasonrd demo load` can fill it ([demos](../02-language/demos-and-load-tests.md#demos)).
 
+## Training tenants
+
+```yaml
+training: { reset: "04:00", zone: Europe/Berlin }
+```
+
+A tour whose steps act plays in the person's **training tenant**: their own, of the model of the tenant they are in, filled by the tour's demo (`@demo("…")` above the tour, else the model's first) the first time they take such a tour that day. At the reset time it starts again: the next tour that day gets a new one, and the one before goes. Without `training:` such a tour plays where the person is; in test mode every tour gets a new one.
+
+- **Who enters it:** only its person, with their own sign-in: the app names it with every call (`X-Reasonr-Tenant`, and a WebSocket's subprotocol `tenant.<name>`). The engine fills it itself, through its own API with a key that never leaves the process; a test sign-in there without it is refused.
+- **What it does not do:** its external requests go nowhere — no card is charged, no push is sent. Its API is the model's whole, as in test mode: no one else is in it.
+- **Several processes:** one fills a person's tenant (a lease in the main store), the others wait for it; the day it was filled is kept beside the stream cursors. A person's tenant of an earlier day is dropped when they train again.
+- Its name, `training-<tenant>-<key>-<day>`, says whose it is by a digest and of which day; a configured tenant may not begin with `training-`.
+
+### How to check
+
+**Ask the agent:** "Turn on the training tenants in staging and take the dispatch tour that books a ride: then tell me whether the ride is in my real tenant."
+
+**In the terminal:**
+
+```sh
+curl -s -X POST localhost:8080/app/Office/_training -H "Authorization: Bearer $TOKEN" -d '{"tour":"FirstLook"}'
+# {"tenant":"training-default-3f2a9c1b7e44-20261222"}
+curl -s localhost:8080/app/Office/Rides -H "Authorization: Bearer $TOKEN" -H "X-Reasonr-Tenant: training-default-3f2a9c1b7e44-20261222"
+```
+
 ## Telemetry
 
 ```yaml
