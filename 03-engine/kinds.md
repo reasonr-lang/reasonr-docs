@@ -4,11 +4,11 @@ An **engine kind** is how an engine keeps state and orders calls. The model, the
 
 | | stateless (default) | replicated |
 |---|---|---|
-| State | in the main store (PostgreSQL, MongoDB, memory) | in memory on a cluster's nodes, journaled by Raft |
-| A unit of work commits | in one database transaction, with version checks | in the journal of a quorum, executed by one thread |
+| State | in the main store (PostgreSQL, MongoDB, memory) | a replicated state machine on a cluster's nodes |
+| A unit of work commits | in one database transaction, with version checks | once the cluster agreed on its order |
 | Concurrent writes to one record | conflict, rerun on the new state | ordered: no conflicts, no reruns |
-| Instances | any number, all equal | stateless gateways, a cluster of 3 or 5 nodes |
-| Throughput bound by | the database's writes | one thread per shard, in memory |
+| Instances | any number, all equal | a cluster of 3 or 5 nodes |
+| Throughput bound by | the database's writes | a shard's ordered execution, in memory |
 | Where it comes from | the standard `reasonrd` | a binary plugin of the official `reasonrd` (a private module) |
 
 ## stateless

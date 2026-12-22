@@ -121,7 +121,7 @@ postgres: {placement: systemd, version: "19", hosts: [vm2, vm4], cluster: postgr
 
 Remove `from` once the new cluster serves: in Kubernetes the old one is deleted; on Linux services its Patroni is left to its hosts, to stop. In Compose, `reasonr_postgres_drop_previous: true` drops the old one. While the new one fills, the old one's primary holds the subscriptions' slots: in Kubernetes from PostgreSQL 17 its replicas keep them, so it may switch over; otherwise (Compose, or an older major) a switchover of the old cluster loses them, and the update begins again with the new cluster removed, and its WAL archive (`pg<major>` in the backups' bucket), which a new cluster refuses to archive into — the upgrade says so.
 
-**Roles with state.** An engine kind may run a role whose processes keep state — the replicated engine's nodes, each with its journal and snapshots. `engine.state` names it with the ports its instances reach each other at; each instance keeps a directory that outlives it and is updated one at a time, the next only once the one before is ready — caught up with the others; at the first start they start together. `engine.after` runs `reasonrd` commands once after the rollout: the replicated engine's `cluster upgrade`, which changes the model's program under the running cluster at one journal point (the state re-encoded by name, the gateways following):
+**Roles with state.** An engine kind may run a role whose processes keep state — the replicated engine's nodes, each with a directory of its own. `engine.state` names it with the ports its instances reach each other at; each instance keeps a directory that outlives it and is updated one at a time, the next only once the one before is ready — caught up with the others; at the first start they start together. `engine.after` runs `reasonrd` commands once after the rollout: the replicated engine's `cluster upgrade`, which changes the model's program under the running cluster at one journal point (the state re-encoded by name, the gateways following):
 
 ```yaml
 engine:
@@ -135,7 +135,7 @@ engine:
 | The instances | a StatefulSet: a claim each (`volume`), a headless Service naming them | a service each with its volume | a unit each on its `hosts`, its `StateDirectory` |
 | `engine.after` | a hook after Argo CD's sync | a play after the engine's | |
 
-Every engine process is given `REASONR_ROLE` and `REASONR_MEMBERS` (`1=host,2=host,…`), an instance `REASONR_MEMBER` and `REASONR_STATE`; the replicated engine takes them with `replicated.deployed: { raft: 7100, wire: 7200 }`.
+Every engine process is given `REASONR_ROLE` and `REASONR_MEMBERS` (`1=host,2=host,…`), an instance `REASONR_MEMBER` and `REASONR_STATE`; an engine kind with such a role reads them (its own documentation says how).
 
 **The measure.** `reasonr-deploy probe` sends the environment's real API the load of the platform's `deploy/probe.yaml` — what a user does, signed in as a test user — while an update is applied, repeated as the apps repeat, and reports the failed actions, p50 and p99, and the longest gap; it exits 1 above the budget. An answer without its expected text (`expect`) is a failed action too. `--url` and `--sso` reach the API another way (from inside a cluster, where a port forwarded from outside reaches one process only).
 
