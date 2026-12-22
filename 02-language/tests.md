@@ -194,6 +194,8 @@ reasonrd test --affected --base origin/main
 
 In a project, `reasonr test` runs the same on the project's engine.
 
+`--coverage transitions,model,branches` ends with the model's coverage, `model coverage: 81.2%`: of every transition, public command and query, event and error, and every arm of a branch, the share a test took — a module the model requires counted by its own tests, not the model's. In `--format json` each model's `coverage` has the counts and `total`; a module's CI writes it for its badge, and the release's gate holds it to 80 %.
+
 ### Drivers
 
 | Driver | A command | A query | Checks |
