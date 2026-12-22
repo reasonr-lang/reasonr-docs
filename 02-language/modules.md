@@ -6,7 +6,7 @@ A **module** is a part of a model another project uses: authentication, geometry
 # reasonr.yaml of the project
 src: src
 requires:
-  github.com/reasonr-lang/reasonr-auth: v0.7.11
+  github.com/reasonr-lang/reasonr-auth: v0.8.0
 replace:                                   # a local checkout while changing it
   github.com/reasonr-lang/reasonr-auth: ../reasonr-auth
 ```

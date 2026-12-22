@@ -15,8 +15,8 @@ The engine's core adds the memory stores, the HTTP ingress, the `oidc`, `jwt` an
 ## Getting it
 
 ```sh
-go install github.com/reasonr-lang/reasonr-dist/cmd/reasonrd@v0.7.11
-v=0.7.11; a=reasonrd_${v}_$(go env GOOS)_$(go env GOARCH).tar.gz
+go install github.com/reasonr-lang/reasonr-dist/cmd/reasonrd@v0.8.0
+v=0.8.0; a=reasonrd_${v}_$(go env GOOS)_$(go env GOARCH).tar.gz
 curl -fsSLO https://github.com/reasonr-lang/reasonr-dist/releases/download/v$v/$a
 curl -fsSL https://github.com/reasonr-lang/reasonr-dist/releases/download/v$v/SHA256SUMS | grep " $a$" | shasum -a 256 -c -
 docker pull ghcr.io/reasonr-lang/reasonrd:$v

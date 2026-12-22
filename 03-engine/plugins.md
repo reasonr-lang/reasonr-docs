@@ -36,11 +36,11 @@ Its tests run the byte-level suites of `port/porttest` against a live store, bus
 # components.yaml
 module: example.com/acme/engine
 binary: acme-engine
-engine: github.com/reasonr-lang/reasonr-engine v0.7.11
-port: github.com/reasonr-lang/reasonr-engine/port v0.7.11
+engine: github.com/reasonr-lang/reasonr-engine v0.8.0
+port: github.com/reasonr-lang/reasonr-engine/port v0.8.0
 plugins:
-  - github.com/reasonr-lang/reasonr-stateless/src v0.7.11
-  - github.com/reasonr-lang/reasonr-postgres/src v0.7.11
+  - github.com/reasonr-lang/reasonr-stateless/src v0.8.0
+  - github.com/reasonr-lang/reasonr-postgres/src v0.8.0
   - example.com/acme/reasonr-oracle v1.2.0
 replace:
   example.com/acme/reasonr-oracle: ./oracle      # a local checkout while developing
