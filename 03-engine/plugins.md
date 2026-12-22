@@ -6,9 +6,9 @@ The engine is a core and plugins. Each kind of infrastructure is a **port** (a G
 
 | Package | For |
 |---|---|
-| `github.com/tycheg/reasonr-engine/port` (a module with no dependencies) | adapters: the byte-level ports, `registry` (`RegisterStore`, `RegisterBus`, `RegisterKMS`, `RegisterTransport`, `RegisterCodec`, `RegisterCommand`, `RegisterUIBundle`, …) and `porttest`, the conformance suites |
-| `github.com/tycheg/reasonr-engine/kind` | engine kinds and test drivers: `Kind`, `Host`, the kernel, `RegisterKind`, `RegisterDriver` |
-| `github.com/tycheg/reasonr-compiler` (the package `reasonr`) | native modules: `RegisterNative`, `RegisterNativeType` |
+| `github.com/reasonr-lang/reasonr-engine/port` (a module with no dependencies) | adapters: the byte-level ports, `registry` (`RegisterStore`, `RegisterBus`, `RegisterKMS`, `RegisterTransport`, `RegisterCodec`, `RegisterCommand`, `RegisterUIBundle`, …) and `porttest`, the conformance suites |
+| `github.com/reasonr-lang/reasonr-engine/kind` | engine kinds and test drivers: `Kind`, `Host`, the kernel, `RegisterKind`, `RegisterDriver` |
+| `github.com/reasonr-lang/reasonr-compiler` (the package `reasonr`) | native modules: `RegisterNative`, `RegisterNativeType` |
 
 A plugin requires its contract alone and registers itself in `init()`:
 
@@ -16,8 +16,8 @@ A plugin requires its contract alone and registers itself in `init()`:
 package oracle
 
 import (
-	"github.com/tycheg/reasonr-engine/port"
-	"github.com/tycheg/reasonr-engine/port/registry"
+	"github.com/reasonr-lang/reasonr-engine/port"
+	"github.com/reasonr-lang/reasonr-engine/port/registry"
 )
 
 func init() {
@@ -36,11 +36,11 @@ Its tests run the byte-level suites of `port/porttest` against a live store, bus
 # components.yaml
 module: example.com/acme/engine
 binary: acme-engine
-engine: github.com/tycheg/reasonr-engine v0.7.11
-port: github.com/tycheg/reasonr-engine/port v0.7.11
+engine: github.com/reasonr-lang/reasonr-engine v0.7.11
+port: github.com/reasonr-lang/reasonr-engine/port v0.7.11
 plugins:
-  - github.com/tycheg/reasonr-stateless/src v0.7.11
-  - github.com/tycheg/reasonr-postgres/src v0.7.11
+  - github.com/reasonr-lang/reasonr-stateless/src v0.7.11
+  - github.com/reasonr-lang/reasonr-postgres/src v0.7.11
   - example.com/acme/reasonr-oracle v1.2.0
 replace:
   example.com/acme/reasonr-oracle: ./oracle      # a local checkout while developing
@@ -78,7 +78,7 @@ The builder takes the binary's Go, platform, flags and every module's version, a
 
 ## The standard reasonrd
 
-The distribution `reasonr-dist` links the engine with the stateless kind, the PostgreSQL, MongoDB and Kafka adapters, the Vault key service, and the web bundle and test driver. Its releases are built for linux (amd64, arm64) and macOS (arm64) with their checksums, and as the image `ghcr.io/tycheg/reasonrd`.
+The distribution `reasonr-dist` links the engine with the stateless kind, the PostgreSQL, MongoDB and Kafka adapters, the Vault key service, and the web bundle and test driver. Its releases are built for linux (amd64, arm64) and macOS (arm64) with their checksums, and as the image `ghcr.io/reasonr-lang/reasonrd`.
 
 ## Why
 

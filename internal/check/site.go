@@ -13,7 +13,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/tycheg/reasonr-docs/internal/md"
+	"github.com/reasonr-lang/reasonr-docs/internal/md"
 )
 
 // Problem is a finding at a line of a page.

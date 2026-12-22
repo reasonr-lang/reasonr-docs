@@ -13,7 +13,7 @@ import (
 	"strings"
 	"testing/fstest"
 
-	reasonr "github.com/tycheg/reasonr-compiler"
+	reasonr "github.com/reasonr-lang/reasonr-compiler"
 )
 
 // The samples of a page are its rr blocks (CONTRIBUTING.md):

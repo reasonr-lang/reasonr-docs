@@ -68,6 +68,8 @@ The rest of the documentation is the reference: each lesson links the page of it
 - [5.3. Words on the screen](5-interface/3-texts.md)
 - [5.4. When the block you need does not exist](5-interface/4-ordering-a-primitive.md)
 - [5.5. Testing through the screens](5-interface/5-testing-screens.md)
+- [5.6. The same lines on many screens](5-interface/6-patterns-and-templates.md)
+- [5.7. Guiding a person through the app](5-interface/7-tours-and-hints.md)
 
 ## Part 6. The outside world
 

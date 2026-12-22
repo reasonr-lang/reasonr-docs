@@ -105,6 +105,7 @@ limits: { retries: 16, consistency_wait: 2s, idempotency_ttl: 24h }
 | `egress` | what goes to external models: `mode`, `kinds`, `threshold`, `recognizer` (Presidio's analyzer) | [sensitive data](sensitive-data.md#external-models) |
 | `framework` | `flags`: the framework's run-time flags by name (or `REASONR_FLAGS`) | [framework flags](framework-flags.md) |
 | `tenants` | each tenant's `extension`, `demo`, `main` and `analytics` (stores of its own), `theme` (its apps' brand), `execution` (`interpreted`, `compiled`, `differential`) | [operations](operations.md#tenants), [stores](stores.md#a-tenants-own-main-store), [brands](interface.md#brands), [compiled programs](compiled.md#choosing-per-tenant) |
+| `training` | the tours' training tenants outside test mode: `reset` (the time of day each starts again, `04:00`), `zone` (UTC by default) | [operations](operations.md#training-tenants), [tours](../02-language/tours-and-hints.md#how-the-runtime-plays-them) |
 | `telemetry` | `logs` (`format`, `level`), `metrics` (`type: prometheus`, `listen`, `tenants`), `traces` (`type: otlp`, `endpoint` or `endpoint_env`, `sample`, `service`), `calls` (`retention`, or `off`), `usage` (`window`, or `off`; off in test mode unless written) | [operations](operations.md#telemetry), [observability](observability.md), [debugging](../04-tools/debugging.md) |
 | `limits` | `retries` (conflict reruns), `consistency_wait` (`after`), `idempotency_ttl`, `analytics_page` and `analytics_stream` (a report's time: 10 s, 10 min), `call_timeout` (each attempt of a store's or a broker's call: 15 s, then 503 `unavailable`) | [the HTTP API](http-api.md#commands) |
 
@@ -118,7 +119,7 @@ A setting that is a secret has a `…_env` twin naming an environment variable (
 | local work (`reasonrd dev`) | nothing, or the platform's debug configuration with its real database (`engine.dev.yaml`) |
 | production | real stores, a key store, sign-in, the published API, the tenants |
 
-The pilot's `pilot-platform` has all three ([pilot-docs](https://github.com/tycheg/pilot-docs)).
+The pilot's `pilot-platform` has all three ([pilot-docs](https://github.com/reasonr-lang/pilot-docs)).
 
 ## Files on S3
 

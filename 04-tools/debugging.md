@@ -45,6 +45,8 @@ reasonrd usage report --config engine.yaml --model src [--window 30d] [--format 
 reasonr usage import report.json src      # the editor greys the unused, reasonr mcp --dev lists them
 ```
 
+Besides the program's own units it counts each enumeration value a unit writes into a record or an event, each screen the apps open and each place they call through the app API: a value no one ever writes, a screen no one opens and a button no one presses are in the report too, without a line of code.
+
 The report lists the units that never ran in the whole window on any process or version of the program, by their names across releases (an arm by its ordinal in its declaration and the hash of its code: a changed body starts afresh); those younger than the window are "too young to tell", and a command or query marked `@rarely("the year-end closing")` is listed apart with its reason. Removing one stays a person's decision, with its tests.
 
 ## Tests as scenarios

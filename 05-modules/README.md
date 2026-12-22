@@ -9,7 +9,7 @@ The standard modules: what each gives, how it is configured, how it is checked. 
 | [The web](web.md) (`reasonr-web`) | npm packages, engine plugins | the React runtime, the standard catalog, `reasonr-ui`, the web test driver |
 | [The apps for phones](mobile.md) (`reasonr-mobile`) | npm packages, an engine plugin | the React Native runtime, the standard catalog on the phone, `reasonr-mobile`, the mobile test driver |
 | [stateless](stateless.md) (`reasonr-stateless`) | an engine kind | the default engine kind: transactions in the database |
-| [replicated](replicated.md) (`reasonr-replicated`, private) | an engine kind, a binary plugin | a Raft cluster with a single-threaded processor over in-memory state |
+| [replicated](replicated.md) (`reasonr-replicated`, private) | an engine kind, a binary plugin | a replicated state machine: linearizable commands with no conflicts, on the same model |
 | [PostgreSQL](postgres.md) (`reasonr-postgres`) | engine adapters | every store, the notification hub |
 | [MongoDB](mongodb.md) (`reasonr-mongodb`) | engine adapters | every store |
 | [Kafka](kafka.md) (`reasonr-kafka`) | engine adapters | the bus, the requests' transport |

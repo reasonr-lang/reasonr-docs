@@ -20,7 +20,7 @@ In a project, `reasonr test` with the same flags runs on the platform's engine.
 |---|---|---|
 | `memory` | nothing | the interpreter in process; milliseconds a test |
 | `api` | a test-mode server: started in process on `--config`'s stores, or `--url` | each step as an HTTP call, in an ephemeral tenant per test |
-| `mcp` | the same | each step as an MCP tool call |
+| `mcp` | the same | given through the API, each step of when and then as an MCP tool call (a method hidden from agents, `@mcp(hidden)`, through the API) |
 | `web` | the same, and Chromium (`reasonrd web install`) | `given` through the test API, the `when` step through the apps' places in a browser; `--artifacts dir` keeps screenshots of failures |
 | `mobile` | the same, an Android emulator or an iOS simulator, Appium (`reasonrd mobile install`), the app's build | the `when` step through the apps for phones; see [the apps for phones](../05-modules/mobile.md) |
 | `manual` | a person | a checklist page where a person clicks any test through the apps |
@@ -61,13 +61,21 @@ reasonrd test-worker --coordinator http://ci-coord:7070 --drivers web --slots 4
 
 The coordinator makes a job of each test and driver and keeps the queue; workers pull jobs, so faster ones take more and late ones join in. A job is leased while its worker runs it; a lost worker's job goes back to the queue, and after two retries it fails as a `fault`. A worker builds the program from its own copy of the module and checks its hash against the job's. `REASONR_TEST_TOKEN` is their shared secret. The report is a local run's.
 
+## Tours
+
+```sh
+reasonrd test --driver web --tours src
+```
+
+It plays every tour of the model's apps instead of the tests ([tours and hints](../02-language/tours-and-hints.md)): signed in with the tour's first role in a test tenant, it starts the tour (by the first visit, or from the help menu), and each step's text must show, its node light and *Next* lead on; a step that acts ends the play, its command being a person's.
+
 ## The manual driver
 
 ```sh
 reasonrd test --driver manual --ui pilot-ui/web/dist --notes run.md src
 ```
 
-It serves a checklist: a tester picks any test, the runner prepares its `given` (or, with `--mode steps`, lets the tester click those too), and the tester clicks each step through the apps and marks it passed or not, with a comment. `--ui` serves the apps' own build, and `--notes` writes the run's report with the tester's comments. It is how people accept a release against the same tests the machines run.
+It serves a checklist: a tester picks any test, the runner prepares its `given` (or, with `--mode steps`, lets the tester click those too), and the tester clicks each step through the apps and marks it passed or not, with a comment. Each step reads in the words of `reasonr scenarios` — "When the dispatcher, in **Rides**, books a ride: rider name Emma" — with the call under them; a lesson's step leads with its `##` text, and `reasonr check` asks for that text on every `when` step a person takes (W1601) and, in a lesson translated into a language, for its line in that language (W1602). `--ui` serves the apps' own build, and `--notes` writes the run's report with the tester's comments. It is how people accept a release against the same tests the machines run.
 
 ## The report
 

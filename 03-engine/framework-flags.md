@@ -18,14 +18,16 @@ reasonrd flags --format json
 ```
 
 ```text
-port.loadRows            on  (default off; reasonr-engine; since 0.7.11) Load a batch of rows in one round trip (port.RowBatchReader) where the engine reads many rows by identifier
+port.changeKeys          on  (default on; reasonr-engine; since 0.8.0, on 0.8.0, gone 0.8.2) The change feed carries the keys and versions of the records a unit wrote, not only their types
+port.loadRows            on  (default on; reasonr-engine; since 0.7.11, on 0.8.0, gone 0.8.2) Load a batch of rows in one round trip (port.RowBatchReader) where the engine reads many rows by identifier
 ```
 
 Each flag is declared once, in Go, by the repository that owns it, with the release it shipped in switched off (`Since`), the release that turned it on by default (`On`) and the release its old path goes in (`Remove`). A name the binary does not have — a flag removed since, or a typo — is reported and ignored, so a configuration that still sets a removed flag keeps working.
 
 | Flag | Since | What it switches |
 |---|---|---|
-| `port.loadRows` | 0.7.11, off | A store's `LoadRows` (PostgreSQL and MongoDB have it) loads a thousand rows in one round trip where the engine reads many by identifier: `reasonrd tenant move` and `context move` |
+| `port.loadRows` | 0.7.11, off; on from 0.8.0; the old path gone in 0.8.2 | A store's `LoadRows` (PostgreSQL and MongoDB have it) loads a thousand rows in one round trip where the engine reads many by identifier: `reasonrd tenant move` and `context move` |
+| `port.changeKeys` | 0.8.0, on; the old path gone in 0.8.2 | The change feed carries the keys and versions of the records a unit wrote, so the instances' entity caches drop just those ([engine kinds](kinds.md#the-entity-cache)); off, a change drops every cached record of its types — for a rolling update from 0.7.x |
 
 ## Build-time flags
 

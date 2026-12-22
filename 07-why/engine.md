@@ -56,7 +56,7 @@ The decisions behind the engine's abstraction, its stores, its kinds, its plugin
 
 ## Metrics for incidents, not for analytics
 
-A metric counts what the application and the engine do, by the model's names and the outcome, and every one is read by an alert, a runbook or a dashboard; a business value or dimension (an amount, a city) is a report of the analytics store. Two answers to one question would disagree, and a label from the business's values would grow without bound. Logs are at `critical` and `fatal` by default and traces off, because the first occurrence of a problem is counted by its code and named by an alert, and a switch turns detail on for that tenant or method within seconds, kept in the main store so that every process and a restart see it, and expiring by itself so that a forgotten `debug` does not fill the log store. Plan [0048](https://github.com/tycheg/reasonr-compiler/blob/main/docs/plans/0048-observability.md).
+A metric counts what the application and the engine do, by the model's names and the outcome, and every one is read by an alert, a runbook or a dashboard; a business value or dimension (an amount, a city) is a report of the analytics store. Two answers to one question would disagree, and a label from the business's values would grow without bound. Logs are at `critical` and `fatal` by default and traces off, because the first occurrence of a problem is counted by its code and named by an alert, and a switch turns detail on for that tenant or method within seconds, kept in the main store so that every process and a restart see it, and expiring by itself so that a forgotten `debug` does not fill the log store. Plan [0048](https://github.com/reasonr-lang/reasonr-compiler/blob/main/docs/plans/0048-observability.md).
 
 ## The engine assembled at compile time
 
@@ -76,7 +76,7 @@ A metric counts what the application and the engine do, by the model's names and
 
 ## The replicated kind
 
-**Chosen:** the LMAX design: stateless gateways that number commands, a leader's sequencer that sets their time, smart batching without waiting, a business logic processor that is the engine's own kernel over an in-memory store, a working set of entities hydrated on a miss, uniqueness checked over it with the database as a safety net, idempotency keys in a bounded ring, timers in a wheel, optional storage, projections only in databases, queries at the gateway, the shard table in the cluster's metadata, rollouts by a journal message, dragonboat for the journal, the archive in S3 from the start. **Because** linearizable commands with no conflicts, on the same model. (Plan 0019, decisions 1–14.)
+**Chosen:** a replicated state machine: a cluster agrees on one order of a shard's commands and each node applies them to its state in memory; projections only in databases, queries at the front, rollouts and backups the cluster's own. **Because** linearizable commands with no conflicts, on the same model. (Plan 0019.)
 
 ## The replicated kind is private
 

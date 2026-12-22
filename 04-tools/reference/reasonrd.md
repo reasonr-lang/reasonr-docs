@@ -148,6 +148,8 @@ Usage of test:
     	--training: the trainee's team (their base, their role)
   -timeout duration
     	--driver web: waiting for a page element (default 10s)
+  -tours
+    	--driver web: play every tour of the model's apps instead of the tests: each step's text shows, its node lights, Next leads on (compiler plan 0059)
   -trainee string
     	--training: the trainee's id, the product's person taking the lessons
   -trainee-name string

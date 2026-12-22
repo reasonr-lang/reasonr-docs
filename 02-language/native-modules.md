@@ -39,7 +39,7 @@ aggregate Unit
     cell = at
 ```
 
-The compiler checks these against the declarations; running them needs an engine that links the module's Go code. The pilot's [pilot-geo](https://github.com/tycheg/pilot-geo) is a complete module, `H3` and `Earth`.
+The compiler checks these against the declarations; running them needs an engine that links the module's Go code. The pilot's [pilot-geo](https://github.com/reasonr-lang/pilot-geo) is a complete module, `H3` and `Earth`.
 
 ## The rules
 
@@ -55,7 +55,7 @@ A module with native code is a ReasonR module (its declarations) plus a Go packa
 ```go
 package native
 
-import reasonr "github.com/tycheg/reasonr-compiler"
+import reasonr "github.com/reasonr-lang/reasonr-compiler"
 
 func init() {
 	reasonr.RegisterNative("Earth.distanceKm", func(_ *reasonr.Arena, x []reasonr.Value) (reasonr.Value, error) {

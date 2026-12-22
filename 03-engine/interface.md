@@ -40,7 +40,7 @@ Measured on the pilot over PostgreSQL: 1,000 watchers, every change delivered to
 
 ## The web runtime
 
-The built-in build is React and Ant Design (`@tycheg/reasonr-runtime` and `@tycheg/reasonr-std-ui`), and `reasonrd` serves it without Node.js. A platform's own build is served with `ingress[].ui.dir` (or `ui.proxy`, a dev server):
+The built-in build is React and Ant Design (`@reasonr/runtime` and `@reasonr/std-ui`), and `reasonrd` serves it without Node.js. A platform's own build is served with `ingress[].ui.dir` (or `ui.proxy`, a dev server):
 
 ```yaml
 ingress:
@@ -51,7 +51,7 @@ ingress:
 ```
 
 - **Catalogs.** A platform's build has a catalog per design system: `catalogs/<system>/<Primitive>.tsx` for shared primitives and `<Context>/<Primitive>.tsx` for a context's own. An app may have its own catalog (a rider's app on another design system); an implementation is looked up in the app's catalog, then the standard catalog, then the automatic interface.
-- **`reasonr-ui`** (the npm package `@tycheg/reasonr-vite`) builds (`build`), tests (`test`: each implementation has its `<Primitive>.test.tsx`), checks against the generated props (`types`, `typecheck`) and serves with hot reload (`dev`, with the page `/ui/_primitives` that shows every primitive on the model's values).
+- **`reasonr-ui`** (the npm package `@reasonr/vite`) builds (`build`), tests (`test`: each implementation has its `<Primitive>.test.tsx`), checks against the generated props (`types`, `typecheck`) and serves with hot reload (`dev`, with the page `/ui/_primitives` that shows every primitive on the model's values).
 - **At start**, `reasonrd` checks the apps' primitives against the build's manifest (`reasonr-ui.json`) and warns about a web app's primitive no implementation covers (C0016).
 - **Apps for phones** (`@platforms(…, mobile)`): with `ui.mobile` naming the mobile build's `reasonr-mobile.json` (written by `reasonr-mobile manifest`), `reasonrd` warns the same way about a primitive the mobile build does not implement (C0016); the automatic interface draws it.
 - **Maps** (`Map`, `RouteMap`, `ZoneMap`, `CellMap`) draw on `ui.map`: raster `tiles` with their `attribution`, or a vector `style` (and `style_dark` for the dark theme); OpenStreetMap's tiles by default.

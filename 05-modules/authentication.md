@@ -5,7 +5,7 @@
 ```yaml
 # reasonr.yaml
 requires:
-  github.com/tycheg/reasonr-auth: v0.7.11
+  github.com/reasonr-lang/reasonr-auth: v0.7.11
 ```
 
 ```rr skip
@@ -23,7 +23,7 @@ acl Auth
 | the apps | `Account`, a person's own account (`app(User)`); `Accounts`, the people for an administrator (`app(authAdmin)`) |
 | `reasonr-auth` | the tool: `realm`, `apply`, `seed`, `serve` |
 | `identity` | the integration of `Identity` over Keycloak's Admin API, as a Go package or the service `reasonr-auth serve` |
-| `@tycheg/reasonr-auth-web` | the sign-in portal's component |
+| `@reasonr/auth-web` | the sign-in portal's component |
 
 A project keeps its own data about people in its own actors (a rider, an employee), connected by ACLs: `actor Rider = Auth.User`. The project reacts to the module's events, or drives it, in an ACL file in the module's context:
 
@@ -109,7 +109,7 @@ For development, tests, demos and support: at `/ui/`, or in an app without a ses
 - A person's label is the actor's first string field; the second tells apart people with one name.
 
 ```tsx
-import { Portal } from "@tycheg/reasonr-auth-web";
+import { Portal } from "@reasonr/auth-web";
 
 <App primitives={primitives} portal={Portal} />
 ```
@@ -136,7 +136,7 @@ In test mode the portal offers both: signing in as anyone, and "Sign in with an 
 
 ## In Kubernetes
 
-`kubectl apply -k env/k8s` makes a development Keycloak and Mailpit (plain Deployments, non-root, no operator). Each test makes its tenant's realm through the Admin API and deletes it, so one Keycloak serves parallel test workers. In production, Keycloak runs `start` on PostgreSQL with its own hostname behind the ingress, two or more replicas clustered through the database, and keycloak-config-cli imports each tenant's realm; the pilot's platform has such a deployment ([pilot-docs](https://github.com/tycheg/pilot-docs)).
+`kubectl apply -k env/k8s` makes a development Keycloak and Mailpit (plain Deployments, non-root, no operator). Each test makes its tenant's realm through the Admin API and deletes it, so one Keycloak serves parallel test workers. In production, Keycloak runs `start` on PostgreSQL with its own hostname behind the ingress, two or more replicas clustered through the database, and keycloak-config-cli imports each tenant's realm; the pilot's platform has such a deployment ([pilot-docs](https://github.com/reasonr-lang/pilot-docs)).
 
 ## Checking it
 

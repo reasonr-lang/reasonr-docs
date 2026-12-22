@@ -33,7 +33,7 @@ role dispatcher
 - **Declarations have no colons.** A field or parameter is `name Type`; a method is `kind(access) Name(parameters) Result`. A colon only passes an argument, `repriced(amount: newFare)`, or writes a map, `["a": 1]`.
 - **Arguments are passed by name.** `repriced(newFare)` is E0010: a call reads the same whatever the order of parameters.
 - **One statement per line.** A long expression wraps inside parentheses, and a trailing comma is allowed.
-- **Comments.** `#` comments to the end of the line. `##` documents the next declaration: it goes to `reasonr explain`, the editor's hints and the API description.
+- **Comments.** `#` comments to the end of the line. `##` documents the next declaration: it goes to `reasonr explain`, the editor's hints and the API description. A `##` at the end of a declaration's line documents it too, and so does one at the end of its annotations' last line: `@title(\n  "Riders",\n)  ## The riders' app` above `app(Rider) Rider`.
 
 ## Names
 

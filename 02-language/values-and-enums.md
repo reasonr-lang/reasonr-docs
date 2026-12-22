@@ -45,7 +45,7 @@ value GeoPoint
 
 - **Immutable, with public fields.** A value is made by a call with named arguments, `Money(amount: 10, currency: usd)`, and read by its fields, `price.amount`.
 - **Methods are pure:** `let`, `if`, `for` and `return`, no effects. A method is `name(parameters) Result`.
-- **`check(condition)`** is an invariant. A client's argument that breaks it is the error `invalidArgument`; a value the model builds that breaks it is a fault, because the code is wrong.
+- **`check(condition)`** is an invariant. A client's argument that breaks it is the error `invalidArgument(path, rule: "check")`; a value the model builds that breaks it is a fault, because the code is wrong. A test's step is a client: `GeoPoint(lat: 95, lon: 0)` in its arguments is `invalidArgument` on every driver, `error(invalidArgument(path: "basePoint", rule: "check"))`.
 - **Equality is structural:** two values are equal when their fields are.
 - A value's default is each field's default. A value with an identifier field, or whose defaults break a `check`, has none, so a field of its type is optional or has a `= value`.
 

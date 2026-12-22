@@ -1279,6 +1279,29 @@ screen Visit(appointmentId Appointment.Id)
 
 "The reception cancels a visit" fails: the reception has no other place to cancel a visit, so the step reports "the action is not available in the UI". Put the button back, or put it somewhere else the receptionist can reach.
 
+## 5.6. The same lines on many screens
+
+```rr skip
+@title("Doctor")
+screen DoctorPage(doctorId Doctor.Id) = CardPage(Doctor.Card)
+  slot Fields
+    name
+```
+
+The card is live (`CardPage` reads it so) and has no actions: the `Actions` slot left out is not drawn.
+
+## 5.7. Guiding a person through the app
+
+```rr skip
+feature reminders(since: date"2026-12-22")
+
+tour WhatIsNew(receptionist) in Reception
+  when feature reminders
+  step Today at Appointment.Day "Visits now get a reminder the day before"
+```
+
+The tour starts for a receptionist once the flag turns on for them; the help menu lists it after.
+
 ## 6.1. Telling people: notifications
 
 ```rr

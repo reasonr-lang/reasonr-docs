@@ -6,7 +6,7 @@ The compiler is also a **language server**: `reasonr lsp` speaks the Language Se
 |---|---|
 | diagnostics | the compiler's errors and warnings, with their fixes as quick fixes |
 | completion | names in scope: fields, parameters, types, methods, the catalog's primitives |
-| hover | a declaration's type and its `##` documentation |
+| hover | a declaration's type and its `##` documentation; on a test's name its scenario in words, as `reasonr scenarios` says it; on a pattern's or a template's use its lines |
 | go to definition, references | across files and bounded contexts |
 | formatting | `reasonr fmt`, on save when the editor asks |
 | highlighting | the language's syntax (the VS Code extension's grammar) |
@@ -16,7 +16,7 @@ The compiler is also a **language server**: `reasonr lsp` speaks the Language Se
 The extension lives in the compiler's repository (`vscode/`) and runs `reasonr lsp`:
 
 ```sh
-git clone https://github.com/tycheg/reasonr-compiler && cd reasonr-compiler/vscode
+git clone https://github.com/reasonr-lang/reasonr-compiler && cd reasonr-compiler/vscode
 npm install && npm run package
 code --install-extension reasonr-*.vsix
 ```
@@ -26,6 +26,7 @@ code --install-extension reasonr-*.vsix
 - **The test explorer** lists the model's tests from the language server and runs one or several with `reasonrd test --run` (the setting `reasonr.test.command` names the engine), showing a failure at its step's line.
 - **The debugger** (`reasonr`) starts `reasonrd debug`: a test, from the test explorer's Debug run or a launch configuration, stops at the breakpoints on the model's lines ([debugging](debugging.md#the-debugger)).
 - **What production never used**, imported with `reasonr usage import`, is greyed at its lines.
+- **ReasonR: Show scenario** opens the test at the cursor in words in the Markdown preview: what a person reads to approve it.
 
 ## Other editors
 

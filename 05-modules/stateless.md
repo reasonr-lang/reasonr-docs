@@ -29,7 +29,7 @@ How a unit of work commits on this kind, and when to choose another, is on [engi
 ## Linking it
 
 ```go
-import _ "github.com/tycheg/reasonr-stateless/src"
+import _ "github.com/reasonr-lang/reasonr-stateless/src"
 ```
 
-in a binary of one's own, or `github.com/tycheg/reasonr-stateless/src` in its `reasonr-build` manifest.
+in a binary of one's own, or `github.com/reasonr-lang/reasonr-stateless/src` in its `reasonr-build` manifest.

@@ -1,6 +1,6 @@
 # How this documentation is written
 
-The plan is the compiler's [plan 0037](https://github.com/tycheg/reasonr-compiler/blob/main/docs/plans/0037-documentation.md). The documentation writes no new design: a gap or a contradiction it finds goes back to the RFC or the code first.
+The plan is the compiler's [plan 0037](https://github.com/reasonr-lang/reasonr-compiler/blob/main/docs/plans/0037-documentation.md). The documentation writes no new design: a gap or a contradiction it finds goes back to the RFC or the code first.
 
 ## The parts and the pages
 

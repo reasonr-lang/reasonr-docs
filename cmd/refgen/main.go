@@ -18,7 +18,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/tycheg/reasonr-docs/internal/md"
+	"github.com/reasonr-lang/reasonr-docs/internal/md"
 )
 
 // refs make the generated pages, by their path from the root.

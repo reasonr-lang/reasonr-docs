@@ -7,7 +7,7 @@ REASONR ?= v0.7.11
 BIN := $(CURDIR)/.deps/bin
 export PATH := $(BIN):$(PATH)
 
-.PHONY: check go docs examples examples-web evals refs tools deps
+.PHONY: check go docs examples examples-web evals refs tools deps skills
 
 check: go docs examples evals
 
@@ -39,6 +39,12 @@ evals:
 examples-web:
 	$(BIN)/reasonrd test --driver memory,web --coverage ui,transitions,model examples/clinic
 
+# The skills' links to the portal (SKILLS: a checkout of reasonr-skills):
+# each reaches a page here and its heading.
+SKILLS ?= ../reasonr-skills
+skills:
+	go run ./cmd/doccheck -portal $(SKILLS) .
+
 # Rewrites the generated references from the tools and the compiler's
 # checkout (make deps).
 refs:
@@ -49,9 +55,9 @@ refs:
 # configuration key it accepts.
 deps:
 	rm -rf .deps/reasonr-compiler .deps/reasonr-engine
-	git -c advice.detachedHead=false clone -q --depth 1 --branch $(COMPILER) https://github.com/tycheg/reasonr-compiler .deps/reasonr-compiler
-	git -c advice.detachedHead=false clone -q --depth 1 --branch $(REASONR) https://github.com/tycheg/reasonr-engine .deps/reasonr-engine
+	git -c advice.detachedHead=false clone -q --depth 1 --branch $(COMPILER) https://github.com/reasonr-lang/reasonr-compiler .deps/reasonr-compiler
+	git -c advice.detachedHead=false clone -q --depth 1 --branch $(REASONR) https://github.com/reasonr-lang/reasonr-engine .deps/reasonr-engine
 
 tools:
-	GOBIN=$(BIN) go install github.com/tycheg/reasonr-compiler/cmd/reasonr@$(COMPILER)
-	GOBIN=$(BIN) go install github.com/tycheg/reasonr-dist/cmd/reasonrd@$(REASONR)
+	GOBIN=$(BIN) go install github.com/reasonr-lang/reasonr-compiler/cmd/reasonr@$(COMPILER)
+	GOBIN=$(BIN) go install github.com/reasonr-lang/reasonr-dist/cmd/reasonrd@$(REASONR)
