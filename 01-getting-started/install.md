@@ -8,8 +8,8 @@ ReasonR is two command-line tools:
 Both are Go programs. With Go 1.27.4 or later:
 
 ```sh
-go install github.com/reasonr-lang/reasonr-compiler/cmd/reasonr@v0.8.0
-go install github.com/reasonr-lang/reasonr-dist/cmd/reasonrd@v0.8.0
+go install github.com/reasonr-lang/reasonr-compiler/cmd/reasonr@v0.8.1
+go install github.com/reasonr-lang/reasonr-dist/cmd/reasonrd@v0.8.1
 ```
 
 They go to `$(go env GOPATH)/bin`, which should be on `PATH`. Keep the two at the same version: the engine builds the model with the compiler it was released with.

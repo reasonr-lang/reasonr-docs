@@ -2,8 +2,8 @@
 # version it describes: reasonr (the compiler) and reasonrd (the standard
 # engine), installed by make tools into .deps/bin. The samples build with
 # the compiler at the version of go.mod, kept the same as COMPILER.
-COMPILER ?= v0.8.0
-REASONR ?= v0.8.0
+COMPILER ?= v0.8.1
+REASONR ?= v0.8.1
 BIN := $(CURDIR)/.deps/bin
 export PATH := $(BIN):$(PATH)
 
