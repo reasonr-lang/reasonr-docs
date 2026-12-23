@@ -90,6 +90,24 @@ acl Geo
 
 The receiver keeps what it needs of the source in its own fields, from events; it never reads the source's state.
 
+### Screens across contexts
+
+A context's screen names its own context's screens. Another context's screen comes through the ACL, as its queries do: under a local name, its parameters translated — a local parameter as is, an identifier or an enumeration 1:1, a constant. Only a screen marked `@exported` may be imported; its parameters are then part of its context's interface.
+
+```rr
+# file: contexts/Agents/knowledge.acl.rr
+acl Knowledge
+  ## A knowledge base's page
+  screen BasePage(baseId Base.Id) = Knowledge.BasePage(baseId: Knowledge.KnowledgeBase.Id(baseId))
+
+# file: contexts/Evals/agents.acl.rr
+acl Agents
+  ## The agent's page: Evals adds its tab
+  section AgentPage(agentId Agent.Id) = Agents.AgentPage(agentId: Agents.Agent.Id(agentId))
+```
+
+The local name works in `Link`, `onOpen:`, `onDone:`, `Tabs` and `EmbedScreen`; a section joined this way gets the context's screens as tabs (`screen AgentEvals(agentId Agent.Id) in AgentPage(order: 70)`). The foreign screen's nodes keep their own access: an app that shows it must admit one of its context's actors (E0721).
+
 ## Tools
 
 - `reasonr graph --contexts` draws the context map: the ACLs from source to receiver, with their events and actors.
