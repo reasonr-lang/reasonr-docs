@@ -94,6 +94,8 @@ Usage of test:
     	a CPU profile of the run, for go tool pprof
   -device string
     	--driver mobile: the emulator's AVD or the simulator's name; by default the running one
+  -direct
+    	--driver web: open a place's screen by its address, not by walking to it from the app's start: quicker, no transition covered (compiler plan 0067)
   -driver string
     	comma-separated drivers: memory, api, mcp, web, manual, mobile, desktop; a test runs on them in order (default "memory")
   -exam
@@ -119,7 +121,7 @@ Usage of test:
   -mode string
     	--driver manual: given — the system runs the given steps; steps — nothing runs by itself (default "given")
   -navigate string
-    	--driver web: reach a screen by address (url) or from the menu (path) (default "url")
+    	--driver web: walk to a screen from the app's start (path) or open it by address (url, as --direct) (default "path")
   -notes string
     	--driver manual: write the run's report with the tester's verdicts and comments to this Markdown file, after each test
   -parallel int

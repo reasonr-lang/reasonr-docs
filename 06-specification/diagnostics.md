@@ -18,7 +18,7 @@ Every error (E) and warning (W) of the compiler, by code. `reasonr check` prints
 
 **E06xx:** [E0601](#e0601--self-outside-an-actor) · [E0602](#e0602--access-field-is-not-an-actor-id) · [E0603](#e0603--role-coincides-with-a-field) · [E0604](#e0604--unknown-name-in-access-list) · [E0605](#e0605--access-on-a-private-method) · [E0606](#e0606--field-in-query-or-view-access)
 
-**E07xx:** [E0701](#e0701--invalid-primitive-declaration) · [E0702](#e0702--binding-does-not-fit-the-primitive) · [E0703](#e0703--binding-is-not-a-public-method-or-screen) · [E0704](#e0704--name-not-found-in-the-layout) · [E0705](#e0705--command-target-is-ambiguous) · [E0706](#e0706--value-type-does-not-match-the-parameter) · [E0707](#e0707--no-default-primitive) · [E0708](#e0708--argument-has-no-source) · [E0709](#e0709--invalid-on-transition) · [E0710](#e0710--screen-parameters-are-not-filled) · [E0711](#e0711--me-on-a-screen-of-different-apps) · [E0712](#e0712--invalid-default) · [E0713](#e0713--invalid-text-key) · [E0714](#e0714--invalid-text-placeholder) · [E0715](#e0715--invalid-app) · [E0716](#e0716--invalid-primitive-parameter) · [E0717](#e0717--a-patterns-or-a-templates-use) · [E0718](#e0718--a-pattern-that-uses-itself) · [E0719](#e0719--a-slot) · [E0720](#e0720--a-tour)
+**E07xx:** [E0701](#e0701--invalid-primitive-declaration) · [E0702](#e0702--binding-does-not-fit-the-primitive) · [E0703](#e0703--binding-is-not-a-public-method-or-screen) · [E0704](#e0704--name-not-found-in-the-layout) · [E0705](#e0705--command-target-is-ambiguous) · [E0706](#e0706--value-type-does-not-match-the-parameter) · [E0707](#e0707--no-default-primitive) · [E0708](#e0708--argument-has-no-source) · [E0709](#e0709--invalid-on-transition) · [E0710](#e0710--screen-parameters-are-not-filled) · [E0711](#e0711--me-on-a-screen-of-different-apps) · [E0712](#e0712--invalid-default) · [E0713](#e0713--invalid-text-key) · [E0714](#e0714--invalid-text-placeholder) · [E0715](#e0715--invalid-app) · [E0716](#e0716--invalid-primitive-parameter) · [E0717](#e0717--a-patterns-or-a-templates-use) · [E0718](#e0718--a-pattern-that-uses-itself) · [E0719](#e0719--a-slot) · [E0720](#e0720--a-tour) · [E0721](#e0721--a-screen-across-contexts) · [E0722](#e0722--a-section)
 
 **E08xx:** [E0801](#e0801--invalid-given-step) · [E0802](#e0802--when-must-have-one-action) · [E0803](#e0803--as-is-not-an-actor-or-a-role) · [E0804](#e0804--invalid-then-check) · [E0805](#e0805--invalid-demo-scenario) · [E0806](#e0806--invalid-meanwhile) · [E0807](#e0807--invalid-lesson-or-course) · [E0808](#e0808--a-tests-query-without-its-caller)
 
@@ -28,7 +28,7 @@ Every error (E) and warning (W) of the compiler, by code. `reasonr check` prints
 
 **E11xx:** [E1101](#e1101--manual-migration-required) · [E1102](#e1102--incompatible-event-change) · [E1103](#e1103--field-became-required) · [E1104](#e1104--api-of-a-version-removed) · [E1105](#e1105--new-required-api-parameter) · [E1106](#e1106--type-in-an-api-version-changed) · [E1107](#e1107--api-contract-names-an-unknown-method) · [E1108](#e1108--permission-of-an-api-version-removed) · [E1109](#e1109--two-step-change) · [E1110](#e1110--a-previous-releases-app-cannot-draw-it)
 
-**E12xx:** [E1201](#e1201--external-system-role) · [E1202](#e1202--timeout-parameter-is-not-a-timer) · [E1203](#e1203--request-deadline-is-a-timer) · [E1204](#e1204--fake-outside-a-fakerr-file) · [E1205](#e1205--non-fake-declaration-in-a-fakerr-file) · [E1206](#e1206--fake-without-an-external-system-with-a-role) · [E1207](#e1207--request-implementation-does-not-match-its-declaration) · [E1208](#e1208--command-not-available-to-the-system-role) · [E1209](#e1209--a-fake-sees-the-model-only-through-the-api) · [E1210](#e1210--fake-command-with-as) · [E1230](#e1230--external-query-outside-a-query) · [E1231](#e1231--invalid-prepare) · [E1232](#e1232--invalid-sorts) · [E1241](#e1241--sensitive-and-other-fields-in-a-text-index) · [E1242](#e1242--text-index-over-a-field-that-is-not-a-string) · [E1243](#e1243--invalid-file-limits) · [E1244](#e1244--invalid-free-text-mark) · [E1250](#e1250--search-in-a-scope) · [E1251](#e1251--invalid-scope-filter) · [E1252](#e1252--invalid-scope-header) · [E1253](#e1253--configurable-actor-without-grants) · [E1254](#e1254--unknown-permission) · [E1255](#e1255--unknown-scope) · [E1260](#e1260--native-function-in-an-event) · [E1261](#e1261--invalid-trait) · [E1270](#e1270--not-a-state-machine-field) · [E1271](#e1271--unknown-state) · [E1272](#e1272--non-exhaustive-match) · [E1273](#e1273--invalid-timeout) · [E1274](#e1274--invalid-guard) · [E1275](#e1275--history-outside-a-query-of-its-type) · [E1276](#e1276--invalid-history-row) · [E1280](#e1280--invalid-fanout) · [E1281](#e1281--invalid-sharded-counter) · [E1290](#e1290--arguments-of-a-standard-annotation) · [E1291](#e1291--arguments-of-a-declared-annotation)
+**E12xx:** [E1201](#e1201--external-system-role) · [E1202](#e1202--timeout-parameter-is-not-a-timer) · [E1203](#e1203--request-deadline-is-a-timer) · [E1204](#e1204--fake-outside-a-fakerr-file) · [E1205](#e1205--non-fake-declaration-in-a-fakerr-file) · [E1206](#e1206--fake-without-an-external-system-with-a-role) · [E1207](#e1207--request-implementation-does-not-match-its-declaration) · [E1208](#e1208--command-not-available-to-the-system-role) · [E1209](#e1209--a-fake-sees-the-model-only-through-the-api) · [E1210](#e1210--fake-command-with-as) · [E1230](#e1230--external-query-outside-a-query) · [E1231](#e1231--invalid-prepare) · [E1232](#e1232--invalid-sorts) · [E1241](#e1241--sensitive-and-other-fields-in-a-text-index) · [E1242](#e1242--text-index-over-a-field-that-is-not-a-string) · [E1243](#e1243--invalid-file-limits) · [E1244](#e1244--invalid-free-text-mark) · [E1250](#e1250--search-in-a-scope) · [E1251](#e1251--invalid-scope-filter) · [E1252](#e1252--invalid-scope-header) · [E1253](#e1253--configurable-actor-without-grants) · [E1254](#e1254--unknown-permission) · [E1255](#e1255--unknown-scope) · [E1260](#e1260--native-function-in-an-event) · [E1261](#e1261--invalid-trait) · [E1270](#e1270--not-a-state-machine-field) · [E1271](#e1271--unknown-state) · [E1272](#e1272--non-exhaustive-match) · [E1273](#e1273--invalid-timeout) · [E1274](#e1274--invalid-guard) · [E1275](#e1275--history-outside-a-query-of-its-type) · [E1276](#e1276--invalid-history-row) · [E1280](#e1280--invalid-fanout) · [E1281](#e1281--invalid-sharded-counter) · [E1290](#e1290--arguments-of-a-standard-annotation) · [E1291](#e1291--arguments-of-a-declared-annotation) · [E1292](#e1292--stream-declaration) · [E1293](#e1293--a-stream-sent-by-the-model)
 
 **E14xx:** [E1401](#e1401--file-outside-project-parts) · [E1402](#e1402--context-directory-name) · [E1403](#e1403--app-of-an-apps-directory) · [E1404](#e1404--declaration-outside-its-project-part) · [E1406](#e1406--type-named-like-a-context) · [E1407](#e1407--not-accessible-from-another-context) · [E1412](#e1412--acl-outside-an-aclrr-file) · [E1413](#e1413--not-an-acl-in-an-aclrr-file) · [E1414](#e1414--acl-source-is-not-another-context) · [E1415](#e1415--reaction-to-another-contexts-event-outside-an-acl) · [E1416](#e1416--acl-event-is-not-a-source-event) · [E1417](#e1417--invalid-actor-translation) · [E1418](#e1418--enum-cannot-be-translated) · [E1419](#e1419--top-level-entity) · [E1420](#e1420--no-aggregate-for-the-inner-entity) · [E1421](#e1421--inner-entity-member) · [E1422](#e1422--inner-entity-outside-its-aggregate) · [E1423](#e1423--inner-entity-id-outside-its-aggregate) · [E1424](#e1424--invalid-create-command) · [E1425](#e1425--shared-primitive-with-a-contexts-type) · [E1426](#e1426--invalid-actor-field)
 
@@ -42,7 +42,7 @@ Every error (E) and warning (W) of the compiler, by code. `reasonr check` prints
 
 **W12xx:** [W1240](#w1240--no-index-covers-the-search) · [W1270](#w1270--unreachable-state) · [W1280](#w1280--a-counter-that-reads) · [W1290](#w1290--unknown-annotation)
 
-**W13xx:** [W1301](#w1301--node-is-not-available-to-anyone-in-the-app) · [W1302](#w1302--unreachable-screen) · [W1303](#w1303--missing-text-translation) · [W1304](#w1304--the-runtimes-texts-are-missing-in-a-language) · [W1305](#w1305--an-unused-pattern-or-template)
+**W13xx:** [W1301](#w1301--node-is-not-available-to-anyone-in-the-app) · [W1302](#w1302--unreachable-screen) · [W1303](#w1303--missing-text-translation) · [W1304](#w1304--the-runtimes-texts-are-missing-in-a-language) · [W1305](#w1305--an-unused-pattern-or-template) · [W1306](#w1306--a-field-and-a-member-share-a-name)
 
 **W15xx:** [W1501](#w1501--feature-flag-without-a-test)
 
@@ -3704,6 +3704,108 @@ tour FirstLook(admin) in Office
   step Riders at Rider.Find "Type a name to find a rider"
 ```
 
+## E0721 — a screen across contexts
+
+*Error.* A context's screen names its own context's screens; another context's screen comes through the ACL (compiler plan 0066), as its queries do: `screen Local(params) = Source.Screen(args)` under a local name, its parameters translated from the local ones — a local parameter as is, an id or an enum 1:1 (`Source.Type.Id(localId)`), or a constant. Only a screen marked `@exported` may be imported: its parameters are then part of its context's interface. The local name works in `Link`, `onOpen:`, `onDone:`, `Tabs` and `EmbedScreen`, which shows the screen in place with its own data; a screen may not embed itself. An app that shows an imported screen must admit one of its context's actors, or none of its nodes would be open.
+
+With the error:
+
+```rr skip
+# contexts/Knowledge/base.rr
+role admin
+
+value BaseCard
+  title string
+
+aggregate Base
+  id uuid
+  title string
+
+  @mcp("A base")
+  query(admin) Card(baseId Base.Id) BaseCard
+    let b = [baseId]
+    return BaseCard(title: b?.title ?? "")
+
+@title("Base")
+screen BasePage(baseId Base.Id)
+  Card(Base.Card)
+
+# contexts/Agents/knowledge.acl.rr
+acl Knowledge
+  screen BasePage(baseId Knowledge.Base.Id) = Knowledge.BasePage
+```
+
+Fixed:
+
+```rr skip
+# contexts/Knowledge/base.rr
+role admin
+
+value BaseCard
+  title string
+
+aggregate Base
+  id uuid
+  title string
+
+  @mcp("A base")
+  query(admin) Card(baseId Base.Id) BaseCard
+    let b = [baseId]
+    return BaseCard(title: b?.title ?? "")
+
+@title("Base") @exported
+screen BasePage(baseId Base.Id)
+  Card(Base.Card)
+
+# contexts/Agents/knowledge.acl.rr
+acl Knowledge
+  screen BasePage(baseId Knowledge.Base.Id) = Knowledge.BasePage
+```
+
+## E0722 — a section
+
+*Error.* A section is a page frame its members join (compiler plan 0066): `screen X in Settings(order: 60)`. The section does not list them, so a new context adds a tab by declaring its screen in the section. A shared section (`src/sections/`) has no parameters; a context's own may have them and read the record its title names (`section AgentPage(agentId Agent.Id) reads Agent.Card`), and other contexts join it through their ACLs (`section AgentPage(agentId Agent.Id) = Agents.AgentPage(agentId: Agents.Agent.Id(agentId))`). A member has the section's parameters and an order of its own; a section with no members is an error. The frame is a primitive that binds a section (`section Settings = SideNav(collapsible: true)`), the standard `SectionTabs` when none is named.
+
+With the error:
+
+```rr skip
+# sections/settings.rr
+@title("Settings")
+section Settings
+
+# contexts/Notifications/settings.rr
+role admin
+
+@title("Notifications")
+screen NotificationSettings in Settings
+  Toolbar
+
+# apps/Console/app.rr
+app(admin) Console
+  Menu
+    Settings
+```
+
+Fixed:
+
+```rr skip
+# sections/settings.rr
+@title("Settings")
+section Settings
+
+# contexts/Notifications/settings.rr
+role admin
+
+@title("Notifications")
+screen NotificationSettings in Settings(order: 60)
+  Toolbar
+
+# apps/Console/app.rr
+app(admin) Console
+  Menu
+    Settings
+```
+
 ## E0801 — invalid given step
 
 *Error.* given prepares state the way a user would: only public command calls and time passes. Private commands, queries and other actions are not allowed.
@@ -6822,6 +6924,134 @@ aggregate Unit
   index byCell(cell)
 ```
 
+## E1292 — stream declaration
+
+*Error.* A stream of an external system (plan 0065) sends text to the subscribers of one record: its one parameter is that record's id, and `reads` names a public query of that record's type, taking the id alone, which a subscriber must be allowed to call. A stream without `reads`, with another key or with a query of another type is this error.
+
+With the error:
+
+```rr skip
+role clerk
+role llm
+
+value RunCard
+  status string
+
+external(llm) Llm
+  stream output(run string)
+
+aggregate Run
+  id uuid
+  status string
+
+  command(llm) Answered(text string)
+    answered(text: text)
+
+  event answered(text string)
+    status = text
+
+  query(clerk) Card(runId Run.Id) RunCard
+    return RunCard(status: [runId]?.status ?? "")
+```
+
+Fixed:
+
+```rr skip
+role clerk
+role llm
+
+value RunCard
+  status string
+
+external(llm) Llm
+  stream output(run Run.Id) reads Run.Card
+
+aggregate Run
+  id uuid
+  status string
+
+  command(llm) Answered(text string)
+    answered(text: text)
+
+  event answered(text string)
+    status = text
+
+  query(clerk) Card(runId Run.Id) RunCard
+    return RunCard(status: [runId]?.status ?? "")
+```
+
+## E1293 — a stream sent by the model
+
+*Error.* A stream is the system's: it sends text through the engine while it works on a request, and nothing is stored. A command does not send a stream; it sends a request, and the system streams its answer, then answers with a command.
+
+With the error:
+
+```rr skip
+role clerk
+role llm
+
+value RunCard
+  status string
+
+external(llm) Llm
+  request complete(run Run.Id, prompt string)
+  stream output(run Run.Id) reads Run.Card
+
+aggregate Run
+  id uuid
+  status string
+
+  command(clerk) Start(prompt string)
+    started()
+    Llm.output(run: id)
+
+  command(llm) Answered(text string)
+    answered(text: text)
+
+  event started()
+    status = "started"
+
+  event answered(text string)
+    status = text
+
+  query(clerk) Card(runId Run.Id) RunCard
+    return RunCard(status: [runId]?.status ?? "")
+```
+
+Fixed:
+
+```rr skip
+role clerk
+role llm
+
+value RunCard
+  status string
+
+external(llm) Llm
+  request complete(run Run.Id, prompt string)
+  stream output(run Run.Id) reads Run.Card
+
+aggregate Run
+  id uuid
+  status string
+
+  command(clerk) Start(prompt string)
+    started()
+    Llm.complete(run: id, prompt: prompt)
+
+  command(llm) Answered(text string)
+    answered(text: text)
+
+  event started()
+    status = "started"
+
+  event answered(text string)
+    status = text
+
+  query(clerk) Card(runId Run.Id) RunCard
+    return RunCard(status: [runId]?.status ?? "")
+```
+
 ## E1401 — file outside project parts
 
 *Error.* Project sources are laid out in parts: contexts (contexts/<Context>/), apps (apps/<App>/) and primitives (primitives/). A file in the source root, directly in contexts/ or directly in apps/ belongs to no part. Move it into the directory of its part; a module without these directories is flat, and then its files lie in the root.
@@ -8205,7 +8435,7 @@ aggregate Ride
 
 ## E1707 — an event field named as a row's column
 
-*Error.* An analytics row has its own columns: `id`, the entity that raised the event, `event`, its name, and `committedAt`, the time of its unit of work. An event field of one of these names would hide the row's own, so reports cannot read the events that have it: rename the field.
+*Error.* An analytics row has its own columns: `id`, the entity that raised the event, `event`, its name, `committedAt`, the time of its unit of work, and `committedBy`, who made it. An event field of one of these names would hide the row's own, so reports cannot read the events that have it: rename the field.
 
 With the error:
 
@@ -9266,6 +9496,48 @@ app(admin) Office
 
 screen RiderList
   Riders(Rider.Find)
+```
+
+## W1306 — a field and a member share a name
+
+*Warning.* A field and a member of a type (an event, a command, an error…) have the same name. Their texts share one key, `Type.name`: the field's label and the member's title are one text, so a translation of one is read for the other (and a title's `{placeholders}` are refused for the field). Rename the member, with `reasonr rename` at its place.
+
+With the error:
+
+```rr skip
+role admin
+
+aggregate Lamp
+  id uuid
+  enabled bool
+
+  @create
+  @mcp(hidden)
+  command(admin) TurnOn()
+    enabled()
+
+  @title("Turned on")
+  event enabled()
+    enabled = true
+```
+
+Fixed:
+
+```rr skip
+role admin
+
+aggregate Lamp
+  id uuid
+  enabled bool
+
+  @create
+  @mcp(hidden)
+  command(admin) TurnOn()
+    turnedOn()
+
+  @title("Turned on")
+  event turnedOn()
+    enabled = true
 ```
 
 ## W1501 — feature flag without a test

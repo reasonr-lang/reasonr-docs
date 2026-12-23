@@ -42,6 +42,32 @@ primitive Link
   binds(screen)
 ```
 
+### EmbedScreen
+
+Another screen shown in place (compiler plan 0066): its own data, live updates and places, no title of its own; a context imports another context's screen through its ACL to embed it.
+
+```rr skip
+primitive EmbedScreen
+  binds(screen)
+```
+
+### SectionTabs
+
+A section's frame (compiler plan 0066): its title, then its members as tabs in their order, the current one marked, then the member's lines; a catalog folds the tabs that do not fit, and a phone shows the members as a list. The frame of a section with no frame of its own.
+
+```rr skip
+primitive SectionTabs
+  binds(section)
+```
+
+### More
+
+The secondary actions of a toolbar, a card or a row, behind a "⋯" menu (compiler plan 0067): the model says which; a catalog with no menu shows them as buttons.
+
+```rr skip
+primitive More
+```
+
 ### Toolbar
 
 An action bar.
@@ -83,7 +109,7 @@ primitive TourProgress<V value>(
   progress() V,
   done field<V, set<string>>,
   skipped field<V, set<string>>,
-  finish(tour string, skipped bool) command,
+  @background finish(tour string, skipped bool) command,
 )
 ```
 
@@ -314,6 +340,15 @@ The path of a machine: every state in order, the current one marked (plan 0031).
 ```rr skip
 primitive Stepper<E enum>
   binds(field E)
+```
+
+### StreamText
+
+Text that streams in (plan 0065): while the field is empty, the text an external system's stream sends for the record (source: Llm.output, its key from the data or the screen by name); then the field's value, which the system's answer command keeps.
+
+```rr skip
+primitive StreamText(source stream)
+  binds(field string)
 ```
 
 ### Countdown
@@ -649,7 +684,7 @@ Choosing entities with autocompletion: the key is the entity's id or another fie
 
 ```rr skip
 primitive EntityPicker<R, K>(search(text string) list<R>, key field<R, K> = auto, label field<R> = auto)
-  binds(input K | set<K>)
+  binds(input K | set<K> | list<K>)
 ```
 
 ### Group
