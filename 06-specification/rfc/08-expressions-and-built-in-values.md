@@ -30,11 +30,12 @@
 
 Functions are **pure**; the set is fixed and grows only through a PR to the language code.
 
-- conversions: `int()`, `bigint()`, `float()`, `decimal()`, `string()`;
+- conversions: `int()`, `bigint()`, `float()`, `decimal()`, `string()`; `T.Id.parse(text)` — the identifier of an entity the engine issues uuids for, from a uuid's text, or none when the text is not one;
 - numbers: `abs`, `min`, `max`, `round(x, digits)`, `floor`, `ceil`;
-- strings: `.length`, `.trim()`, `.lower()`, `.upper()`, `.startsWith()`, `.contains()`, `.matches(regex)`;
-- collections: `.count`, `.isEmpty`, `.contains(x)`, `.with(x)`, `.without(x)`, `.first`, `.last`, `.at(i)`, `.get(k)`, `.put(k, v)`, `.keys`, `.values`, `.sum`; `.first`, `.last`, `.at` and `.get` return an optional value;
-- time: `.date`, `.addDays(n)`, `.between(a, b)`, `duration.seconds`.
+- values: `v.with(field: x, …)`: a copy of the value with the named fields changed and the others as they are; a value type's own method `with` takes the name before it;
+- strings: `.length`, `.trim()`, `.lower()`, `.upper()`, `.startsWith()`, `.contains()`, `.matches(regex)`, `.replace(old, new)` (every occurrence of `old` by `new`; an empty `old` leaves the text as it is), `.fill(values)` (each `{{{{name}}}}` of the text, spaces around the name allowed, by its value in a `map<string, string>`, in one pass: a value is not filled again, a name the map lacks stays as written);
+- collections: `a + b` and `a - b` of two sets of one type (their union and difference); `.count`, `.isEmpty`, `.contains(x)`, `.with(x)`, `.without(x)`, `.first`, `.last`, `.at(i)`, `.get(k)`, `.put(k, v)`, `.keys`, `.values`, `.sum`; `.first`, `.last`, `.at` and `.get` return an optional value;
+- time: `.date`, `.addDays(n)`, `.between(a, b)`, `duration.seconds`; a `time`'s `.hour` and `.minute`.
 
 Details:
 

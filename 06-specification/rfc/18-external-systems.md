@@ -31,6 +31,21 @@ Matching.findDriver(orderId: id, pickup: route.from, requestedClass: carClass, e
 searchStarted(timer: timer)                      # the timer id goes to a field: the answer deletes it
 ```
 
+8. **Streams** (plan 0065). A system may send text while it works on a request — an LLM's tokens, a job's progress — to the people looking at the record it is for:
+
+   ```rr fragment
+   external(llm) Llm
+     request complete(run Run.Id, prompt string)
+     stream output(runId Run.Id) reads Run.Card
+   ```
+
+   - A stream has one parameter, the record's id, and `reads` names a public query of that record's type taking the id alone (E1292). Its text is never a fact: nothing is stored, a subscriber gets the chunks from when it subscribes, and one that falls behind loses chunks. The system's answer command carries the whole text, which the model keeps.
+   - The system posts `POST /api/_streams/{System}/{stream}` with its token and `{"key": <the id in canonical JSON>, "text": "…"}`; the engine answers 202 with how many subscribers got it. The integrations contract lists the streams in `x-reasonr-streams`.
+   - An app subscribes with `GET /app/{app}/_streams/{System}/{stream}?key=<the id in canonical JSON>`, an event stream of `event: text` with `{"text":"…"}`. The engine admits a subscriber that may call the `reads` query with the key and gets no error from it — the record's access and scopes.
+   - A command never sends a stream (E1293): it sends a request, and the system streams its answer.
+   - In a layout, `StreamText(source: Llm.output)` on a text field shows the stream while the field is empty, then the field: `answer(StreamText(source: Llm.output))` in a card of the run, the key taken by name from the data or the screen's parameters, as a command's arguments are (E0708 when nothing gives it). The web runtime has it; the phone's does not yet.
+   - The engine passes a stream within the process the system posts to: the system posts to the process the apps watch through (a gateway when there is one).
+
 ### 18.1. Fakes of external systems
 
 A fake is an implementation of an external system in ReasonR for acceptance tests. It behaves like an entity: it has fields, events and commands, and instead of an external API — implementations of the system's requests.

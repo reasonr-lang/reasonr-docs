@@ -205,7 +205,7 @@ In a project, `reasonr test` runs the same on the project's engine.
 | `web` | a browser opens the command's place, fills its inputs, submits | opens the query's place, reads it | the logic, the API, the interface |
 | `manual` | a person clicks the step through the apps | the person reads it | what a person meets |
 
-The `api` and `web` drivers start a server in test mode on the test's model (or use `--url`), with an **ephemeral tenant** per test: tests run in parallel on one database without meeting. The UI driver runs `given` through the test API and the `when` step through the apps. A step with several places runs once per place, in separate runs of the test; a step with no visible place fails, unless the test expects its error and the interface rightly hid the action. `--place` runs through one place, `--navigate` reaches the screen by the menu.
+The `api` and `web` drivers start a server in test mode on the test's model (or use `--url`), with an **ephemeral tenant** per test: tests run in parallel on one database without meeting. The UI driver runs `given` through the test API and the `when` step through the apps: it walks from the app's start to the step's place as a person does — the menu, a link, a row, a section's tab, the "⋯" or the closed group that holds a label — the screen data telling which transitions the caller can take. A test runs once: a step takes a place and a walk by its place in the sources, so the tests spread over them, and after the suite a step that could take a place or a transition no step took runs once more. A step with no visible place fails, unless the test expects its error and the interface rightly hid the action; so does a place the data show but no walk reaches. `--place` runs through one place, `--direct` opens the screens by address (quicker, no transition taken).
 
 **The manual driver** (`--driver manual`) serves a checklist page: a person picks any test, the runner prepares its `given` (or lets the person click it too, `--mode steps`), and the person clicks each step through the apps (`--ui` serves the apps' own build) and marks it. `--notes run.md` collects the tester's comments into a report.
 
@@ -213,7 +213,7 @@ The `api` and `web` drivers start a server in test mode on the test's model (or 
 
 ### Coverage
 
-`--coverage` lists what no test reaches: `ui` the places of the apps, `transitions` the state machines' transitions and timeouts, `model` the commands, queries and errors, `branches` the arms of the model's code no test took — an `if` and its `else`, a `match`'s arms, a loop entered and skipped, the right side of `&&` and `||` — each named by its line and the line it would go on to: `account.rr:150: never goes on to line 151 (Corporate.BusinessAccount.Withdraw)`. `branches` is counted on the `memory` driver.
+`--coverage` lists what no test reaches: `ui` the places of the apps and the transitions of their graphs, `transitions` the state machines' transitions and timeouts, `model` the commands, queries and errors, `branches` the arms of the model's code no test took — an `if` and its `else`, a `match`'s arms, a loop entered and skipped, the right side of `&&` and `||` — each named by its line and the line it would go on to: `account.rr:150: never goes on to line 151 (Corporate.BusinessAccount.Withdraw)`. `branches` is counted on the `memory` driver.
 
 ### Affected tests
 

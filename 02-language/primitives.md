@@ -135,6 +135,8 @@ export interface EntityPickerProps<R, K> {
 }
 ```
 
+A catalog that hides some of a primitive's children behind a control — a "⋯" menu, a collapsed group, a wizard's later steps — puts `rr.holds(items)` on the control, and the test driver presses it to reach a label it holds. A primitive's control that calls a command parameter carries `rr.calls(param, row, values)`: a thumb up passes `{score: 1}`. `reasonr-ui test` checks every implementation's test for what a UI test could not reach: a label hidden by `display` or `visibility` with no shown holder, a submit disabled while the primitive is not busy.
+
 Until a primitive is implemented, the layout compiles and the runtime draws the automatic interface in its place, as a fake stands for an external system until its integration is ready. [The web interface](../05-modules/README.md) covers the catalogs, `reasonr-ui`, the themes and testing an implementation.
 
 ## Why

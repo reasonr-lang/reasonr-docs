@@ -527,7 +527,7 @@ default(Customer.Id, EntityPicker(search: Customer.FindByPhone(phoneNumber: text
 
 ### 22.10. Places and labels for UI tests
 
-A **place** is a layout node bound to a query or command: `Admin.AdminOrder:Order.Edit`; a second node with the same method on a screen is `#2`. The compiler lists places; the runner calls test steps through the UI by them (§27.3).
+A **place** is a layout node bound to a query or command: `Admin.AdminOrder:Order.Edit`; a second node with the same method on a screen is `#2`. A command parameter a primitive calls (a board's `move`, an answer's `rate`) is a place of its own, `Admin.Board:Deal.Board.move`, unless the primitive calls it on its own (`@background`). The compiler lists places and the app's **graph**: its transitions — a menu item, a link, a row opened, a section's tab, an embedded screen. The runner calls test steps through the UI by them (§27.3).
 
 The runtime sets labels itself; a primitive implementation only puts the `rr` it gets on its elements: on the web — `data-rr`, on mobile — `testID` / accessibility id.
 
@@ -539,7 +539,12 @@ The runtime sets labels itself; a primitive implementation only puts the `rr` it
 | Command submit | `submit:Admin.AdminOrder:Order.Edit` |
 | Query result, with the serialized value | `result:Admin.AdminOrder:Order.Details` |
 | Result row | `item:Admin.AdminOrders:Order.List:<id>` |
+| A link to a screen (a menu item, `Link`, a section's tab) | `link:Ordering.AdminOrder` |
+| A primitive's control that calls its command, with the values it passes | `call:Admin.Board:Deal.Board.move:<id>` (`data-rr-values`) |
+| A control that hides labels (a "⋯" menu, a closed group, a wizard's Next) | `data-rr-holds` — the labels it shows when pressed (`rr.holds`) |
 | Notification, error | `notification:orderPlaced`, `error:cannotCancel` |
+
+A catalog that hides some of its children behind a control gives that control `rr.holds(items)`, and the runner presses it on its way. The catalog's tests check that every label a primitive renders is shown or held by a shown control, and that no submit is disabled while the primitive is not busy (`expectReachable`, compiler plan 0067).
 
 In development mode the engine checks that primitive implementations set every label.
 

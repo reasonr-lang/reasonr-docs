@@ -147,6 +147,45 @@ Above, `Confirm(Ride.Cancel)` in a row targets that row's `rideId` and asks for 
 - **An app's API** is only the operations of its screens: the dispatch app cannot call a method it does not show.
 - The compiler warns about a node nobody admitted to the app can use (W1301) and a screen nothing reaches (W1302).
 
+## Sections and embedded screens
+
+A **section** is a page that several contexts add tabs to: settings, a record's page. It is declared once, and each screen joins it; the section does not list its members, so a new context adds a tab without touching the others.
+
+```rr
+# file: apps/Me/app.rr
+app(Notifications.Person) Me
+  Menu
+    MySettings
+
+# file: sections/settings.rr
+## Your configuration
+@title("Settings")
+section MySettings
+
+# file: contexts/Notifications/settings.rr
+actor Person
+  id uuid
+  quiet bool
+
+  @mcp("Turn the person's quiet hours on or off")
+  command(self) SetQuiet(isQuiet bool)
+    quietSet(isQuiet: isQuiet)
+
+  event quietSet(isQuiet bool)
+    quiet = isQuiet
+
+@title("Notifications") @icon(bell)
+screen NotificationSettings in MySettings(order: 60)
+  Form(Person.SetQuiet)
+```
+
+- A shared section, in `src/sections/`, has no parameters. A context's own may have them and read the record its title names: `@title("{name}") section AgentPage(agentId Agent.Id) reads Agent.Card`. Mark it `@exported`, and another context joins it through its ACL (see [contexts](contexts-and-acl.md#screens-across-contexts)).
+- A member has the section's parameters and an order of its own; its address, places and tests stay its own, so moving a screen into a section changes no test. A tab whose screen the caller may run nothing of is not shown.
+- The section is a **primitive** its members go into — the standard `SectionTabs` (the title, the members as tabs, then the member), or a project's own: `primitive SideNav(collapsible bool = false) binds(section)` and `section MySettings = SideNav(collapsible: true)`. How it looks in a given situation — many members, a narrow window, a phone — is the primitive's.
+- A menu item, a `Link` and `onOpen:` may name a section: it opens the first member the caller sees.
+- **`EmbedScreen(Screen)`** shows another screen in place, with its own data, live updates and places, without its title.
+- **`More`** holds a toolbar's, a card's or a row's secondary actions behind "⋯": the model says which actions are secondary.
+
 ## The automatic interface
 
 - **Omitted parts fill themselves:** a `Table` without `Columns` shows every row field and filters by every argument not passed; a `Form` without children asks for every input; a field without a primitive gets its type's default.
@@ -154,7 +193,7 @@ Above, `Confirm(Ride.Cancel)` in a row targets that row's `rideId` and asks for 
 
 ## Places for tests
 
-A **place** is a layout node bound to a query or command: `Dispatch.RidePage:Ride.Cancel`. `reasonrd test --driver web` runs the acceptance tests' steps through the places in a browser, and `--coverage ui` lists the places no test uses. The runtime labels a place's elements (`data-rr` on the web) for the test driver; a primitive's implementation puts the label it gets on its elements.
+A **place** is a layout node bound to a query or command: `Dispatch.RidePage:Ride.Cancel`; a command a primitive calls is a place too, `Dispatch.Board:Ride.Board.move`. `reasonrd test --driver web` runs the acceptance tests' steps through the places in a browser, walking to each from the app's start — the menu, a link, a row, a section's tab, the "⋯" that holds an action — and `--coverage ui` lists the places and the transitions no test uses. The runtime labels a place's elements (`data-rr` on the web) for the test driver; a primitive's implementation puts the label it gets on its elements.
 
 ## How the engine runs it
 
