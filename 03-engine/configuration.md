@@ -87,7 +87,7 @@ limits: { retries: 16, consistency_wait: 2s, idempotency_ttl: 24h }
 | `state` | the store of the state (`main` by default) | [stores](stores.md) |
 | `projections` | a store per projection, `default` for the rest | [stores](stores.md#projections) |
 | `events` | the event store | [the bus and events](bus.md) |
-| `analytics` | the store of the reports' rows: a row per event | [stores](stores.md#analytics) |
+| `analytics` | the store of the reports' rows: a row per event; a model with an aggregate search of events does not start without it unless the main store is in memory | [stores](stores.md#analytics) |
 | `main_stores` | the main stores of tenants placed apart, beside `state:`: a tenant moves to one | [stores](stores.md#a-tenants-own-main-store) |
 | `files` | the directory of uploaded files, or a bucket: `{type: s3, endpoint, bucket, region, access_key_env, secret_key_env, path_style}` | [files](#files-on-s3) |
 | `features` | the store of the flags | [operations](operations.md#feature-flags) |
