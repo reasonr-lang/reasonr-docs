@@ -32,6 +32,7 @@ Functions are **pure**; the set is fixed and grows only through a PR to the lang
 
 - conversions: `int()`, `bigint()`, `float()`, `decimal()`, `string()`;
 - numbers: `abs`, `min`, `max`, `round(x, digits)`, `floor`, `ceil`;
+- values: `v.with(field: x, …)`: a copy of the value with the named fields changed and the others as they are; a value type's own method `with` takes the name before it;
 - strings: `.length`, `.trim()`, `.lower()`, `.upper()`, `.startsWith()`, `.contains()`, `.matches(regex)`, `.replace(old, new)` (every occurrence of `old` by `new`; an empty `old` leaves the text as it is);
 - collections: `.count`, `.isEmpty`, `.contains(x)`, `.with(x)`, `.without(x)`, `.first`, `.last`, `.at(i)`, `.get(k)`, `.put(k, v)`, `.keys`, `.values`, `.sum`; `.first`, `.last`, `.at` and `.get` return an optional value;
 - time: `.date`, `.addDays(n)`, `.between(a, b)`, `duration.seconds`.
