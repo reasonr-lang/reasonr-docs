@@ -493,7 +493,7 @@ test "A dispatcher books a ride"
 |---|---|
 | `null`, implicit conversions, `int + decimal` | `T?` with `none`; `decimal(x)` |
 | A conditional expression (`c ? a : b`, `if` as a value) | `let x = a` then `if c` / `x = b` |
-| Lambdas, `map`/`filter`/`reduce`, list sorting, `replace`, `split`, `join`, `substring`, `indexOf` | `for` loops and `with`; a search with `.sort`; normalize text at input; a native module (§15.7) |
+| Lambdas, `map`/`filter`/`reduce`, list sorting, `split`, `join`, `substring`, `indexOf` | `for` loops and `with`; a search with `.sort`; normalize text at input; a native module (§15.7) |
 | Generics, inheritance, interfaces in business code | traits; generics only in primitive declarations |
 | Exceptions, `try`/`catch`, cancelling an error | errors are collected and cancel the unit of work; another entity reacts through a command |
 | Changing a field outside an event; `if`/calls/`now`/`new` in an event | raise an event with the computed values as parameters |
