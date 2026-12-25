@@ -152,15 +152,31 @@ Above, `Confirm(Ride.Cancel)` in a row targets that row's `rideId` and asks for 
 A **section** is a page that several contexts add tabs to: settings, a record's page. It is declared once, and each screen joins it; the section does not list its members, so a new context adds a tab without touching the others.
 
 ```rr
+# file: apps/Me/app.rr
+app(Notifications.Person) Me
+  Menu
+    MySettings
+
 # file: sections/settings.rr
 ## Your configuration
 @title("Settings")
 section MySettings
 
 # file: contexts/Notifications/settings.rr
+actor Person
+  id uuid
+  quiet bool
+
+  @mcp("Turn the person's quiet hours on or off")
+  command(self) SetQuiet(isQuiet bool)
+    quietSet(isQuiet: isQuiet)
+
+  event quietSet(isQuiet bool)
+    quiet = isQuiet
+
 @title("Notifications") @icon(bell)
 screen NotificationSettings in MySettings(order: 60)
-  Form(Preferences.Set)
+  Form(Person.SetQuiet)
 ```
 
 - A shared section, in `src/sections/`, has no parameters. A context's own may have them and read the record its title names: `@title("{name}") section AgentPage(agentId Agent.Id) reads Agent.Card`. Mark it `@exported`, and another context joins it through its ACL (see [contexts](contexts-and-acl.md#screens-across-contexts)).

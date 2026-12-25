@@ -95,15 +95,68 @@ The receiver keeps what it needs of the source in its own fields, from events; i
 A context's screen names its own context's screens. Another context's screen comes through the ACL, as its queries do: under a local name, its parameters translated — a local parameter as is, an identifier or an enumeration 1:1, a constant. Only a screen marked `@exported` may be imported; its parameters are then part of its context's interface.
 
 ```rr
-# file: contexts/Agents/knowledge.acl.rr
+# file: contexts/Agents/acl/knowledge.acl.rr
 acl Knowledge
   ## A knowledge base's page
   screen BasePage(baseId Base.Id) = Knowledge.BasePage(baseId: Knowledge.KnowledgeBase.Id(baseId))
 
-# file: contexts/Evals/agents.acl.rr
+# file: contexts/Evals/acl/agents.acl.rr
 acl Agents
   ## The agent's page: Evals adds its tab
   section AgentPage(agentId Agent.Id) = Agents.AgentPage(agentId: Agents.Agent.Id(agentId))
+
+# file: contexts/Knowledge/base.rr
+role admin
+
+value BaseCard
+  title string
+
+aggregate KnowledgeBase
+  id uuid
+  title string
+
+  query(admin) Card(baseId KnowledgeBase.Id) BaseCard
+    let b = [baseId]
+    return BaseCard(title: b?.title ?? "")
+
+@title("Base") @exported
+screen BasePage(baseId KnowledgeBase.Id)
+  Card(KnowledgeBase.Card)
+
+# file: contexts/Agents/agent.rr
+value AgentCard
+  name string
+
+aggregate Agent
+  id uuid
+  name string
+
+  query(admin) Card(agentId Agent.Id) AgentCard
+    let a = [agentId]
+    return AgentCard(name: a?.name ?? "")
+
+aggregate Base
+  id uuid
+
+@title("{name}") @exported
+section AgentPage(agentId Agent.Id) reads Agent.Card
+
+@title("Overview")
+screen AgentOverview(agentId Agent.Id) in AgentPage(order: 10)
+  Card(Agent.Card)
+
+@title("A base")
+screen OpenBase(baseId Base.Id)
+  Toolbar
+    Link(BasePage, label: "The base")
+
+# file: contexts/Evals/suite.rr
+aggregate Agent
+  id uuid
+
+@title("Evaluations")
+screen AgentEvals(agentId Agent.Id) in AgentPage(order: 40)
+  Toolbar
 ```
 
 The local name works in `Link`, `onOpen:`, `onDone:`, `Tabs` and `EmbedScreen`; a section joined this way gets the context's screens as tabs (`screen AgentEvals(agentId Agent.Id) in AgentPage(order: 70)`). The foreign screen's nodes keep their own access: an app that shows it must admit one of its context's actors (E0721).
