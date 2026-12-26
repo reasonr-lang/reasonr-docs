@@ -69,6 +69,10 @@ There are three mechanisms:
 
 An extension may also declare its own entities, projections, queries, screens, apps, primitives and tests. `extend Screen.Part` adds to the only line of that part on the screen (two such lines are E1011).
 
+## A customer's extension
+
+An extension in the base's module is the owner's and sees everything. A customer's — `trust(customer)`, or one built against the base's package, without its sources — names only the base's surface (`reasonr surface`) and adds to it: `in Command(…)` checks before a public command, `in Query(…)` filters, orders and columns of a list, `extend Screen.slot` lines, `hide`, `move`, `label`, `readonly` of a screen's elements. See [RFC §21.4](../06-specification/rfc/21-multitenancy-and-extensions.md#214-customers-extensions).
+
 ## Tests
 
 **The base tests run for every extension.** An extension that changes behavior on purpose excludes a base test explicitly, with a reason visible in review:
