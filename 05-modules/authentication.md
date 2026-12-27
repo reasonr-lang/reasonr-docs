@@ -5,7 +5,7 @@
 ```yaml
 # reasonr.yaml
 requires:
-  github.com/reasonr-lang/reasonr-auth: v0.8.1
+  github.com/reasonr-lang/reasonr-auth: v0.8.2
 ```
 
 ```rr skip
