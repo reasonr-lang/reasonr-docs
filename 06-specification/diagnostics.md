@@ -24,7 +24,7 @@ Every error (E) and warning (W) of the compiler, by code. `reasonr check` prints
 
 **E09xx:** [E0901](#e0901--sensitive-data-leak) · [E0902](#e0902--different-sensitive-data-subject) · [E0903](#e0903--sensitive-data-into-a-non-sensitive-command-parameter) · [E0904](#e0904--sensitive-value-is-not-optional) · [E0905](#e0905--sensitive-field-in-an-index) · [E0906](#e0906--sensitive-projection-field-without-its-subject) · [E0907](#e0907--personal-is-sensitive) · [E0908](#e0908--sensitive-data-in-an-error) · [E0909](#e0909--sensitive-data-without-its-subject)
 
-**E10xx:** [E1002](#e1002--nothing-to-extend) · [E1003](#e1003--name-conflict-in-extension) · [E1004](#e1004--rule-signature-changed) · [E1005](#e1005--rule-without-a-base-declaration) · [E1006](#e1006--reaction-to-an-unknown-event) · [E1007](#e1007--excluding-an-unknown-test) · [E1009](#e1009--extension-in-a-base-file) · [E1010](#e1010--projection-extension) · [E1011](#e1011--screen-part-is-ambiguous)
+**E10xx:** [E1002](#e1002--nothing-to-extend) · [E1003](#e1003--name-conflict-in-extension) · [E1004](#e1004--rule-signature-changed) · [E1005](#e1005--rule-without-a-base-declaration) · [E1006](#e1006--reaction-to-an-unknown-event) · [E1007](#e1007--excluding-an-unknown-test) · [E1009](#e1009--extension-in-a-base-file) · [E1010](#e1010--projection-extension) · [E1011](#e1011--screen-part-is-ambiguous) · [E1012](#e1012--rule-overridden-twice) · [E1013](#e1013--excluding-a-required-test) · [E1014](#e1014--inside-the-base) · [E1015](#e1015--trust-level) · [E1016](#e1016--nothing-to-add-to) · [E1017](#e1017--a-required-parameter-of-an-addition) · [E1018](#e1018--no-such-element-of-a-screen) · [E1019](#e1019--a-required-input-nobody-fills) · [E1020](#e1020--a-contract-names-the-extension)
 
 **E11xx:** [E1101](#e1101--manual-migration-required) · [E1102](#e1102--incompatible-event-change) · [E1103](#e1103--field-became-required) · [E1104](#e1104--api-of-a-version-removed) · [E1105](#e1105--new-required-api-parameter) · [E1106](#e1106--type-in-an-api-version-changed) · [E1107](#e1107--api-contract-names-an-unknown-method) · [E1108](#e1108--permission-of-an-api-version-removed) · [E1109](#e1109--two-step-change) · [E1110](#e1110--a-previous-releases-app-cannot-draw-it)
 
@@ -4869,6 +4869,954 @@ screen Home
 # extensions/acme/home.rr
 extend Home.Actions
   Edit(Customer.Rename)
+```
+
+## E1012 — rule overridden twice
+
+*Error.* An extension overrides a rule once. Two overrides of one rule, usually in two files, would leave the rule to whichever file comes last in path order: renaming a file would change a price or a deadline with no edit to the rule. Keep one override; if the two cases differ, one body decides between them by its parameters.
+
+With the error:
+
+```rr skip
+# m.rr
+aggregate Order
+  id uuid
+
+  rule days(urgent bool) int
+    return 3
+
+# extensions/acme/standard.rr
+extend Order
+  rule days(urgent bool) int
+    return 5
+
+# extensions/acme/urgent.rr
+extend Order
+  rule days(urgent bool) int
+    return 1
+```
+
+Fixed:
+
+```rr skip
+# m.rr
+aggregate Order
+  id uuid
+
+  rule days(urgent bool) int
+    return 3
+
+# extensions/acme/days.rr
+extend Order
+  rule days(urgent bool) int
+    if urgent
+      return 1
+    return 5
+```
+
+## E1013 — excluding a required test
+
+*Error.* A base test marked `@required` holds for every extension: tenant isolation, access, the invariants the owner guarantees. An extension that changes such a behavior on purpose is a change of the base, not an exclusion; one that breaks it by accident must be fixed. Keep the test and change the extension, or ask the owner to change the base.
+
+With the error:
+
+```rr skip
+# m.rr
+role clerk
+
+value OrderCard
+  total int
+
+aggregate Order
+  id uuid
+  total int
+
+  @create
+  command(clerk) Place(amount int)
+    placed(amount: amount)
+
+  event placed(amount int)
+    total = amount
+
+  error notFound
+
+  query(clerk) Card(orderId Order.Id) OrderCard
+    let o = [orderId]
+    if o == none
+      notFound()
+      return
+    return OrderCard(total: o.total)
+
+let o1 = new Order.Id
+
+@required
+test "A clerk places an order"
+  when
+    [o1].Place(amount: 5).as(clerk)
+  then
+    Order.Card(orderId: o1).as(clerk).matches(total: 5)
+
+# extensions/acme/tests.rr
+exclude(test: "A clerk places an order", reason: "acme places orders otherwise")
+```
+
+Fixed:
+
+```rr skip
+# m.rr
+role clerk
+
+value OrderCard
+  total int
+
+aggregate Order
+  id uuid
+  total int
+
+  @create
+  command(clerk) Place(amount int)
+    placed(amount: amount)
+
+  event placed(amount int)
+    total = amount
+
+  error notFound
+
+  query(clerk) Card(orderId Order.Id) OrderCard
+    let o = [orderId]
+    if o == none
+      notFound()
+      return
+    return OrderCard(total: o.total)
+
+let o1 = new Order.Id
+
+@required
+test "A clerk places an order"
+  when
+    [o1].Place(amount: 5).as(clerk)
+  then
+    Order.Card(orderId: o1).as(clerk).matches(total: 5)
+
+# extensions/acme/order.rr
+extend Order
+  ## acme asks for a limit
+  on placed
+    if amount > 1000
+      tooLarge()
+
+  error tooLarge
+```
+
+## E1014 — inside the base
+
+*Error.* A customer's extension (`trust(customer)`, or any extension built against a package) names only the base's surface: its public commands and queries with their parameters and rows, its events and their fields, its errors, notifications and rules, the states of its machines, its screens' slots (`reasonr surface` prints it). The aggregates' fields, the private commands and queries, the indexes, the projections and the external systems are inside the base: an extension that named them would make them a contract with every customer, and the base could no longer change them. Read the base's data through its public queries and the fields of its events, keep your own data in fields of your own, reach a private command through the public one that calls it or add a check to that one with `in Command(…)`.
+
+With the error:
+
+```rr skip
+# m.rr
+role clerk
+
+enum Status
+  placed
+  shipped
+
+value OrderCard
+  total int
+  status Status
+
+aggregate Order
+  id uuid
+  total int
+  status Status
+  note string?
+
+  machine(status, [
+    placed: [shipped],
+  ])
+
+  @create
+  @mcp("A clerk places an order")
+  command(clerk) Place(amount int)
+    placed(amount: amount)
+
+  event placed(amount int)
+    total = amount
+    status = placed
+
+  error notFound
+
+  @mcp("An order's card")
+  query(clerk) Card(orderId Order.Id) OrderCard
+    let o = [orderId]
+    if o == none
+      notFound()
+      return
+    return OrderCard(total: o.total, status: o.status)
+
+# extensions/acme/order.rr
+trust(customer)
+
+extend Order
+  ## acme refuses a large order
+  on placed
+    if total > 1000
+      tooLarge()
+
+  error tooLarge
+```
+
+Fixed:
+
+```rr skip
+# m.rr
+role clerk
+
+enum Status
+  placed
+  shipped
+
+value OrderCard
+  total int
+  status Status
+
+aggregate Order
+  id uuid
+  total int
+  status Status
+  note string?
+
+  machine(status, [
+    placed: [shipped],
+  ])
+
+  @create
+  @mcp("A clerk places an order")
+  command(clerk) Place(amount int)
+    placed(amount: amount)
+
+  event placed(amount int)
+    total = amount
+    status = placed
+
+  error notFound
+
+  @mcp("An order's card")
+  query(clerk) Card(orderId Order.Id) OrderCard
+    let o = [orderId]
+    if o == none
+      notFound()
+      return
+    return OrderCard(total: o.total, status: o.status)
+
+# extensions/acme/order.rr
+trust(customer)
+
+extend Order
+  ## acme refuses a large order
+  on placed
+    if amount > 1000
+      tooLarge()
+
+  error tooLarge
+```
+
+## E1015 — trust level
+
+*Error.* An extension is the owner's or a customer's, once for the whole extension. The owner's (`trust(owner)`, the default for an extension in the base's module) sees the whole base and is mended by the owner when the base changes; a customer's (`trust(customer)`) names only the base's surface. Write one level, in one file of the extension.
+
+With the error:
+
+```rr skip
+# m.rr
+role clerk
+
+enum Status
+  placed
+  shipped
+
+value OrderCard
+  total int
+  status Status
+
+aggregate Order
+  id uuid
+  total int
+  status Status
+  note string?
+
+  machine(status, [
+    placed: [shipped],
+  ])
+
+  @create
+  @mcp("A clerk places an order")
+  command(clerk) Place(amount int)
+    placed(amount: amount)
+
+  event placed(amount int)
+    total = amount
+    status = placed
+
+  error notFound
+
+  @mcp("An order's card")
+  query(clerk) Card(orderId Order.Id) OrderCard
+    let o = [orderId]
+    if o == none
+      notFound()
+      return
+    return OrderCard(total: o.total, status: o.status)
+
+# extensions/acme/a.rr
+trust(customer)
+
+# extensions/acme/b.rr
+trust(partner)
+```
+
+Fixed:
+
+```rr skip
+# m.rr
+role clerk
+
+enum Status
+  placed
+  shipped
+
+value OrderCard
+  total int
+  status Status
+
+aggregate Order
+  id uuid
+  total int
+  status Status
+  note string?
+
+  machine(status, [
+    placed: [shipped],
+  ])
+
+  @create
+  @mcp("A clerk places an order")
+  command(clerk) Place(amount int)
+    placed(amount: amount)
+
+  event placed(amount int)
+    total = amount
+    status = placed
+
+  error notFound
+
+  @mcp("An order's card")
+  query(clerk) Card(orderId Order.Id) OrderCard
+    let o = [orderId]
+    if o == none
+      notFound()
+      return
+    return OrderCard(total: o.total, status: o.status)
+
+# extensions/acme/a.rr
+trust(customer)
+
+extend Order
+  error tooLarge
+```
+
+## E1016 — nothing to add to
+
+*Error.* `in Name(…)` inside `extend` adds to a public command or a public list of the base (plan 0068): a command gets optional parameters and lines that run before the base's body, a list gets optional parameters, conditions (`.where`), orders (`@sorts`) and columns (`.select` of the type's fields). The name must be such a member, once per extension: not a private one, not missing, statements for a command and a chain for a list, a list that returns `page<Row>` or `list<Row>` from one search of its own type, with `@sorts` to add orders to. A condition compares a field with a parameter of the list or a constant.
+
+With the error:
+
+```rr skip
+# m.rr
+role recruiter
+
+enum Stage
+  applied
+  rejected
+
+value ApplicationRow
+  applicationId Application.Id
+  candidate string
+
+aggregate Application
+  id uuid
+  candidate string
+  stage Stage
+
+  @create
+  @mcp("A recruiter adds an application")
+  command(recruiter) Apply(name string)
+    applied(name: name)
+
+  @mcp("A recruiter refuses the candidate")
+  command(recruiter) Reject()
+    rejected()
+
+  event applied(name string)
+    candidate = name
+    stage = applied
+
+  event rejected()
+    stage = rejected
+
+  @sorts(byName: [candidate])
+  @mcp("The applications by name")
+  query(recruiter) Board(order ApplicationBoardSort?, pageReq PageRequest) page<ApplicationRow>
+    return [Application]
+      .sort(order)
+      .page(pageReq)
+      .select(ApplicationRow(applicationId: id, candidate: candidate))
+
+# extensions/acme/application.rr
+extend Application
+  in reject(text string?)
+    rejected()
+```
+
+Fixed:
+
+```rr skip
+# m.rr
+role recruiter
+
+enum Stage
+  applied
+  rejected
+
+value ApplicationRow
+  applicationId Application.Id
+  candidate string
+
+aggregate Application
+  id uuid
+  candidate string
+  stage Stage
+
+  @create
+  @mcp("A recruiter adds an application")
+  command(recruiter) Apply(name string)
+    applied(name: name)
+
+  @mcp("A recruiter refuses the candidate")
+  command(recruiter) Reject()
+    rejected()
+
+  event applied(name string)
+    candidate = name
+    stage = applied
+
+  event rejected()
+    stage = rejected
+
+  @sorts(byName: [candidate])
+  @mcp("The applications by name")
+  query(recruiter) Board(order ApplicationBoardSort?, pageReq PageRequest) page<ApplicationRow>
+    return [Application]
+      .sort(order)
+      .page(pageReq)
+      .select(ApplicationRow(applicationId: id, candidate: candidate))
+
+# extensions/acme/application.rr
+extend Application
+  justification string?
+
+  ## acme asks why
+  in Reject(text string?)
+    if text == none
+      justificationRequired()
+      return
+    justified(text: text)
+
+  event justified(text string?)
+    justification = text
+
+  error justificationRequired
+```
+
+## E1017 — a required parameter of an addition
+
+*Error.* A parameter an extension adds to a base's command or list is optional: a caller that does not know the extension — another tenant's form, an old integration, the base's own tests — leaves it out. Make it `T?` (the addition decides what none means: an error, as a required value would be, or nothing) or give it a default.
+
+With the error:
+
+```rr skip
+# m.rr
+role recruiter
+
+enum Stage
+  applied
+  rejected
+
+value ApplicationRow
+  applicationId Application.Id
+  candidate string
+
+aggregate Application
+  id uuid
+  candidate string
+  stage Stage
+
+  @create
+  @mcp("A recruiter adds an application")
+  command(recruiter) Apply(name string)
+    applied(name: name)
+
+  @mcp("A recruiter refuses the candidate")
+  command(recruiter) Reject()
+    rejected()
+
+  event applied(name string)
+    candidate = name
+    stage = applied
+
+  event rejected()
+    stage = rejected
+
+  @sorts(byName: [candidate])
+  @mcp("The applications by name")
+  query(recruiter) Board(order ApplicationBoardSort?, pageReq PageRequest) page<ApplicationRow>
+    return [Application]
+      .sort(order)
+      .page(pageReq)
+      .select(ApplicationRow(applicationId: id, candidate: candidate))
+
+# extensions/acme/application.rr
+extend Application
+  @sorts(byScore: [desc(score)])
+  in Board(minScore int)
+    .where(score >= minScore)
+
+  score int?
+```
+
+Fixed:
+
+```rr skip
+# m.rr
+role recruiter
+
+enum Stage
+  applied
+  rejected
+
+value ApplicationRow
+  applicationId Application.Id
+  candidate string
+
+aggregate Application
+  id uuid
+  candidate string
+  stage Stage
+
+  @create
+  @mcp("A recruiter adds an application")
+  command(recruiter) Apply(name string)
+    applied(name: name)
+
+  @mcp("A recruiter refuses the candidate")
+  command(recruiter) Reject()
+    rejected()
+
+  event applied(name string)
+    candidate = name
+    stage = applied
+
+  event rejected()
+    stage = rejected
+
+  @sorts(byName: [candidate])
+  @mcp("The applications by name")
+  query(recruiter) Board(order ApplicationBoardSort?, pageReq PageRequest) page<ApplicationRow>
+    return [Application]
+      .sort(order)
+      .page(pageReq)
+      .select(ApplicationRow(applicationId: id, candidate: candidate))
+
+# extensions/acme/application.rr
+extend Application
+  score int?
+
+  ## Only the candidates scored at least this
+  @sorts(byScore: [desc(score)])
+  in Board(minScore int?)
+    .where(score >= minScore?)
+    .select(score)
+```
+
+## E1018 — no such element of a screen
+
+*Error.* `extend Screen` holds operations on the base screen's elements (plan 0068): `hide(X)`, `move(X, before: Y)` or `move(X, after: Y)`, `label(X, "…")`, `readonly(x)`. An element is named by the model, not by a text or a position: a command or a query a line calls or reads (`Offer`), a field (`candidate`), a part or a slot (`Actions`); `Actions.Offer` names one inside a part when the screen has several. The name must find one line; `move` keeps an element among its siblings; `readonly` is for a form's field. A line an extension adds goes to a slot (`extend Screen.slot`), not into `extend Screen`.
+
+With the error:
+
+```rr skip
+# m.rr
+role recruiter
+
+enum Reason
+  skills
+  salary
+
+value ApplicationCard
+  candidate string
+
+aggregate Application
+  id uuid
+  candidate string
+
+  @create
+  @mcp("A recruiter adds an application")
+  command(recruiter) Apply(name string)
+    applied(name: name)
+
+  @mcp("A recruiter refuses the candidate")
+  command(recruiter) Reject(why Reason)
+    rejected(why: why)
+
+  @mcp("A recruiter makes an offer")
+  command(recruiter) Offer()
+    offered()
+
+  event applied(name string)
+    candidate = name
+
+  event rejected(why Reason)
+
+  event offered()
+
+  error notFound
+
+  @mcp("An application's card")
+  query(recruiter) Card(applicationId Application.Id) ApplicationCard
+    let a = [applicationId]
+    if a == none
+      notFound()
+      return
+    return ApplicationCard(candidate: a.candidate)
+
+@title("Application")
+screen ApplicationPage(applicationId Application.Id)
+  Card(Application.Card)
+    candidate
+    Actions
+      Edit(Application.Reject)
+        why
+      Confirm(Application.Offer)
+
+# extensions/acme/page.rr
+extend ApplicationPage
+  hide(Interview)
+```
+
+Fixed:
+
+```rr skip
+# m.rr
+role recruiter
+
+enum Reason
+  skills
+  salary
+
+value ApplicationCard
+  candidate string
+
+aggregate Application
+  id uuid
+  candidate string
+
+  @create
+  @mcp("A recruiter adds an application")
+  command(recruiter) Apply(name string)
+    applied(name: name)
+
+  @mcp("A recruiter refuses the candidate")
+  command(recruiter) Reject(why Reason)
+    rejected(why: why)
+
+  @mcp("A recruiter makes an offer")
+  command(recruiter) Offer()
+    offered()
+
+  event applied(name string)
+    candidate = name
+
+  event rejected(why Reason)
+
+  event offered()
+
+  error notFound
+
+  @mcp("An application's card")
+  query(recruiter) Card(applicationId Application.Id) ApplicationCard
+    let a = [applicationId]
+    if a == none
+      notFound()
+      return
+    return ApplicationCard(candidate: a.candidate)
+
+@title("Application")
+screen ApplicationPage(applicationId Application.Id)
+  Card(Application.Card)
+    candidate
+    Actions
+      Edit(Application.Reject)
+        why
+      Confirm(Application.Offer)
+
+# extensions/acme/page.rr
+extend ApplicationPage
+  hide(Offer)
+  label(Reject, "Reject with a reason")
+```
+
+## E1019 — a required input nobody fills
+
+*Error.* `readonly(x)` shows an input's value and lets nobody edit it. A command's required parameter that nothing on the screen gives a value — no field of the row or the data, no screen parameter — would then stay empty: the role that may run the command could not run it. Keep it an input, or show a value the data gives.
+
+With the error:
+
+```rr skip
+# m.rr
+role recruiter
+
+enum Reason
+  skills
+  salary
+
+value ApplicationCard
+  candidate string
+
+aggregate Application
+  id uuid
+  candidate string
+
+  @create
+  @mcp("A recruiter adds an application")
+  command(recruiter) Apply(name string)
+    applied(name: name)
+
+  @mcp("A recruiter refuses the candidate")
+  command(recruiter) Reject(why Reason)
+    rejected(why: why)
+
+  @mcp("A recruiter makes an offer")
+  command(recruiter) Offer()
+    offered()
+
+  event applied(name string)
+    candidate = name
+
+  event rejected(why Reason)
+
+  event offered()
+
+  error notFound
+
+  @mcp("An application's card")
+  query(recruiter) Card(applicationId Application.Id) ApplicationCard
+    let a = [applicationId]
+    if a == none
+      notFound()
+      return
+    return ApplicationCard(candidate: a.candidate)
+
+@title("Application")
+screen ApplicationPage(applicationId Application.Id)
+  Card(Application.Card)
+    candidate
+    Actions
+      Edit(Application.Reject)
+        why
+      Confirm(Application.Offer)
+
+# extensions/acme/page.rr
+extend ApplicationPage
+  readonly(Reject.why)
+```
+
+Fixed:
+
+```rr skip
+# m.rr
+role recruiter
+
+enum Reason
+  skills
+  salary
+
+value ApplicationCard
+  candidate string
+
+aggregate Application
+  id uuid
+  candidate string
+
+  @create
+  @mcp("A recruiter adds an application")
+  command(recruiter) Apply(name string)
+    applied(name: name)
+
+  @mcp("A recruiter refuses the candidate")
+  command(recruiter) Reject(why Reason)
+    rejected(why: why)
+
+  @mcp("A recruiter makes an offer")
+  command(recruiter) Offer()
+    offered()
+
+  event applied(name string)
+    candidate = name
+
+  event rejected(why Reason)
+
+  event offered()
+
+  error notFound
+
+  @mcp("An application's card")
+  query(recruiter) Card(applicationId Application.Id) ApplicationCard
+    let a = [applicationId]
+    if a == none
+      notFound()
+      return
+    return ApplicationCard(candidate: a.candidate)
+
+@title("Application")
+screen ApplicationPage(applicationId Application.Id)
+  Card(Application.Card)
+    candidate
+    Actions
+      Edit(Application.Reject)
+        why
+      Confirm(Application.Offer)
+
+# extensions/acme/page.rr
+extend ApplicationPage
+  label(Reject, "Reject with a reason")
+```
+
+## E1020 — a contract names the extension
+
+*Error.* A contract test (`*.contract.rr`, plan 0068) states what a customer's extension expects of the base: given the base's commands, then its queries, events and errors. The owner runs it against the base alone, before each release and without the extension (`reasonr contracts verify`, `reasonrd test --contracts`), so it names only the base's surface: an extension's own command, field or type is not there. Test the extension's own behavior in its `*.test.rr` files.
+
+With the error:
+
+```rr skip
+# m.rr
+role clerk
+
+value OrderCard
+  total int
+
+aggregate Order
+  id uuid
+  total int
+
+  @create
+  @mcp("A clerk places an order")
+  command(clerk) Place(amount int)
+    placed(amount: amount)
+
+  event placed(amount int)
+    total = amount
+
+  error notFound
+
+  @mcp("An order's card")
+  query(clerk) Card(orderId Order.Id) OrderCard
+    let o = [orderId]
+    if o == none
+      notFound()
+      return
+    return OrderCard(total: o.total)
+
+# extensions/acme/order.rr
+trust(customer)
+
+extend Order
+  note string?
+
+  @mcp("acme notes an order")
+  command(clerk) Note(text string)
+    noted(text: text)
+
+  event noted(text string)
+    note = text
+
+# extensions/acme/order.contract.rr
+let o1 = new Order.Id
+
+test "A placed order keeps its total"
+  given
+    [o1].Place(amount: 5).as(clerk)
+    [o1].Note(text: "x").as(clerk)
+  when
+    Order.Card(orderId: o1).as(clerk)
+  then
+    matches(total: 5)
+```
+
+Fixed:
+
+```rr skip
+# m.rr
+role clerk
+
+value OrderCard
+  total int
+
+aggregate Order
+  id uuid
+  total int
+
+  @create
+  @mcp("A clerk places an order")
+  command(clerk) Place(amount int)
+    placed(amount: amount)
+
+  event placed(amount int)
+    total = amount
+
+  error notFound
+
+  @mcp("An order's card")
+  query(clerk) Card(orderId Order.Id) OrderCard
+    let o = [orderId]
+    if o == none
+      notFound()
+      return
+    return OrderCard(total: o.total)
+
+# extensions/acme/order.rr
+trust(customer)
+
+extend Order
+  note string?
+
+  @mcp("acme notes an order")
+  command(clerk) Note(text string)
+    noted(text: text)
+
+  event noted(text string)
+    note = text
+
+# extensions/acme/order.contract.rr
+let o1 = new Order.Id
+
+test "A placed order keeps its total"
+  given
+    [o1].Place(amount: 5).as(clerk)
+  when
+    Order.Card(orderId: o1).as(clerk)
+  then
+    matches(total: 5)
 ```
 
 ## E1101 — manual migration required

@@ -15,7 +15,7 @@ Usage of reasonrd serve:
   -metrics-listen string
     	the metrics listener's address instead of telemetry.metrics.listen, for example :9101 (several processes on one host)
   -model string
-    	the model module directory
+    	the model module directory, a model file (reasonr build -o), or model files comma-separated: the base's and its customers' extensions', one per model the tenants name
   -roles string
     	process roles: api, dispatch and the engine kind's (stateless: timers, dispatch); by default — all
   -test
@@ -49,7 +49,7 @@ Usage of reasonrd migrate:
   -finish
     	after a rollout: fill again the key columns the migration added on tables with rows, which the previous release did not write while it ran (compiler plan 0046)
   -model string
-    	the model module directory
+    	the model module directory, a model file (reasonr build -o), or model files comma-separated: the base's and its customers' extensions', one per model the tenants name
   -plan
     	print what bringing the stores to the models would do, without doing it: the statements and their time in a transaction rolled back, the rows rewritten (run it on a copy, a drill's restore)
   -refuse-rows int
@@ -86,8 +86,12 @@ Usage of test:
     	run each command twice and compare the units of work (the memory driver)
   -checklist string
     	--driver manual: the address of the checklist page (default "127.0.0.1:7357")
+  -compare
+    	run the base tests an extension excludes too and show their results beside the others; their failures do not fail the run
   -config string
     	the configuration of the server in process (engine.yaml); by default everything is in memory
+  -contracts string
+    	run the consumers' contracts in this directory (*.contract, compiler plan 0068) against the base instead of the module's tests: each consumer's contract tests, and the surface items it uses that the base no longer has
   -coverage string
     	comma-separated coverage reports: ui — the app places no step went through (--driver web or mobile), transitions — the state machine transitions no test went through (--driver memory), model — the public commands and queries no test calls, the events no test raises, the errors no test expects (--driver memory), branches — the arms of the model's ifs, matches, loops, && and || no test took (--driver memory)
   -cpuprofile string
@@ -162,6 +166,8 @@ Usage of test:
     	--training: the Authorization header of the role trainer (default Test role=trainer: a test engine)
   -ui string
     	the web runtime build the server in process serves: a directory or a dev server address (an app's own primitives, --driver manual and web); by default the bundled one
+  -upgrade string
+    	a new package of the base (compiler plan 0068): run a customer's project's tests on its base and on the new one, and list the tests whose result changes
   -url string
     	the test mode server address for api and web; without it the server starts in process
   -v	print every test and its steps: errors, notifications, external requests
@@ -200,7 +206,7 @@ Usage of reasonrd topics:
   -format string
     	format: text — a name per line, json — with the component and the create_topics settings (default "text")
   -model string
-    	the model module directory
+    	the model module directory, a model file (reasonr build -o), or model files comma-separated: the base's and its customers' extensions', one per model the tenants name
   -test
     	the topics of test mode (models with fakes)
 ```
@@ -214,7 +220,7 @@ Usage of reasonrd sensitive rotate:
   -from string
     	engine.yaml with the previous crypto.kms; by default rewrap with the same KMS
   -model string
-    	the model module directory
+    	the model module directory, a model file (reasonr build -o), or model files comma-separated: the base's and its customers' extensions', one per model the tenants name
 ```
 
 ## sensitive replay
@@ -224,7 +230,7 @@ Usage of reasonrd sensitive replay:
   -config string
     	the engine configuration engine.yaml (by default everything is in memory, HTTP on :8080)
   -model string
-    	the model module directory
+    	the model module directory, a model file (reasonr build -o), or model files comma-separated: the base's and its customers' extensions', one per model the tenants name
   -since string
     	the backup time (RFC 3339): repeat forgets no earlier than it
 ```
@@ -315,6 +321,22 @@ Usage of reasonrd import:
     	the model module directory
   -tenant string
     	the tenant (default "default")
+```
+
+## upgrade trial
+
+```text
+Usage of reasonrd upgrade trial:
+  -config string
+    	the stand's configuration: an empty tenant, a store of its own (default "engine.yaml")
+  -from string
+    	the model the tenant runs now: a module directory or a model file
+  -in string
+    	the tenant's export (reasonrd export)
+  -tenant string
+    	the stand's tenant the copy goes to (default "default")
+  -to string
+    	the new model
 ```
 
 ## verify

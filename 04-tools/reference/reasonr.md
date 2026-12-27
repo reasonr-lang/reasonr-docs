@@ -10,7 +10,7 @@ Usage:
   reasonr fmt [-w] [-l] [--check] [path ...]
   reasonr test [reasonrd test flags] [path[:line] ...]
   reasonr dev [reasonrd dev flags] [path]
-  reasonr build [--extension name] [--dump-ir] [--dump-schema] [--dump-bytecode] [--dump-ui] [--dump-impact] [--ui-types [--platform web] [--ui-dir dir]] [-o file] [path]
+  reasonr build [--extension name] [--dump-ir] [--dump-schema] [--dump-bytecode] [--dump-ui] [--dump-impact] [--ui-types [--platform web] [--ui-dir dir]] [-o file [--test | --package | --contract]] [path]
   reasonr ui eject [--extension name] App [path]
   reasonr explain [--extension name] Type[.method] [path]
   reasonr graph [--extension name] [--entity Type | --app App | --contexts] [--format mermaid|dot] [path]
@@ -24,6 +24,16 @@ Usage:
   reasonr sensitive [--extension name] [--format text|json] [path]
   reasonr extract Context [path]
   reasonr map [--surface C,…] [--files C] [--find text] [--format text|json] [path]
+  reasonr upgrade check [--extension name] new.pkg [path]
+                                 what a new base package changes for a customer's extension (plan
+                                 0068): the surface it uses, its build, the data, a downgrade
+  reasonr contracts verify|usage|show [--contracts dir] [path]
+                                 the owner's checks of its consumers' contracts (plan 0068): what
+                                 they use of the surface and whether their tests build; usage lists
+                                 the items no consumer uses
+  reasonr surface [--format text|json] [--against old.json] [path]
+                                 what a customer's extension may name in the base (plan 0068);
+                                 with --against, the changes that break the extensions built on old
   reasonr stats [--by groups,parts,contexts,kinds] [--format text|json] [path]
                                  the model's size as cloc counts it: by purpose (program, tests,
                                  localization, interface), part, bounded context and construct
