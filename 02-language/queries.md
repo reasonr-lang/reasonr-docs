@@ -117,7 +117,7 @@ aggregate Driver
       .select(DriverRow(name: name, joinedAt: joinedAt))
 ```
 
-`@sorts` names the orders a caller may choose and declares the enumeration `<Type><Query>Sort`; `none` is the first order. A table header sorts by a column named like an order, and `<name>Desc` reverses it.
+`@sorts` names the orders a caller may choose and declares the enumeration `<Type><Query>Sort`; `none` is the first order. A table header sorts by a column named like an order, and `<name>Desc` reverses it; an order named as no column is chosen among the table's filters.
 
 ### Searching by words
 
