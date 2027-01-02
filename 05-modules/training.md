@@ -4,7 +4,7 @@
 
 ```yaml
 requires:
-  github.com/reasonr-lang/reasonr-training: v0.8.2
+  github.com/reasonr-lang/reasonr-training: v0.8.3
 ```
 
 | Bounded context `Training` | What it keeps |
