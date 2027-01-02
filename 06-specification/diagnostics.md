@@ -20,7 +20,7 @@ Every error (E) and warning (W) of the compiler, by code. `reasonr check` prints
 
 **E07xx:** [E0701](#e0701--invalid-primitive-declaration) · [E0702](#e0702--binding-does-not-fit-the-primitive) · [E0703](#e0703--binding-is-not-a-public-method-or-screen) · [E0704](#e0704--name-not-found-in-the-layout) · [E0705](#e0705--command-target-is-ambiguous) · [E0706](#e0706--value-type-does-not-match-the-parameter) · [E0707](#e0707--no-default-primitive) · [E0708](#e0708--argument-has-no-source) · [E0709](#e0709--invalid-on-transition) · [E0710](#e0710--screen-parameters-are-not-filled) · [E0711](#e0711--me-on-a-screen-of-different-apps) · [E0712](#e0712--invalid-default) · [E0713](#e0713--invalid-text-key) · [E0714](#e0714--invalid-text-placeholder) · [E0715](#e0715--invalid-app) · [E0716](#e0716--invalid-primitive-parameter) · [E0717](#e0717--a-patterns-or-a-templates-use) · [E0718](#e0718--a-pattern-that-uses-itself) · [E0719](#e0719--a-slot) · [E0720](#e0720--a-tour) · [E0721](#e0721--a-screen-across-contexts) · [E0722](#e0722--a-section)
 
-**E08xx:** [E0801](#e0801--invalid-given-step) · [E0802](#e0802--when-must-have-one-action) · [E0803](#e0803--as-is-not-an-actor-or-a-role) · [E0804](#e0804--invalid-then-check) · [E0805](#e0805--invalid-demo-scenario) · [E0806](#e0806--invalid-meanwhile) · [E0807](#e0807--invalid-lesson-or-course) · [E0808](#e0808--a-tests-query-without-its-caller)
+**E08xx:** [E0801](#e0801--invalid-given-step) · [E0802](#e0802--when-must-have-one-action) · [E0803](#e0803--as-is-not-an-actor-or-a-role) · [E0804](#e0804--invalid-then-check) · [E0805](#e0805--invalid-demo-scenario) · [E0806](#e0806--invalid-meanwhile) · [E0807](#e0807--invalid-lesson-or-course) · [E0808](#e0808--a-tests-query-without-its-caller) · [E0809](#e0809--invalid-pending-test)
 
 **E09xx:** [E0901](#e0901--sensitive-data-leak) · [E0902](#e0902--different-sensitive-data-subject) · [E0903](#e0903--sensitive-data-into-a-non-sensitive-command-parameter) · [E0904](#e0904--sensitive-value-is-not-optional) · [E0905](#e0905--sensitive-field-in-an-index) · [E0906](#e0906--sensitive-projection-field-without-its-subject) · [E0907](#e0907--personal-is-sensitive) · [E0908](#e0908--sensitive-data-in-an-error) · [E0909](#e0909--sensitive-data-without-its-subject)
 
@@ -3927,7 +3927,7 @@ test "Sign-up"
 
 ## E0804 — invalid then check
 
-*Error.* A then check refers to something that does not exist: an undeclared error or notification, an unknown external request, a field missing from the query result, or matches without a query in when.
+*Error.* A then check refers to something that does not exist: an undeclared error or notification, an unknown external request, a field missing from the query result, or matches without a query in when. An event check, `event([x].name(fields), count: n)` or `event(Type.name(fields))`, names an event of an aggregate or an actor, and its count is a number as is: 0, 1, 2…
 
 With the error:
 
@@ -4196,6 +4196,64 @@ test "A note is listed"
     let all = Note.All().as(admin)
   then
     Note.All().as(admin).contains(noteId: n)
+```
+
+## E0809 — invalid pending test
+
+*Error.* A test marked `@pending("reason")` waits for the behavior it checks: it is checked as any test — its names, types and fields — but runs only when asked for (`reasonrd test --pending`). The reason says what it waits for. A `@required` test is a guarantee of the base and a lesson is taken in the real apps: neither waits.
+
+With the error:
+
+```rr skip
+# m.rr
+role manager
+
+aggregate Member
+  id uuid
+
+  @create
+  @mcp(hidden)
+  command(manager) Admit()
+    admitted()
+
+  event admitted()
+
+# members.test.rr
+let m1 = new Member.Id
+
+@pending("")
+test "A manager admits a member"
+  when
+    [m1].Admit().as(manager)
+  then
+    event([m1].admitted(), count: 1)
+```
+
+Fixed:
+
+```rr skip
+# m.rr
+role manager
+
+aggregate Member
+  id uuid
+
+  @create
+  @mcp(hidden)
+  command(manager) Admit()
+    admitted()
+
+  event admitted()
+
+# members.test.rr
+let m1 = new Member.Id
+
+@pending("the admission's notice")
+test "A manager admits a member"
+  when
+    [m1].Admit().as(manager)
+  then
+    event([m1].admitted(), count: 1)
 ```
 
 ## E0901 — sensitive data leak

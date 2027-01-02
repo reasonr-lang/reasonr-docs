@@ -126,10 +126,14 @@ Usage of test:
     	--driver manual: given — the system runs the given steps; steps — nothing runs by itself (default "given")
   -navigate string
     	--driver web: walk to a screen from the app's start (path) or open it by address (url, as --direct) (default "path")
+  -no-pending
+    	fail when a model has a test marked @pending, whatever --run, file:line or --affected choose (before a release)
   -notes string
     	--driver manual: write the run's report with the tester's verdicts and comments to this Markdown file, after each test
   -parallel int
     	tests at once (default: the processors)
+  -pending
+    	run the tests marked @pending that --run or file:line choose too, to see where they stand; they keep their mark
   -phone string
     	--driver manual --lessons: the deep link scheme of the app for phones (scheme of its app.json): the checklist gives the link that opens the lessons in it, the panel over the app
   -place string
