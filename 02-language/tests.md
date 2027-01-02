@@ -138,9 +138,25 @@ The model and its tests are one module here; in a project, tests sit in their co
 | `error(e(…))`, one line per error | the `when` step's errors are **exactly** these, as a set; with none listed, it must succeed |
 | `notification(n(…), to: x)` | it is among those sent; only the written arguments are compared |
 | `request(System.req(…))` | it is among the requests sent |
+| `event([x].e(…), count: n)`, `event(Type.e(…))` | the step raised the event, of instance `x` or of any, with the written fields: exactly `n` times, at least once without `count` |
 | `Query(…).as(who).matches(field: v, …)` | the value has these fields (partial, nested values too) |
 | `Query(…).as(who).contains(…)`, `.excludes(…)` | a row of the list or page has these values, or none has |
 | `matches(…)`, `contains(…)` after a `when` query | the same, on the `when` query's result |
+
+**Events** are the model's surface — an extension reacts to them, analytics counts them — so a test may check them where no query shows the difference: a second grant of a group a member has must raise no event, though the member's groups read the same either way.
+
+```rr skip
+test "A grant again raises no event"
+  given
+    [m1].Admit().as(manager)
+    [m1].Grant(group: "a").as(manager)
+  when
+    [m1].Grant(group: "a").as(manager)
+  then
+    event([m1].granted(), count: 0)
+```
+
+The events counted are those of the units of work the `when` step committed: its command's, the reactions in its unit, the timers of `when clock(…)`, the fakes' cascade it set off — not `given`'s, not `meanwhile`'s steps', not a unit an error cancelled. Other events are allowed, and their order is not checked. A failure says the counts expected and raised, and the events of the type raised, sensitive fields hidden.
 
 An unexpected error fails a test: an error cancels the step's effects and is almost always a bug. A value a step's arguments build is checked by the call, as a client's: one that breaks its `check` is `invalidArgument(path, rule: "check")`, not a fault of the test. An error in a `given` step fails the test and names the step.
 
@@ -180,6 +196,24 @@ test "The last use of a promo code goes to one booking"
 
 An error that guards an invariant the model keeps elsewhere (a card that pays rides is active, because removing it drops it) answers to no sequence of public calls. **`@invariant`** above the error says so: coverage asks no test for it, and lists it if a test does reach it, because then it is no invariant. Its `##` says which invariant.
 
+## Tests that wait
+
+A test written before its behavior is made waits with **`@pending("reason")`**: it is checked as any test — its names, types and fields, so a changed signature breaks it the day it changes — but runs on no driver, not even its `given`.
+
+```rr skip
+@pending("the check of a blocked member")
+test "A blocked member gets no group"
+  given
+    [m1].Admit().as(manager)
+    [m1].Block().as(manager)
+  when
+    [m1].Grant(group: "a").as(manager)
+  then
+    error(inactiveMember())
+```
+
+`--pending` runs the ones `--run` or `file:line` choose, to see where they stand; the mark stays until it is removed, and then the test is affected (`--affected`) though its code is the same. The report counts them apart, `pending: 30`, and says `PENDING` instead of `ok` when nothing but waiting tests was chosen; a waiting test covers nothing. `--no-pending` fails a model with any, whatever the filters choose — before a release. The reason is required, and neither a `@required` test nor a lesson waits (E0809).
+
 ## Running
 
 ```sh
@@ -190,6 +224,8 @@ reasonrd test --extension acme             # the model with an extension
 reasonrd test --driver api,web             # through the API, then through the apps in a browser
 reasonrd test --coverage ui,transitions,model,branches
 reasonrd test --affected --base origin/main
+reasonrd test --pending --run "blocked"     # a waiting test too, to see where it stands
+reasonrd test --no-pending                 # fail if any test waits
 ```
 
 In a project, `reasonr test` runs the same on the project's engine.
